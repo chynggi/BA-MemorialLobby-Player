@@ -14716,7 +14716,7 @@ function particleGate(sys, pKey, mode = DSFX_MODE) {
   const actWin = (ACTIVATION_WINDOWS && ACTIVATION_WINDOWS[pKey.toLowerCase()]?.[String(sys.path_id)]) || null;
   // spine 事件開關窗（SpineEventToggleObjects）：inactive 容器由動畫事件打開，
   // 沒有 Timeline 窗。有窗＝遊戲會顯示，不得以 inactive 丟棄（工單 16 P7）。
-  const toggleWin = (TOGGLE_WINDOWS && TOGGLE_WINDOWS[pKey.toLowerCase()]?.[String(sys.path_id)]) || null;
+  const toggleWin = (TOGGLE_WINDOWS && TOGGLE_WINDOWS[pKey.toLowerCase()]?.windows?.[String(sys.path_id)]) || null;
   // PSR m_Enabled=0（2026-11-03 工單 16 P1）：Unity 語意＝**模擬照跑、不渲染**。
   // 全庫 50 顆（27 廳）在產品資料卻 m_Enabled=0；Akari 4 顆 rate=1000/s 還會
   // 實際生粒子＝使用者看得到的光柱。它與 GO active 鏈無關（渲染器自己的開關），

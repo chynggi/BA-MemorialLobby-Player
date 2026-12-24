@@ -60,6 +60,16 @@ ok(toggleOpenNow([['Idle_01', 5, 13.3]]) === false, '無 track 應回 false');
 setTracks([track('Idle_01', 0, 5)]);
 ok(toggleOpenNow([['Idle_01', 5, 13.3]]) === false, 'duration 0 應回 false');
 
+// 7b. 엔진이 窗을 찾는 식: 데이터는 {로비: {containers, windows: {path_id: 窗}}} 이다
+const lookup = app.match(/const toggleWin = (.+);/);
+assert(lookup, 'toggleWin 조회 식을 찾을 수 없음');
+const findWin = new Function('TOGGLE_WINDOWS', 'pKey', 'sys', `return ${lookup[1]};`);
+const shaped = { ch0217_home: { containers: { Fish: ['11'] }, windows: { 11: [['Idle_01', 5, 13.3333]] } } };
+ok(JSON.stringify(findWin(shaped, 'CH0217_home', { path_id: '11' })) === JSON.stringify([['Idle_01', 5, 13.3333]]),
+  '.windows 아래의 창을 읽어야 한다');
+ok(findWin(shaped, 'CH0217_home', { path_id: '99' }) === null, '창이 없는 파티클은 null');
+ok(findWin(shaped, 'Hanako_home', { path_id: '11' }) === null, '토글이 없는 로비는 null');
+
 // 8. 真資料契約
 const data = JSON.parse(fs.readFileSync(path.join(root, 'assets/data/lobby_toggles.json'), 'utf8'));
 ok(data._meta.n_lobbies === 2, `應 2 廳有 SpineEventToggleObjects（got ${data._meta.n_lobbies}）`);
