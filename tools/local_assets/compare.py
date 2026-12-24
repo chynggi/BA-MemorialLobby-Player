@@ -49,7 +49,7 @@ PLAYER_DATA: tuple[str, ...] = (
 )
 
 # 항목을 한 겹 감싸는 바깥 구조 (최상위에서만 벗긴다). build.py 의 LAYOUT 도 이 이름만 쓴다.
-WRAPPERS = ("lobbies", "halls", "profiles", "meshes", "events")
+WRAPPERS = ("lobbies", "halls", "profiles", "byAlias", "meshes", "events")
 ABSENT = "<없음>"                # 한쪽에만 있는 값의 자리 표시
 MAX_DETAILS = 10                 # 파일당 출력할 상세 줄 수
 

@@ -31,7 +31,7 @@ CAB_MEMBERS = re.compile(
 SPINE_MEMBER = re.compile(
     r"spinelobbies-(?P<group>.+?)-_mx(?:dependency|prolog)-(?:(?P<kind>[a-z]+)-)?\d{4}-\d\d-\d\d")
 SPINE_ROOT = "assets/_mx/spinelobbies/"
-VOICE_DIRS = {"jp": ("media", "GameData", "Audio", "VOC_JP"), "kr": ("media", "Audio", "VOC_KR")}
+VOICE_DIRS = {"jp": "media/GameData/Audio/VOC_JP", "kr": "media/Audio/VOC_KR"}
 
 
 @dataclass(frozen=True)
@@ -277,7 +277,7 @@ class Sources:
     used 에는 조회한 원본이 (종류, 이름)으로 쌓인다. build.py 가 로비마다 비우고 읽어,
     fingerprint() 로 "같은 조회가 지금도 같은 원본에 닿는지" 를 확인한다.
       member 연 번들 · cab PPtr 이 가리킨 CAB · group 로비 그룹 · prefab 프리팹 이름
-      prefix find_asset 이 뒤진 번들 이름의 앞부분 · table 테이블 파일
+      prefix find_asset 이 뒤진 번들 이름의 앞부분 · table 테이블 파일 · media 음성·BGM 파일이나 폴더
     """
 
     def __init__(self, config: Config):
@@ -483,24 +483,33 @@ class Sources:
         self.used.add(("table", name))
         return self.tables / name
 
-    def voice(self, zip_name: str, member: str, lang: str) -> bytes | None:
-        """음성 zip 에서 한 파일. zip 이나 파일이 없으면 None. JP 만 암호가 있다."""
-        base = self.raw if lang == "jp" else self.gl_raw
-        if base is None:
-            return None
-        path = base.joinpath(*VOICE_DIRS[lang], zip_name)
-        if not path.is_file():
-            return None
-        with zipfile.ZipFile(path) as zf:
-            if member not in zf.namelist():
-                return None
-            return zf.read(member, pwd=zip_password(zip_name) if lang == "jp" else None)
+    def media(self, name: str, lang: str = "jp") -> Path | None:
+        """raw 폴더 기준 경로의 음성·BGM 파일이나 폴더. 없으면 None. kr 은 글로벌판 원본에서 찾는다."""
+        self.used.add(("media", f"{lang}/{name}"))
+        path = self._media_path(f"{lang}/{name}")
+        return path if path and path.exists() else None
 
+    def _media_path(self, name: str) -> Path | None:
+        lang, _, name = name.partition("/")
+        base = self.raw if lang == "jp" else self.gl_raw
+        return base / name if base else None
+
+    def voices(self, zip_name: str, lang: str, part: str) -> dict[str, bytes] | None:
+        """음성 zip 에서 이름에 part 가 든 파일들. zip 이 없으면 None. JP 만 암호가 있다."""
+        path = self.media(f"{VOICE_DIRS[lang]}/{zip_name}", lang)
+        if not path:
+            return None
+        try:
+            with zipfile.ZipFile(path) as zf:
+                return {name: zf.read(name, pwd=zip_password(zip_name) if lang == "jp" else None)
+                        for name in sorted(zf.namelist()) if part in name}
+        except Exception as e:      # 덜 받은 zip: 오류에 파일 이름이 없다
+            raise ValueError(f"음성 zip 을 읽을 수 없습니다: {path} ({e})") from e
 
     # ─── 변경·손상 확인 ───
 
     def fingerprint(self, used) -> str:
-        """used 의 조회가 지금 닿는 번들 이름과 테이블 내용의 해시."""
+        """used 의 조회가 지금 닿는 번들 이름, 테이블 내용, 음성·BGM 파일의 크기와 시각의 해시."""
         return hashlib.sha256(json.dumps([[kind, name, self._current(kind, name)]
                                           for kind, name in sorted(map(tuple, used))]).encode()).hexdigest()
 
@@ -515,6 +524,12 @@ class Sources:
             return self._prefabs.get(name)
         if kind == "prefix":
             return sorted(m for m in self._zip_of if m.startswith(name))
+        if kind == "media":
+            path = self._media_path(name)
+            if not path or not path.exists():
+                return None
+            return [[p.name, p.stat().st_size, p.stat().st_mtime_ns]
+                    for p in (sorted(path.iterdir()) if path.is_dir() else [path])]
         if name not in self._hashes:
             path = self.tables / name
             with contextlib.suppress(FileNotFoundError), open(path, "rb") as f:

@@ -222,10 +222,28 @@ class IndexTest(TempRawTest):
         folder.mkdir(parents=True)
         self.write_zip("KR_A.zip", {"a.ogg": b"OggSdata"}, folder)
         src = Sources(Config(self.raw, gl, self.tmp, "ffmpeg", self.config.cache))
-        self.assertEqual(src.voice("KR_A.zip", "a.ogg", "kr"), b"OggSdata")
-        self.assertIsNone(src.voice("KR_A.zip", "none.ogg", "kr"))
-        self.assertIsNone(src.voice("KR_B.zip", "a.ogg", "kr"))
-        self.assertIsNone(Sources(self.config).voice("KR_A.zip", "a.ogg", "kr"))
+        self.assertEqual(src.voices("KR_A.zip", "kr", "a"), {"a.ogg": b"OggSdata"})
+        self.assertEqual(src.voices("KR_A.zip", "kr", "none"), {})
+        self.assertIsNone(src.voices("KR_B.zip", "kr", "a"))
+        self.assertIsNone(Sources(self.config).voices("KR_A.zip", "kr", "a"))
+        (folder / "KR_C.zip").write_bytes(b"PK half")
+        with self.assertRaisesRegex(ValueError, "KR_C.zip"):
+            src.voices("KR_C.zip", "kr", "a")
+
+    def test_media_fingerprint_follows_files_and_folders(self):
+        src = Sources(self.config)
+        file, folder = self.raw / "media" / "a.ogg", self.raw / "media" / "title"
+        self.assertIsNone(src.media("media/a.ogg"))
+        self.assertIsNone(src.media("media/title"))
+        self.assertIsNone(src.media("media/a.ogg", "kr"))           # 글로벌판 원본이 없다
+        used = sorted(src.used)
+        prints = [src.fingerprint(used)]
+        folder.mkdir(parents=True)
+        for path, data in ((file, b"1"), (folder / "x.ogg", b"1"), (folder / "y.ogg", b"1"), (file, b"22")):
+            path.write_bytes(data)
+            prints.append(src.fingerprint(used))
+        self.assertEqual(len(set(prints)), len(prints))
+        self.assertEqual((src.media("media/a.ogg"), src.fingerprint(used)), (file, prints[-1]))
 
 
 def real_config() -> Config | None:
@@ -272,9 +290,11 @@ class RealDataTest(unittest.TestCase):
         self.assertEqual(self.src.prefab_bundle("LobbyCH0327").zip, "UpdatePatch_v18_000.zip")
 
     def test_voice(self):
-        self.assertTrue(self.src.voice("JP_Airi.zip", "airi_memoriallobby_0.ogg", "jp").startswith(b"OggS"))
-        self.assertTrue(self.src.voice("KR_Airi.zip", "airi_memoriallobby_0.ogg", "kr").startswith(b"OggS"))
-        self.assertIsNone(self.src.voice("KR_CH0358.zip", "ch0358_memoriallobby_0.ogg", "kr"))
+        for name, lang in (("JP_Airi.zip", "jp"), ("KR_Airi.zip", "kr")):
+            voices = self.src.voices(name, lang, "memoriallobby_0")
+            self.assertEqual(list(voices), ["airi_memoriallobby_0.ogg"])
+            self.assertTrue(voices["airi_memoriallobby_0.ogg"].startswith(b"OggS"))
+        self.assertIsNone(self.src.voices("KR_CH0358.zip", "kr", "memoriallobby"))
 
     def test_resolve_and_find_asset(self):
         ref = self.src.prefab_bundle("LobbyCH0358")

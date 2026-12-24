@@ -4,17 +4,20 @@
 가짜 추출기는 작업 프로세스에서 돌기 때문에, 지시와 호출 기록을 원본 폴더의 파일로 주고받는다.
 """
 import contextlib
+import csv
 import io
 import json
 import os
 import shutil
 import signal
 import struct
+import subprocess
 import sys
 import tempfile
 import unittest
 import zipfile
 from concurrent.futures import Executor, Future
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -63,8 +66,11 @@ def fake_extract(lobby, src, out):
         (out / name).write_text("shared" if "shared" in name else order["body"], encoding="utf-8")
     if order.get("fail"):
         raise ValueError("일부러 실패")
+    for name in order.get("media", ()):
+        src.media(name, "kr")
     fragment = {"lobby_index.json": {lobby.key: {"body": order["body"]}},
-                "spine_page_family.json": {lobby.key.lower(): {"body": order["body"]}}}
+                "spine_page_family.json": {lobby.key.lower(): {"body": order["body"]}},
+                "lobby_bgm_mapping.csv": {lobby.key: {"prefab": lobby.key, "name": order["body"] + ', "x"'}}}
     return fragment | ({"_warnings": {"kr_voice_missing": "없음"}} if order.get("warn") else {})
 
 
@@ -88,7 +94,7 @@ class BuildTest(unittest.TestCase):
         self.raw, self.assets = self.tmp / "raw", self.tmp / "assets"
         (self.raw / "bundles").mkdir(parents=True)
         (self.raw / "calls").mkdir()
-        self.config = Config(self.raw, None, self.tmp, "ffmpeg",
+        self.config = Config(self.raw, self.tmp / "gl", self.tmp, "ffmpeg",
                              self.assets / ".build" / "index.json", self.assets)
         curated = self.tmp / "curated.json"
         curated.write_text("[]", encoding="utf-8")
@@ -177,7 +183,55 @@ class BuildTest(unittest.TestCase):
         (self.assets / "spine" / "B_home" / "page.png").unlink()
         self.assertEqual(self.run_build().converted, ["B_home"])
 
+    def test_media_that_appears_later_reconverts_its_users(self):
+        """KR 음성이 없던 로비는 zip 을 나중에 받으면 다시 변환한다."""
+        self.config = replace(self.config, gl_raw_dir=self.tmp / "gl")
+        self.order("A_home", body="v1", media=["media/Audio/VOC_KR/KR_A.zip"])
+        self.run_build()
+        self.assertEqual(self.run_build().converted, [])
+        voice = self.tmp / "gl" / "media" / "Audio" / "VOC_KR" / "KR_A.zip"
+        voice.parent.mkdir(parents=True)
+        voice.write_bytes(b"1")
+        self.assertEqual(self.run_build().converted, ["A_home"])
+        self.assertEqual(self.run_build().converted, [])
+
+    def test_csv_is_written_with_a_header_and_quotes(self):
+        self.run_build()
+        with open(self.assets / "data" / "lobby_bgm_mapping.csv", encoding="utf-8", newline="") as f:
+            self.assertEqual(list(csv.DictReader(f)), [{"prefab": "A_home", "name": 'v1, "x"'},
+                                                       {"prefab": "B_home", "name": 'v1, "x"'}])
+
     # ─── 실패 ───
+
+    def test_broken_version_file_or_curated_stops_before_converting(self):
+        version = self.tmp / ".state" / "runtime" / "1" / "version.json"
+        version.parent.mkdir(parents=True)
+        version.write_text("{", encoding="utf-8")
+        with self.assertRaisesRegex(SystemExit, "version.json"):
+            self.run_build()
+        version.unlink()
+        for broken in ('[{"file": "lobby_idle_cov.json", "values": {}}]', "[",
+                       '[{"file": "none.json", "values": {}, "source": "s"}]'):
+            build.CURATED.write_text(broken, encoding="utf-8")
+            with self.subTest(broken), self.assertRaisesRegex(SystemExit, "curated.json"):
+                self.run_build()
+        self.assertEqual(self.calls(), [])
+
+    def test_damage_outside_only_is_recorded_as_a_warning(self):
+        self.run_build()
+        (self.raw / "bundles" / "FullPatch_002.zip").write_bytes(b"PK\x03\x04 half")
+        report = self.run_build(["A_home"], force=True)
+        self.assertEqual((report.converted, report.exit_code), (["A_home"], 0))
+        saved = json.loads((self.assets / "local_report.json").read_text(encoding="utf-8"))
+        self.assertEqual([(w["lobby"], w["code"]) for w in saved["warnings"]], [("B_home", "source_damaged")])
+        self.assertIn("FullPatch_002.zip", saved["warnings"][0]["detail"])
+
+    def test_missing_gl_raw_is_one_warning(self):
+        self.config = replace(self.config, gl_raw_dir=None)
+        report = self.run_build()
+        self.assertEqual([w["code"] for w in report.warnings], ["kr_voice_missing"])
+        self.assertIn("gl_raw_dir", report.warnings[0]["detail"])
+        self.assertEqual(report.exit_code, 0)
 
     def test_failed_lobby_keeps_previous_output(self):
         self.run_build()
@@ -277,6 +331,9 @@ class BuildTest(unittest.TestCase):
             self.assertEqual(report.exit_code, 0)
             local = json.loads((self.assets / ".local.json").read_text(encoding="utf-8"))
             self.assertEqual(local["warnings"], [{"lobby": "A_home", "code": "kr_voice_missing"}])
+            saved = json.loads((self.assets / "local_report.json").read_text(encoding="utf-8"))
+            self.assertEqual(saved["warnings"],
+                             [{"lobby": "A_home", "code": "kr_voice_missing", "detail": "없음"}])
         self.assertEqual((local["schema"], local["lobbies"]), (1, ["A_home", "B_home"]))
 
     # ─── 일부 실행 ───
@@ -404,6 +461,60 @@ class BuildTest(unittest.TestCase):
         self.run_build()                    # 다음 실행은 변환 없이 목록만 따라잡는다
         self.assertEqual(self.table("lobby_index.json")["A_home"], {"body": "v2"})
 
+    def interrupted_swap(self):
+        """A_home 의 폴더 하나를 바꾼 뒤 꺼진 상태."""
+        self.run_build()
+        self.order("A_home", body="v2")
+
+        def power_loss(pairs, _commit, _committed):
+            os.replace(pairs[0][1], build.old_path(pairs[0][1]))
+            raise SystemExit("꺼짐")
+
+        with mock.patch.object(build, "replace_trees", power_loss), self.assertRaises(SystemExit):
+            self.run_build(["A_home"], force=True)
+
+    @unittest.skipUnless(sys.platform == "win32", "파일 잠금은 Windows 에서만 교체를 막는다")
+    def test_locked_folder_during_recovery_names_the_file(self):
+        self.interrupted_swap()
+        locked = next(self.assets.rglob("*.old")) / "bg.png"
+        with open(locked, "rb"), self.assertRaises(SystemExit) as stopped:
+            self.run_build()
+        self.assertIn(str(locked), str(stopped.exception))
+        self.assertIn("플레이어", str(stopped.exception))
+        self.assertEqual(self.run_build().exit_code, 0)
+        self.assertEqual(list(self.assets.rglob("*.old")), [])
+
+    @unittest.skipUnless(sys.platform == "win32", "파일 잠금은 Windows 에서만 교체를 막는다")
+    def test_locked_state_while_publishing_is_reported(self):
+        self.run_build()
+        state = self.assets / ".build" / "state.json"
+        with open(state, "rb"):
+            report = self.run_build()
+        self.assertEqual(report.exit_code, 1)
+        self.assertIn(str(state), report.errors[0])
+        self.assertIn("플레이어", report.errors[0])
+        self.assertEqual(self.run_build().exit_code, 0)
+
+    # ─── 동시 실행 ───
+
+    @unittest.skipUnless(sys.platform == "win32", "잠금은 Windows API 를 쓴다")
+    def test_second_build_is_refused_and_a_killed_one_does_not_block(self):
+        code = ("import sys, time; sys.path.insert(0, sys.argv[1]); import build; from pathlib import Path\n"
+                "with build.only_build(Path(sys.argv[2])): print('locked', flush=True); time.sleep(60)")
+        holder = subprocess.Popen([sys.executable, "-B", "-c", code, str(HERE), str(self.assets / ".build")],
+                                  stdout=subprocess.PIPE, text=True)
+        try:
+            self.assertEqual(holder.stdout.readline().strip(), "locked")
+            with self.assertRaisesRegex(SystemExit, "다른 변환"):
+                self.run_build()
+            self.assertEqual(self.calls(), [])
+        finally:
+            holder.kill()
+            holder.wait()
+            holder.stdout.close()
+        self.assertTrue((self.assets / ".build" / "lock").exists())
+        self.assertEqual(self.run_build().exit_code, 0)
+
     # ─── 남의 파일 ───
 
     def test_foreign_file_is_not_deleted(self):
@@ -473,6 +584,30 @@ class ReplaceTreeTest(unittest.TestCase):
                 (folder / name).write_text(name)
             build.replace_tree(new, dst)
             self.assertEqual([p.name for p in Path(temp).rglob("*")], ["dst", "b"])
+
+    def test_rollback_goes_on_after_one_rename_fails(self):
+        """되돌리기 하나가 막혀도 나머지는 되돌리고, 처음 오류를 그대로 올린다."""
+        with tempfile.TemporaryDirectory() as temp:
+            pairs = [(Path(temp) / f"{n}.tmp", Path(temp) / n) for n in "abc"]
+            for new, dst in pairs:
+                new.write_text("new")
+                dst.write_text("old")
+            real = build.replace_file
+
+            def blocked(src, dst):
+                if (src, dst) == (pairs[2][1], pairs[2][0]):
+                    raise PermissionError(13, "잠김", str(src))
+                real(src, dst)
+
+            def commit():
+                raise ValueError("처음 오류")
+
+            with mock.patch.object(build, "replace_file", blocked), \
+                    self.assertRaisesRegex(ValueError, "처음 오류") as raised:
+                build.replace_trees(pairs, commit)
+            self.assertEqual([dst.read_text() for _, dst in pairs], ["old", "old", "new"])
+            self.assertTrue(build.old_path(pairs[2][1]).exists())       # 다음 시작 때 되살린다
+            self.assertIn(str(pairs[2][1]), raised.exception.__notes__[0])
 
 
 class MergeTest(unittest.TestCase):

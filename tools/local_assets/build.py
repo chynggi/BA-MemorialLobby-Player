@@ -4,9 +4,9 @@
         (원본 위치는 --raw-dir, --gl-raw-dir, --fb-dir, --ffmpeg 또는 local.json)
 
 로비마다 작업 프로세스가 assets/.build/tmp/<키>/ 에 파일을 쓰고 조각을 돌려주면,
-부모 프로세스가 결과를 제자리에 바꿔 넣고 조각을 모아 assets/data/*.json 을 만든다.
+부모 프로세스가 결과를 제자리에 바꿔 넣고 조각을 모아 assets/data/*.json 과 *.csv 를 만든다.
 
-조각은 {이름: {키: 값}} 이고 이름은 LAYOUT 에 있어야 한다.
+조각은 {이름: {키: 값}} 이고 이름은 LAYOUT 에 있어야 한다. .csv 조각의 값은 {열: 문자열} 인 한 행이다.
 경고는 {"_warnings": {코드: 설명}} 으로 돌려준다(실패가 아니다).
 
 assets/.build/
@@ -15,11 +15,13 @@ assets/.build/
                    lobbies: {키: {hash, used, files, swap}}. hash 가 비면 교체가 끝나지 않은 것이다.
   fragments/       로비별 조각. 변환하지 않은 로비도 여기서 읽어 합친다.
   tmp/             쓰는 중인 파일 (시작할 때 비운다)
+  lock             실행 중인 변환이 잡고 있는 파일. 파일이 남아 있어도 다음 실행을 막지 않는다.
 
 종료 코드: 실패한 로비, 읽지 못한 zip, 바꾸지 못한 파일이 있으면 1. 경고만 있으면 0.
 """
 import argparse
 import contextlib
+import csv
 import filecmp
 import hashlib
 import io
@@ -66,6 +68,17 @@ LAYOUT: dict[str, tuple[str, ...]] = {
     "lobby_camera_config.json": (),
     "lobby_idle_cov.json": (),
     "lobby_render_mode_override.json": (),
+    "lobby_subtitle.json": (),
+    "lobby_dialog_types.json": (),
+    "char_profiles.json": ("profiles",),
+    "char_profiles.json:byAlias": ("byAlias",),
+    "char_profiles.json:schema": (),
+    "students_data.csv": (),
+    "lobby_display_names.json": (),
+    "lobby_bgm_mapping.csv": (),
+    "voice_index.json": (),
+    "lobby_voice_schedule.json": ("lobbies",),
+    "title_voices.json": (),
 }
 
 
@@ -123,6 +136,9 @@ def remove(path: Path) -> None:
 def replace_trees(pairs: list[tuple[Path, Path]], commit, committed=lambda: False) -> None:
     """(tmp, dst) 를 모두 바꾼 뒤 commit() 을 부른다. 도중에 실패하면 전부 되돌린다.
 
+    되돌리기 하나가 막혀도 나머지는 되돌리고, 못 되돌린 것은 처음 오류의 note 에 적는다. 남은 .old 는
+    다음 시작 때 되살린다.
+
     다만 committed() 가 참이면 기록이 이미 디스크에 있으므로 되돌리지 않는다. commit 이 기록을 남긴
     직후에 끊겨도 기록과 파일이 어긋나지 않는다. 남은 .old 는 다음 시작 때 지운다.
 
@@ -136,14 +152,17 @@ def replace_trees(pairs: list[tuple[Path, Path]], commit, committed=lambda: Fals
                 replace_file(dst, old_path(dst))
             replace_file(tmp, dst)
         commit()
-    except BaseException:
+    except BaseException as error:
         if committed():
             raise
         for tmp, dst in reversed(pairs):
-            if not tmp.exists() and dst.exists():
-                replace_file(dst, tmp)
-            if old_path(dst).exists():
-                replace_file(old_path(dst), dst)
+            try:
+                if not tmp.exists() and dst.exists():
+                    replace_file(dst, tmp)
+                if old_path(dst).exists():
+                    replace_file(old_path(dst), dst)
+            except OSError as e:
+                error.add_note(f"되돌리지 못해 다음 실행 때 복구합니다: {dst} ({e})")
         raise
     for _, dst in pairs:
         remove(old_path(dst))
@@ -179,6 +198,26 @@ def _sync(path: Path) -> None:
 
 # ─── 출력 폴더 ───
 
+@contextlib.contextmanager
+def only_build(work: Path):
+    """변환을 한 번에 하나만 돌린다. 운영체제의 잠금이라, 강제 종료된 실행의 것은 저절로 풀린다."""
+    import msvcrt
+    work.mkdir(parents=True, exist_ok=True)
+    with open(work / "lock", "wb") as f:
+        try:
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+        except OSError:
+            raise SystemExit(f"[오류] 다른 변환이 돌고 있습니다. 끝난 뒤 다시 실행하세요: {f.name}") from None
+        try:
+            yield
+        finally:
+            msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+
+
+def _locked_message(what: str, files) -> str:
+    return f"다른 프로그램이 쓰고 있어 {what}: {', '.join(files)}\n       플레이어를 끄고 다시 실행하세요."
+
+
 class Output:
     """assets 폴더와 state.json. 쓰는 일은 모두 부모 프로세스가 이 클래스를 거쳐 한다."""
 
@@ -211,11 +250,25 @@ class Output:
                 if entry["hash"]:
                     remove(old_path(dst))
                 else:
-                    if dst.exists():
-                        replace_file(dst, self.tmp / uuid.uuid4().hex)
-                    replace_file(old_path(dst), dst)
+                    try:
+                        if dst.exists():
+                            replace_file(dst, self.tmp / uuid.uuid4().hex)
+                        replace_file(old_path(dst), dst)
+                    except PermissionError as e:
+                        locked = _locked_files(p for p in (dst, old_path(dst)) if p.exists())
+                        raise SystemExit("[오류] " + _locked_message(
+                            "지난 실행을 복구하지 못했습니다", locked or [str(e.filename)])) from e
 
     # ─── 파일 쓰기 ───
+
+    def _temp_csv(self, rows: dict[str, dict]) -> Path:
+        temp = self.tmp / f"{uuid.uuid4().hex}.csv"
+        with open(temp, "w", encoding="utf-8", newline="") as f:
+            writer = csv.DictWriter(f, next(iter(rows.values()), {}))
+            writer.writeheader()
+            writer.writerows(rows.values())
+        _sync(temp)
+        return temp
 
     def _temp_json(self, value) -> Path:
         """임시 파일에 쓰고, 다시 읽어 확인한다."""
@@ -241,10 +294,11 @@ class Output:
                 "그 폴더를 지운 뒤 다시 실행하세요.")
 
     def publish(self, values: dict[str, object]) -> list[str]:
-        """{assets 기준 경로: JSON 값} 을 쓴다. 바꾸지 못한 파일의 오류를 돌려준다."""
+        """{assets 기준 경로: JSON 값이나 CSV 행들} 을 쓴다. 바꾸지 못한 파일의 오류를 돌려준다."""
         errors, ready = [], []
         for rel, value in values.items():
-            temp, dst = self._temp_json(value), self.assets / rel
+            temp = self._temp_csv(value) if rel.endswith(".csv") else self._temp_json(value)
+            dst = self.assets / rel
             try:
                 self._refuse_foreign(temp, dst)
             except FileExistsError as e:
@@ -256,13 +310,18 @@ class Output:
                 remove(temp)
             else:
                 ready.append((temp, dst))
-        self.save_state()           # 쓰기 전에 적어 두어야, 도중에 꺼져도 다음 실행이 내 파일로 안다
+        try:
+            self.save_state()       # 쓰기 전에 적어 두어야, 도중에 꺼져도 다음 실행이 내 파일로 안다
+        except PermissionError:
+            for temp, _ in ready:
+                remove(temp)
+            return [*errors, _locked_message("변환 기록을 바꾸지 못했습니다(이전 내용 유지)", [str(self.state)])]
         for temp, dst in ready:
             dst.parent.mkdir(parents=True, exist_ok=True)
             try:
                 replace_file(temp, dst)
             except PermissionError:
-                errors.append(f"다른 프로그램이 쓰고 있어 바꾸지 못했습니다(이전 내용 유지): {dst}")
+                errors.append(_locked_message("바꾸지 못했습니다(이전 내용 유지)", [str(dst)]))
         return errors
 
     # ─── 로비 ───
@@ -394,9 +453,14 @@ class Report:
 
 def raw_version(raw_dir: Path) -> str | None:
     """다운로더가 raw 옆에 적어 둔 버전 가운데 가장 새 것."""
-    versions = [json.loads(p.read_text(encoding="utf-8"))["release_version"]
-                for p in raw_dir.parent.glob(".state/runtime/*/version.json")]
-    return max(versions, key=lambda v: [int(n) for n in v.split(".")], default=None)
+    versions = {}
+    for path in raw_dir.parent.glob(".state/runtime/*/version.json"):
+        try:
+            version = json.loads(path.read_text(encoding="utf-8"))["release_version"]
+            versions[tuple(int(n) for n in version.split("."))] = version
+        except (ValueError, KeyError) as e:
+            raise SystemExit(f"[오류] 원본 버전을 읽을 수 없습니다: {path} ({e!r})") from e
+    return versions[max(versions)] if versions else None
 
 
 def _fingerprint(src: Sources, lobby: Lobby, used) -> str:
@@ -431,18 +495,19 @@ def _plan(src: Sources, out: Output, only: list[str] | None, force: bool, report
         lobby = available.get(low)
         key = known.get(low) or lobby.key
         used = out.lobbies.get(key, {}).get("used", ())
+        reason = None
         if lobby:
             touched |= src.damage(lobby, used)
+            reason = _blocked(src, lobby, used)
+        elif src.errors:
+            reason = "원본 목록에서 사라졌습니다. 이전 결과를 유지합니다: " + "; ".join(map(str, src.errors))
         if low not in wanted:
-            continue
-        if not lobby:
-            if src.errors:
-                report.fail(key, "원본 목록에서 사라졌습니다. 이전 결과를 유지합니다: "
-                            + "; ".join(map(str, src.errors)))
-            else:
-                report.warnings.append({"lobby": key, "code": "source_missing"})
-        elif reason := _blocked(src, lobby, used):
+            if reason:
+                report.warnings.append({"lobby": key, "code": "source_damaged", "detail": reason})
+        elif reason:
             report.fail(key, reason)
+        elif not lobby:
+            report.warnings.append({"lobby": key, "code": "source_missing", "detail": "원본에 더는 없는 로비"})
         elif not force and out.is_current(lobby.key, _fingerprint(src, lobby, used)):
             report.unchanged.append(key)
         else:
@@ -460,10 +525,11 @@ def _install(out: Output, src: Sources, lobby: Lobby, tree: Path, result: dict, 
         out.install(lobby.key, tree, result["fragment"], result["used"],
                     _fingerprint(src, lobby, result["used"]))
     except PermissionError as e:
-        locked = ", ".join(out.locked(lobby.key)) or f"{e.filename} → {e.filename2}"
-        report.fail(lobby.key, f"다른 프로그램이 쓰고 있어 바꾸지 못했습니다(이전 결과 유지): {locked}")
+        locked = out.locked(lobby.key) or [f"{e.filename} → {e.filename2}"]
+        report.fail(lobby.key, "\n".join([_locked_message("바꾸지 못했습니다(이전 결과 유지)", locked),
+                                          *getattr(e, "__notes__", ())]))
     except OSError as e:
-        report.fail(lobby.key, str(e))
+        report.fail(lobby.key, "\n".join([str(e), *getattr(e, "__notes__", ())]))
     else:
         report.converted.append(lobby.key)
         report.seconds[lobby.key] = round(result["seconds"], 2)
@@ -472,7 +538,17 @@ def _install(out: Output, src: Sources, lobby: Lobby, tree: Path, result: dict, 
 def run(cfg: Config, lobbies: list[str] | None = None, extractors=EXTRACTORS, jobs: int = JOBS,
         force: bool = False) -> Report:
     """lobbies(키 목록, None 이면 전부)를 변환하고 모든 로비의 조각을 합친다."""
+    with only_build(cfg.assets / ".build"):
+        return _run(cfg, lobbies, extractors, jobs, force)
+
+
+def _run(cfg: Config, lobbies: list[str] | None, extractors, jobs: int, force: bool) -> Report:
     report = Report()
+    version = raw_version(cfg.raw_dir)
+    try:                        # 끝에 가서야 틀린 것을 알지 않도록 먼저 확인한다
+        apply_curated({})
+    except (ValueError, KeyError) as e:
+        raise SystemExit(f"[오류] {CURATED}: {e!r}") from e
     src = Sources(cfg)          # 작업 프로세스는 여기서 만든 색인 캐시를 읽는다
     out = Output(cfg.assets)
     todo = _plan(src, out, lobbies, force, report)
@@ -495,23 +571,28 @@ def run(cfg: Config, lobbies: list[str] | None = None, extractors=EXTRACTORS, jo
                 raise
     for keys in (report.converted, report.failed):
         keys.sort()
-    _finish(cfg, out, report)
+    _finish(cfg, out, report, version)
     return report
 
 
-def _finish(cfg: Config, out: Output, report: Report) -> None:
+def _finish(cfg: Config, out: Output, report: Report, version: str | None) -> None:
     """모든 로비의 조각을 합쳐 쓰고 보고서를 남긴다."""
     fragments = {key: json.loads(out.fragment_path(key).read_text(encoding="utf-8"))
                  for key in sorted(out.lobbies) if out.fragment_path(key).exists()}
     for key, fragment in fragments.items():
-        report.warnings += [{"lobby": key, "code": code} for code in fragment.get(WARNINGS, ())]
+        report.warnings += [{"lobby": key, "code": code, "detail": detail}
+                            for code, detail in fragment.get(WARNINGS, {}).items()]
+    if not cfg.gl_raw_dir:      # 로비마다 되풀이하지 않고 한 번만 알린다
+        report.warnings.append({"lobby": "", "code": "kr_voice_missing",
+                                "detail": "글로벌판 원본(gl_raw_dir)을 지정하지 않아 한국어 음성이 없습니다"})
     files = merge(fragments, report.warnings)
     apply_curated(files)
-    stamp = {"rawVersion": raw_version(cfg.raw_dir),
+    stamp = {"rawVersion": version,
              "convertedAt": datetime.now().astimezone().isoformat(timespec="seconds")}
     report.errors += out.publish({f"data/{name}": value for name, value in files.items()})
     report.errors += out.publish({".local.json": {"schema": 1, **stamp, "lobbies": list(fragments),
-                                                  "warnings": report.warnings}})
+                                                  "warnings": [{"lobby": w["lobby"], "code": w["code"]}
+                                                               for w in report.warnings]}})
     report.errors += out.publish({"local_report.json": {
         **stamp, "exitCode": report.exit_code, "converted": report.converted, "unchanged": report.unchanged,
         "failed": report.details, "errors": report.errors, "warnings": report.warnings,
