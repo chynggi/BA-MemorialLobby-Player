@@ -198,7 +198,7 @@ async function startVite() {
     const t = setTimeout(() => reject(new Error('Vite dev server 啟動逾時')), 20000);
     const onData = (d) => {
       buf += d.toString();
-      if (buf.includes('Local:')) {
+      if (buf.replace(/\x1b\[[0-9;]*m/g, '').includes('Local:')) {   // Windows 의 vite 는 항상 색 코드를 넣는다
         clearTimeout(t);
         resolve();
       }
