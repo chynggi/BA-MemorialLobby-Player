@@ -3346,5 +3346,370 @@
     "count": 6,
     "reason": "정답지가 4.94° 크다. 우리 값은 파티클 오브젝트의 조상 회전을 모두 곱한 z 각이다",
     "evidence": "ch0058_home 프리팹의 Transform 회전 곱. -8042574208138382018: 정답지 157.01, 원본 152.07, -6539782988757371586: 정답지 148.96, 원본 144.03, -6102655452360706754: 정답지 97.78, 원본 92.84, -4032851139853912770: 정답지 142.23, 원본 137.3, -3968448519071763138: 정답지 118.5, 원본 113.56, -2837614444760369858: 정답지 98.48, 원본 93.55"
+  },
+  {
+    "file": "mesh_geom.json",
+    "key": "*",
+    "path": ["/bounds", "/bundle"],
+    "only": "reference",
+    "count": 110,
+    "reason": "플레이어가 읽지 않는 값이다. 번들 이름도 PC 판과 다르다",
+    "evidence": "renderer/app.js 의 meshGeometryFor 등은 positions·uvs·indices 만 읽는다. 메시 55개의 이름·정점·UV·인덱스는 모두 같다"
+  },
+  {
+    "file": "lobby_extra_mesh.json",
+    "key": "*",
+    "path": ["/meshes/*/materials/*/_texture_note"],
+    "only": "reference",
+    "count": 3,
+    "reason": "정답지를 만든 사람의 메모다",
+    "evidence": "플레이어는 읽지 않는다. 값이 아니라 설명문이다"
+  },
+  {
+    "file": "lobby_extra_mesh.json",
+    "key": ["maki_home", "shun_home", "utaha_home"],
+    "path": "/meshes/*/renderable",
+    "count": 7,
+    "reason": "정답지가 이 값을 적은 뒤에 플레이어가 additive_0 과 alpha_blend_distort 를 그리게 됐다. 플레이어는 이 값을 읽지 않는다",
+    "evidence": "renderer/app.js initLobbyExtraMesh 의 OK_FORMULA"
+  },
+  {
+    "file": "lobby_extra_mesh.json",
+    "key": "*",
+    "path": "/meshes/*/rot",
+    "only": "ours",
+    "count": 19,
+    "reason": "정답지에는 회전이 없어 기울어진 빛줄기가 똑바로 놓인다",
+    "evidence": "MeshRenderer 노드와 조상 Transform 의 회전 곱. 예: LobbyAkane LensDirt_02 -8.557°, LobbyKarin Quad_1 -148°"
+  },
+  {
+    "file": "lobby_extra_mesh.json",
+    "key": "*",
+    "path": ["/meshes/*/pos/*", "/meshes/*/size/*"],
+    "count": 70,
+    "reason": "정답지는 층 뼈 아래의 메시를 px 로 바꾸지 않았고(100배 작다), 골격 밖의 메시는 골격 원점의 높이 962px 을 빼지 않았다",
+    "evidence": "LobbyAkane LensDirt_02: 원본 축 길이 21.9979 × 100px = 2199.79, 정답지 22.0. LobbyAkane Quad_1: 원본 y -121, 골격 노드 y -962 → 841, 정답지 -121. 같은 노드끼리 맞추면 위치·크기·회전·chain 말고는 모두 같다"
+  },
+  {
+    "file": "lobby_extra_mesh.json",
+    "key": ["akane_home", "eimi_home", "shiroko_home", "shun_home", "sumire_home"],
+    "path": ["/meshes/*/go", "/meshes/*/category", "/meshes/*/materials/*"],
+    "count": 60,
+    "reason": "메시를 적은 순서가 다르다. 서로 다른 자리에 더하기로 그리므로 결과는 같다",
+    "evidence": "노드 이름과 재질 path_id 로 맞추면 재질 값이 모두 같다"
+  },
+  {
+    "file": "lobby_extra_mesh.json",
+    "key": "*",
+    "path": "/meshes/*/chain/*",
+    "count": 122,
+    "reason": "조상 노드의 위치·배율 목록이다. 플레이어는 첫 이름이 All_Layer 인지만 읽는다. 순서 차이와 반올림, 정답지가 층 뼈 위의 노드를 넣은 차이가 섞여 있다",
+    "evidence": "renderer/app.js initLobbyExtraMesh 의 rec.chain[0][0]. 층 뼈 아래인지는 메시마다 정답지와 같다"
+  },
+  {
+    "file": "lobby_extra_mesh.json",
+    "key": "akari_home",
+    "path": "",
+    "missing": true,
+    "reason": "골격이 그리는 배경이다. 플레이어가 골격으로 그리므로 메시로 겹쳐 그리면 안 된다",
+    "evidence": "이 로비 프리팹의 노드 Akari_bg 에 SkeletonAnimation 이 있다"
+  },
+  {
+    "file": "lobby_extra_mesh_mats.json",
+    "key": "akari_home",
+    "path": "",
+    "missing": true,
+    "reason": "골격이 그리는 배경이다. 플레이어가 골격으로 그리므로 메시로 겹쳐 그리면 안 된다",
+    "evidence": "이 로비 프리팹의 노드 Akari_bg 에 SkeletonAnimation 이 있다"
+  },
+  {
+    "file": "lobby_extra_mesh.json",
+    "key": "ch0060_home",
+    "path": "",
+    "missing": true,
+    "reason": "골격이 그리는 배경이다. 플레이어가 골격으로 그리므로 메시로 겹쳐 그리면 안 된다",
+    "evidence": "이 로비 프리팹의 노드 CH0060BG_home 에 SkeletonAnimation 이 있다"
+  },
+  {
+    "file": "lobby_extra_mesh_mats.json",
+    "key": "ch0060_home",
+    "path": "",
+    "missing": true,
+    "reason": "골격이 그리는 배경이다. 플레이어가 골격으로 그리므로 메시로 겹쳐 그리면 안 된다",
+    "evidence": "이 로비 프리팹의 노드 CH0060BG_home 에 SkeletonAnimation 이 있다"
+  },
+  {
+    "file": "lobby_extra_mesh.json",
+    "key": "ch0079_home",
+    "path": "",
+    "missing": true,
+    "reason": "골격이 그리는 배경이다. 플레이어가 골격으로 그리므로 메시로 겹쳐 그리면 안 된다",
+    "evidence": "이 로비 프리팹의 노드 CH0233_BG 에 SkeletonAnimation 이 있다"
+  },
+  {
+    "file": "lobby_extra_mesh.json",
+    "key": "ch0184_home",
+    "path": "",
+    "missing": true,
+    "reason": "골격이 그리는 배경이다. 플레이어가 골격으로 그리므로 메시로 겹쳐 그리면 안 된다",
+    "evidence": "이 로비 프리팹의 노드 CH0184_00 에 SkeletonAnimation 이 있다"
+  },
+  {
+    "file": "lobby_extra_mesh_mats.json",
+    "key": "ch0184_home",
+    "path": "",
+    "missing": true,
+    "reason": "골격이 그리는 배경이다. 플레이어가 골격으로 그리므로 메시로 겹쳐 그리면 안 된다",
+    "evidence": "이 로비 프리팹의 노드 CH0184_00 에 SkeletonAnimation 이 있다"
+  },
+  {
+    "file": "lobby_extra_mesh.json",
+    "key": "ch0233_home",
+    "path": "",
+    "missing": true,
+    "reason": "골격이 그리는 배경이다. 플레이어가 골격으로 그리므로 메시로 겹쳐 그리면 안 된다",
+    "evidence": "이 로비 프리팹의 노드 CH0233_BG 에 SkeletonAnimation 이 있다"
+  },
+  {
+    "file": "lobby_extra_mesh.json",
+    "key": "hoshino_home",
+    "path": "",
+    "missing": true,
+    "reason": "골격이 그리는 배경이다. 플레이어가 골격으로 그리므로 메시로 겹쳐 그리면 안 된다",
+    "evidence": "이 로비 프리팹의 노드 Hoshino_home_background 에 SkeletonAnimation 이 있다"
+  },
+  {
+    "file": "lobby_extra_mesh_mats.json",
+    "key": "hoshino_home",
+    "path": "",
+    "missing": true,
+    "reason": "골격이 그리는 배경이다. 플레이어가 골격으로 그리므로 메시로 겹쳐 그리면 안 된다",
+    "evidence": "이 로비 프리팹의 노드 Hoshino_home_background 에 SkeletonAnimation 이 있다"
+  },
+  {
+    "file": "lobby_extra_mesh.json",
+    "key": "serika_newyear_home",
+    "path": "",
+    "missing": true,
+    "reason": "골격이 그리는 배경이다. 플레이어가 골격으로 그리므로 메시로 겹쳐 그리면 안 된다",
+    "evidence": "이 로비 프리팹의 노드 Serika_newyearLobbySpine 에 SkeletonAnimation 이 있다"
+  },
+  {
+    "file": "lobby_extra_mesh.json",
+    "key": "shigure_home",
+    "path": "",
+    "missing": true,
+    "reason": "골격이 그리는 배경이다. 플레이어가 골격으로 그리므로 메시로 겹쳐 그리면 안 된다",
+    "evidence": "이 로비 프리팹의 노드 Shigure_00, Shigure_01 에 SkeletonAnimation 이 있다"
+  },
+  {
+    "file": "lobby_extra_mesh_mats.json",
+    "key": "shigure_home",
+    "path": "",
+    "missing": true,
+    "reason": "골격이 그리는 배경이다. 플레이어가 골격으로 그리므로 메시로 겹쳐 그리면 안 된다",
+    "evidence": "이 로비 프리팹의 노드 Shigure_00, Shigure_01 에 SkeletonAnimation 이 있다"
+  },
+  {
+    "file": "lobby_extra_mesh.json",
+    "key": "wakamo_home",
+    "path": "",
+    "missing": true,
+    "reason": "골격이 그리는 배경이다. 플레이어가 골격으로 그리므로 메시로 겹쳐 그리면 안 된다",
+    "evidence": "이 로비 프리팹의 노드 Wakamo_Scene_0 에 SkeletonAnimation 이 있다"
+  },
+  {
+    "file": "lobby_extra_mesh_mats.json",
+    "key": "wakamo_home",
+    "path": "",
+    "missing": true,
+    "reason": "골격이 그리는 배경이다. 플레이어가 골격으로 그리므로 메시로 겹쳐 그리면 안 된다",
+    "evidence": "이 로비 프리팹의 노드 Wakamo_Scene_0 에 SkeletonAnimation 이 있다"
+  },
+  {
+    "file": "lobby_extra_mesh.json",
+    "key": "yuzu_home",
+    "path": "",
+    "missing": true,
+    "reason": "골격이 그리는 배경이다. 플레이어가 골격으로 그리므로 메시로 겹쳐 그리면 안 된다",
+    "evidence": "이 로비 프리팹의 노드 Yuzu_bg 에 SkeletonAnimation 이 있다"
+  },
+  {
+    "file": "lobby_extra_mesh_mats.json",
+    "key": "yuzu_home",
+    "path": "",
+    "missing": true,
+    "reason": "골격이 그리는 배경이다. 플레이어가 골격으로 그리므로 메시로 겹쳐 그리면 안 된다",
+    "evidence": "이 로비 프리팹의 노드 Yuzu_bg 에 SkeletonAnimation 이 있다"
+  },
+  {
+    "file": "lobby_extra_mesh.json",
+    "key": "saya_home",
+    "path": "",
+    "missing": true,
+    "reason": "꺼진 메시다. 타임라인도 켜지 않는다",
+    "evidence": "LobbySaya 의 Quad_1 은 GameObject 가 꺼져 있고 타임라인 바인딩에 없다"
+  },
+  {
+    "file": "lobby_extra_mesh_mats.json",
+    "key": "saya_home",
+    "path": "",
+    "missing": true,
+    "reason": "꺼진 메시다. 타임라인도 켜지 않는다",
+    "evidence": "LobbySaya 의 Quad_1 은 GameObject 가 꺼져 있고 타임라인 바인딩에 없다"
+  },
+  {
+    "file": "lobby_extra_mesh_mats.json",
+    "key": "*",
+    "path": ["/*/cd_main_offset", "/*/cd_mainmask_offset", "/*/main_speed", "/*/mask_power", "/*/multiply", "/*/rgbrgba", "/*/step_scroll_use", "/*/step_value"],
+    "only": "reference",
+    "count": 128,
+    "reason": "all_floats 의 값을 다시 적은 것이다. 플레이어는 all_floats 를 읽는다",
+    "evidence": "renderer/app.js extraMeshDsfxBinding 은 all_floats·all_colors·color·main_tex_st·mask·distort 만 읽는다"
+  },
+  {
+    "file": "lobby_extra_mesh_mats.json",
+    "key": "akane_home",
+    "path": "/Quad_2/1",
+    "only": "ours",
+    "count": 1,
+    "reason": "이름이 같은 노드가 둘인데 정답지는 재질 하나만 적었다",
+    "evidence": "LobbyAkane 의 Quad_2 두 개가 재질 8999380891277124044 와 8227788210182121689 를 쓴다"
+  },
+  {
+    "file": "lobby_extra_mesh_geom.json",
+    "key": "Akari_bg",
+    "path": "",
+    "missing": true,
+    "reason": "플레이어가 읽지 않는 목록이다. 우리가 내는 메시는 모두 사각형이라 정점이 필요 없다",
+    "evidence": "extraMeshGeometry 는 quad 가 true 면 size 로 정점을 만든다. 원본 메시는 Unity 내장 Quad(path_id 10210)이거나 골격이 만드는 메시다"
+  },
+  {
+    "file": "lobby_extra_mesh_geom.json",
+    "key": "CH0060BG_home",
+    "path": "",
+    "missing": true,
+    "reason": "플레이어가 읽지 않는 목록이다. 우리가 내는 메시는 모두 사각형이라 정점이 필요 없다",
+    "evidence": "extraMeshGeometry 는 quad 가 true 면 size 로 정점을 만든다. 원본 메시는 Unity 내장 Quad(path_id 10210)이거나 골격이 만드는 메시다"
+  },
+  {
+    "file": "lobby_extra_mesh_geom.json",
+    "key": "CH0184_00",
+    "path": "",
+    "missing": true,
+    "reason": "플레이어가 읽지 않는 목록이다. 우리가 내는 메시는 모두 사각형이라 정점이 필요 없다",
+    "evidence": "extraMeshGeometry 는 quad 가 true 면 size 로 정점을 만든다. 원본 메시는 Unity 내장 Quad(path_id 10210)이거나 골격이 만드는 메시다"
+  },
+  {
+    "file": "lobby_extra_mesh_geom.json",
+    "key": "CH0233_BG",
+    "path": "",
+    "missing": true,
+    "reason": "플레이어가 읽지 않는 목록이다. 우리가 내는 메시는 모두 사각형이라 정점이 필요 없다",
+    "evidence": "extraMeshGeometry 는 quad 가 true 면 size 로 정점을 만든다. 원본 메시는 Unity 내장 Quad(path_id 10210)이거나 골격이 만드는 메시다"
+  },
+  {
+    "file": "lobby_extra_mesh_geom.json",
+    "key": "Cloud_B1",
+    "path": "",
+    "missing": true,
+    "reason": "플레이어가 읽지 않는 목록이다. 우리가 내는 메시는 모두 사각형이라 정점이 필요 없다",
+    "evidence": "extraMeshGeometry 는 quad 가 true 면 size 로 정점을 만든다. 원본 메시는 Unity 내장 Quad(path_id 10210)이거나 골격이 만드는 메시다"
+  },
+  {
+    "file": "lobby_extra_mesh_geom.json",
+    "key": "Cloud_B2",
+    "path": "",
+    "missing": true,
+    "reason": "플레이어가 읽지 않는 목록이다. 우리가 내는 메시는 모두 사각형이라 정점이 필요 없다",
+    "evidence": "extraMeshGeometry 는 quad 가 true 면 size 로 정점을 만든다. 원본 메시는 Unity 내장 Quad(path_id 10210)이거나 골격이 만드는 메시다"
+  },
+  {
+    "file": "lobby_extra_mesh_geom.json",
+    "key": "Hoshino_home_background",
+    "path": "",
+    "missing": true,
+    "reason": "플레이어가 읽지 않는 목록이다. 우리가 내는 메시는 모두 사각형이라 정점이 필요 없다",
+    "evidence": "extraMeshGeometry 는 quad 가 true 면 size 로 정점을 만든다. 원본 메시는 Unity 내장 Quad(path_id 10210)이거나 골격이 만드는 메시다"
+  },
+  {
+    "file": "lobby_extra_mesh_geom.json",
+    "key": "LensDirt_01",
+    "path": "",
+    "missing": true,
+    "reason": "플레이어가 읽지 않는 목록이다. 우리가 내는 메시는 모두 사각형이라 정점이 필요 없다",
+    "evidence": "extraMeshGeometry 는 quad 가 true 면 size 로 정점을 만든다. 원본 메시는 Unity 내장 Quad(path_id 10210)이거나 골격이 만드는 메시다"
+  },
+  {
+    "file": "lobby_extra_mesh_geom.json",
+    "key": "LensDirt_02",
+    "path": "",
+    "missing": true,
+    "reason": "플레이어가 읽지 않는 목록이다. 우리가 내는 메시는 모두 사각형이라 정점이 필요 없다",
+    "evidence": "extraMeshGeometry 는 quad 가 true 면 size 로 정점을 만든다. 원본 메시는 Unity 내장 Quad(path_id 10210)이거나 골격이 만드는 메시다"
+  },
+  {
+    "file": "lobby_extra_mesh_geom.json",
+    "key": "MISSING",
+    "path": "",
+    "missing": true,
+    "reason": "찾지 못한 메시의 목록이며 비어 있다",
+    "evidence": "정답지 값이 [] 이다"
+  },
+  {
+    "file": "lobby_extra_mesh_geom.json",
+    "key": "Serika_newyearLobbySpine",
+    "path": "",
+    "missing": true,
+    "reason": "플레이어가 읽지 않는 목록이다. 우리가 내는 메시는 모두 사각형이라 정점이 필요 없다",
+    "evidence": "extraMeshGeometry 는 quad 가 true 면 size 로 정점을 만든다. 원본 메시는 Unity 내장 Quad(path_id 10210)이거나 골격이 만드는 메시다"
+  },
+  {
+    "file": "lobby_extra_mesh_geom.json",
+    "key": "Shigure_00",
+    "path": "",
+    "missing": true,
+    "reason": "플레이어가 읽지 않는 목록이다. 우리가 내는 메시는 모두 사각형이라 정점이 필요 없다",
+    "evidence": "extraMeshGeometry 는 quad 가 true 면 size 로 정점을 만든다. 원본 메시는 Unity 내장 Quad(path_id 10210)이거나 골격이 만드는 메시다"
+  },
+  {
+    "file": "lobby_extra_mesh_geom.json",
+    "key": "Shigure_01",
+    "path": "",
+    "missing": true,
+    "reason": "플레이어가 읽지 않는 목록이다. 우리가 내는 메시는 모두 사각형이라 정점이 필요 없다",
+    "evidence": "extraMeshGeometry 는 quad 가 true 면 size 로 정점을 만든다. 원본 메시는 Unity 내장 Quad(path_id 10210)이거나 골격이 만드는 메시다"
+  },
+  {
+    "file": "lobby_extra_mesh_geom.json",
+    "key": "Wakamo_Scene_0",
+    "path": "",
+    "missing": true,
+    "reason": "플레이어가 읽지 않는 목록이다. 우리가 내는 메시는 모두 사각형이라 정점이 필요 없다",
+    "evidence": "extraMeshGeometry 는 quad 가 true 면 size 로 정점을 만든다. 원본 메시는 Unity 내장 Quad(path_id 10210)이거나 골격이 만드는 메시다"
+  },
+  {
+    "file": "lobby_extra_mesh_geom.json",
+    "key": "WindowFX",
+    "path": "",
+    "missing": true,
+    "reason": "플레이어가 읽지 않는 목록이다. 우리가 내는 메시는 모두 사각형이라 정점이 필요 없다",
+    "evidence": "extraMeshGeometry 는 quad 가 true 면 size 로 정점을 만든다. 원본 메시는 Unity 내장 Quad(path_id 10210)이거나 골격이 만드는 메시다"
+  },
+  {
+    "file": "lobby_extra_mesh_geom.json",
+    "key": "Yuzu_bg",
+    "path": "",
+    "missing": true,
+    "reason": "플레이어가 읽지 않는 목록이다. 우리가 내는 메시는 모두 사각형이라 정점이 필요 없다",
+    "evidence": "extraMeshGeometry 는 quad 가 true 면 size 로 정점을 만든다. 원본 메시는 Unity 내장 Quad(path_id 10210)이거나 골격이 만드는 메시다"
+  },
+  {
+    "file": "lobby_extra_mesh_geom.json",
+    "key": "targets",
+    "path": "",
+    "missing": true,
+    "reason": "정답지를 만든 도구의 대상 목록이다",
+    "evidence": "renderer/app.js loadExtraMeshGeom 은 meshes 만 읽는다"
   }
 ]

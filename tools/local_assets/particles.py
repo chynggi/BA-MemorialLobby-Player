@@ -399,12 +399,17 @@ def _bones(anchor: Node) -> dict[str, Node]:
     return found
 
 
-def systems(prefab, setup: dict) -> dict:
-    """setup 은 setup_pose 의 결과. {systems, custom, roll, orbit, images}."""
+def frames(prefab, setup: dict) -> tuple:
+    """(노드 → Frame 함수, 골격 원점의 Frame, 그 노드). setup 은 setup_pose 의 결과."""
     anchor_node = _anchor(prefab)
     nodes = _bones(anchor_node)
     pose = {nodes[name]: value for name, value in setup.items() if name in nodes}
-    anchor = Frame(anchor_node, {})
+    return lambda node: Frame(node, pose), Frame(anchor_node, {}), anchor_node
+
+
+def systems(prefab, setup: dict) -> dict:
+    """setup 은 setup_pose 의 결과. {systems, custom, roll, orbit, images}."""
+    frame_of, anchor, anchor_node = frames(prefab, setup)
     renderers = {r.node: r for r in prefab.components("ParticleSystemRenderer")}
     materials = Materials(prefab)
     found, custom, roll, orbit = [], {}, {}, {}
@@ -414,7 +419,7 @@ def systems(prefab, setup: dict) -> dict:
         pointer = next(iter(renderer.tree["m_Materials"]), None) if renderer else None
         if not pointer or not pointer["m_PathID"]:
             continue
-        frame, r, chain = Frame(node, pose), renderer.tree, _chain(node)
+        frame, r, chain = frame_of(node), renderer.tree, _chain(node)
         rotation = frame.rotation()
         targets = [e for e in ps["SubModule"]["subEmitters"] if e["emitter"]["m_PathID"]] \
             if ps["SubModule"]["enabled"] else []

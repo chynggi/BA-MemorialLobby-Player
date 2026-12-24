@@ -13833,6 +13833,8 @@ function h(v) { return v; }
 const G20_OFF = /(?:[&?#])g20=off/.test(location.search + location.hash);
 const G21_OFF = /(?:[&?#])g21=off/.test(location.search + location.hash);
 const TEX_GAME_TRUTH = {
+  // 추가 메시의 텍스처 (LobbyMaki·LobbyUtaha 프리팹의 재질이 가리키는 Texture2D 에서 읽음)
+  'FX_TEX_Maki_BGPtcl':[h(1),h(0),h(0)],'FX_TEX_Maki_BGPtcl_Mask':[h(1),h(1),h(1)],'FX_TEX_UtagaBG':[h(1),h(1),h(1)],
   'Default-Particle':[h(1),h(0),h(0)],'FX_Bokhe_01_F_01':[h(1),h(0),h(0)],'FX_Bokhe_01_F_02':[h(1),h(0),h(0)],'FX_Bokhe_02_F_01':[h(1),h(0),h(0)],
   'FX_CH0183_Sky_Bokeh':[h(1),h(1),h(1)],'FX_CH0192_Steam':[h(1),h(1),h(1)],'FX_Dirt_01_F_01':[h(1),h(1),h(1)],'FX_Star_01_F_01':[h(1),h(0),h(0)],
   'FX_Star_01_F_02':[h(1),h(0),h(0)],'FX_Star_01_F_03':[h(1),h(0),h(0)],'FX_SunFlare_01_F_01':[h(1),h(1),h(1)],'FX_TEX_9999_PT_01':[h(1),h(1),h(1)],
@@ -14274,9 +14276,10 @@ const EXTRA_MESH_VERT = `in vec2 aPosition;
 in vec2 aUV;
 uniform mat3 uProjectionMatrix;
 uniform mat3 uWorldTransformMatrix;
+uniform mat3 uTransformMatrix;
 out vec2 vUV;
 void main() {
-  mat3 m = uProjectionMatrix * uWorldTransformMatrix;
+  mat3 m = uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix;
   gl_Position = vec4((m * vec3(aPosition, 1.0)).xy, 0.0, 1.0);
   vUV = aUV;
 }`;
@@ -14284,22 +14287,22 @@ void main() {
 //   lobby_order          ：a = 1，blend One/One（mesh_layers §3）
 //   alpha_blend_distort  ：a = tex.a × _Color0.a，blend One/OneMinusSrcAlpha
 const EXTRA_MESH_FRAG = `in vec2 vUV;
-out vec4 oColor;
+out vec4 finalColor;
 uniform sampler2D uTexture;
 uniform vec3 uColor0;
 uniform float uAlphaMul;
 void main() {
   vec4 t = texture(uTexture, vUV);
-  oColor = vec4(t.rgb * uColor0, t.a * uAlphaMul);
+  finalColor = vec4(t.rgb * uColor0, t.a * uAlphaMul);
 }`;
 // additive_0：DSFX/FX_SHADER_Additive_0 —— rgb 相加、a 不參與混合（One/One）
 const EXTRA_MESH_FRAG_ADD = `in vec2 vUV;
-out vec4 oColor;
+out vec4 finalColor;
 uniform sampler2D uTexture;
 uniform vec3 uColor0;
 void main() {
   vec4 t = texture(uTexture, vUV);
-  oColor = vec4(t.rgb * uColor0 * t.a, 1.0);
+  finalColor = vec4(t.rgb * uColor0 * t.a, 1.0);
 }`;
 let EXTRA_MESH_PROGRAM = null;
 let EXTRA_MESH_PROGRAM_ADD = null;
@@ -14348,17 +14351,26 @@ async function extraMeshDsfxBinding(lobbyKey, rec, m, matsEntry) {
   const slotNames = { _Tex_Main: m.texture_name, _Texture: m.texture_name };
   if (matsEntry.mask?.name) slotNames._Tex_Mask = matsEntry.mask.name;
   if (matsEntry.distort?.name) slotNames._Tex_Distort = matsEntry.distort.name;
+  // normalizeTexST 形狀＝[sx, sy, ox, oy]
+  const stOf = (e) => [e?.scale?.[0] ?? 1, e?.scale?.[1] ?? 1, e?.offset?.[0] ?? 0, e?.offset?.[1] ?? 0];
+  const slotST = { _Tex_Mask: matsEntry.mask, _Tex_Distort: matsEntry.distort };
   const def = {
     material: { m_PathID: m.path_id || 1 },
     matShader: matsEntry.shader,
-    matSlots: Object.fromEntries(Object.entries(slotNames).map(([k, v]) => [k, { tex: v || null }])),
+    matSlots: Object.fromEntries(Object.entries(slotNames).map(([k, v]) => [k, { tex: v || null, st: stOf(slotST[k] || st) }])),
     matColor: [color[0], color[1], color[2]],
     matColorA: color[3] ?? 1,
-    // normalizeTexST 形狀＝[sx, sy, ox, oy]
-    matTexST: [st.scale?.[0] ?? 1, st.scale?.[1] ?? 1, st.offset?.[0] ?? 0, st.offset?.[1] ?? 0],
+    matTexST: stOf(st),
     matParams: { floats: matsEntry.all_floats || {}, colors: matsEntry.all_colors || {} },
   };
   return dsfxBindingFor(def, DSFX_MODE);
+}
+// particleTex 는 첫 호출에 null 을 주고 Promise 를 캐시에 둔다(파티클은 다음 프레임에 다시 부른다).
+// 메시는 한 번만 만드므로 여기서 기다린다. 캐시는 로비를 바꿀 때 소문자 키로 정리된다.
+async function extraMeshTex(lobbyKey, name) {
+  if (!name) return null;
+  const key = String(lobbyKey).toLowerCase();
+  return particleTex(key, name, null) || await particleTexCache[`${key}/${name}`];
 }
 async function mountExtraMeshDsfx(lobbyKey, rec, m, matsEntry) {
   const binding = await extraMeshDsfxBinding(lobbyKey, rec, m, matsEntry);
@@ -14370,10 +14382,10 @@ async function mountExtraMeshDsfx(lobbyKey, rec, m, matsEntry) {
       const nm = (slot === '_Tex_Main' || slot === '_Texture') ? m.texture_name
         : (slot === '_Tex_Mask' ? (matsEntry.mask?.name || null)
           : slot === '_Tex_Distort' ? (matsEntry.distort?.name || null) : null);
-      texMap[slot] = nm ? await particleTex(lobbyKey, nm, null) : null;
+      texMap[slot] = await extraMeshTex(lobbyKey, nm);
     }
   } else {
-    const t = await particleTex(lobbyKey, m.texture_name, null);
+    const t = await extraMeshTex(lobbyKey, m.texture_name);
     texMap._Texture = t; texMap._Tex_Main = t;
   }
   // MeshRenderer 無 vertex color ⇒ vs_COLOR0=(1,1,1,1)；顏色全部來自材質 _Color（HDR 真值）
@@ -14382,6 +14394,8 @@ async function mountExtraMeshDsfx(lobbyKey, rec, m, matsEntry) {
     family: binding.family, material: binding.material,
     uvTiles: [1, 1], startColor: [1, 1, 1, 1], frame: 0,
   });
+  applyDsfxWrap(mk.shader?.resources, { _Texture: m.texture_name, _Tex_Main: m.texture_name,
+    _Tex_Mask: matsEntry.mask?.name, _Tex_Distort: matsEntry.distort?.name });
   // quad 幾何 ±0.5 ⇒ scale=size（px）
   mk.scale.set(rec.size[0], rec.size[1]);
   return mk;
@@ -14414,7 +14428,7 @@ function extraMeshGeometry(rec) {
     return new MeshGeometry({
       positions: Float32Array.from([-hw, hh, hw, hh, hw, -hh, -hw, -hh]),
       uvs: Float32Array.from([0, 1, 1, 1, 1, 0, 0, 0]),
-      indices: [0, 1, 2, 0, 2, 3],
+      indices: new Uint32Array([0, 1, 2, 0, 2, 3]),
     });
   }
   const g = EXTRA_MESH_GEOM[rec.go];
@@ -14426,7 +14440,7 @@ function extraMeshGeometry(rec) {
     return new MeshGeometry({
       positions: Float32Array.from([-hw, hh, hw, hh, hw, -hh, -hw, -hh]),
       uvs: Float32Array.from([0, 1, 1, 1, 1, 0, 0, 0]),
-      indices: [0, 1, 2, 0, 2, 3],
+      indices: new Uint32Array([0, 1, 2, 0, 2, 3]),
     });
   }
   const pos = g.positions || [];
@@ -14444,6 +14458,11 @@ function extraMeshGeometry(rec) {
   const pf = new Float32Array(nv * 2);
   for (let i = 0; i < nv; i++) { pf[i * 2] = pos[i][0]; pf[i * 2 + 1] = pos[i][1]; }
   return new MeshGeometry({ positions: pf, uvs, indices: new Uint32Array(idx) });
+}
+// 자료는 y 위쪽 기준의 위치와 회전(rot, 도)이다. ref 는 층 뼈의 기본 자세로, 따라 움직이는 메시만 뺀다.
+function placeExtraMesh(holder, rec, ref) {
+  holder.position.set(rec.pos[0] - (ref ? ref.x : 0), -rec.pos[1] - (ref ? ref.y : 0));
+  holder.rotation = rec.rot ? -rec.rot * Math.PI / 180 : 0;
 }
 function teardownLobbyExtraMesh() {
   if (extraMeshTickerFn) { app.ticker.remove(extraMeshTickerFn); extraMeshTickerFn = null; }
@@ -14530,10 +14549,10 @@ async function initLobbyExtraMesh(lobbyKey, spineObj, alive) {
           const holder = new Container();
           holder.addChild(mk);
           if (isFollow && followWrap) {
-            holder.position.set(rec.pos[0] - boneRef.x, -rec.pos[1] - boneRef.y);
+            placeExtraMesh(holder, rec, boneRef);
             followWrap.addChild(holder);
           } else {
-            holder.position.set(rec.pos[0], -rec.pos[1]);
+            placeExtraMesh(holder, rec, null);
             layer.addChild(holder);
           }
           holder.label = 'extraMesh:' + rec.go + ':' + m.formula + ':dsfx';
@@ -14555,12 +14574,11 @@ async function initLobbyExtraMesh(lobbyKey, spineObj, alive) {
         uColor0: { value: new Float32Array([c0[0], c0[1], c0[2]]), type: 'vec3<f32>' },
         uAlphaMul: { value: alphaMul, type: 'f32' },
       });
-      let prog = EXTRA_MESH_PROGRAM;
+      let prog;
       if (additive) {
-        EXTRA_MESH_PROGRAM_ADD ||= GlProgram.from({ vertex: EXTRA_MESH_VERT, fragment: EXTRA_MESH_FRAG_ADD });
-        prog = EXTRA_MESH_PROGRAM_ADD;
+        prog = (EXTRA_MESH_PROGRAM_ADD ||= GlProgram.from({ vertex: EXTRA_MESH_VERT, fragment: EXTRA_MESH_FRAG_ADD }));
       } else {
-        EXTRA_MESH_PROGRAM ||= GlProgram.from({ vertex: EXTRA_MESH_VERT, fragment: EXTRA_MESH_FRAG });
+        prog = (EXTRA_MESH_PROGRAM ||= GlProgram.from({ vertex: EXTRA_MESH_VERT, fragment: EXTRA_MESH_FRAG }));
       }
       const mesh = new Mesh({ geometry: geo, shader: new Shader({ glProgram: prog,
         resources: { uTexture: tex.source, uMat: ug } }) });
@@ -14573,10 +14591,10 @@ async function initLobbyExtraMesh(lobbyKey, spineObj, alive) {
       // §A2 座標：F 類（followWrap 子）＝靜態−ref（兩層同構，ticker 補回 M(t)M(ref)⁻¹）；
       // S 類（layer 子，無跟隨）＝靜態直接（y 反轉：資料 y-up、pixi y-down）。
       if (isFollow && followWrap) {
-        holder.position.set(rec.pos[0] - boneRef.x, -rec.pos[1] - boneRef.y);
+        placeExtraMesh(holder, rec, boneRef);
         followWrap.addChild(holder);
       } else {
-        holder.position.set(rec.pos[0], -rec.pos[1]);
+        placeExtraMesh(holder, rec, null);
         layer.addChild(holder);
       }
       holder.label = 'extraMesh:' + rec.go + ':' + m.formula;

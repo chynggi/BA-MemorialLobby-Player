@@ -56,7 +56,7 @@ setTW({});
 ok(particleGate(SYS(), 'x').reason === null, '正常系統應放行');
 
 // 4b. spine 事件開關窗（SpineEventToggleObjects）：inactive 但有 toggle 窗 → 放行
-setTW({ x: { 1: [['Idle_01', 5, 13.3]] } });
+setTW({ x: { windows: { 1: [['Idle_01', 5, 13.3]] } } });
 ok(particleGate(SYS({ goActive: false }), 'x').reason === null,
   'inactive 但有 spine 事件開關窗應放行（工單 16 P7）');
 ok(particleGate(SYS({ goActive: false }), 'y').reason === 'inactive-no-window',
