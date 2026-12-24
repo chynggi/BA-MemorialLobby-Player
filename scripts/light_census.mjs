@@ -1,5 +1,6 @@
 // 全 lobby 光槽普查：每個 .skel 的 additive/screen 槽 → 世界面積、attA、slotA、attachment path
-// 輸出 /tmp/bq/light_census_skel.json（python 端接 atlas 貼圖亮度與材質欄位）
+// 사용법: node scripts/light_census.mjs <스파인 폴더(로비마다 하위 폴더)> <출력 JSON>
+// 출력은 light_score.py（atlas 貼圖亮度與材質欄位）와 tools/local_assets/post.py 가 읽는다
 import { SkeletonBinary, AtlasAttachmentLoader, MeshAttachment, RegionAttachment, BoundingBoxAttachment, PathAttachment, PointAttachment, ClippingAttachment, Skeleton, AnimationState, AnimationStateData } from '@esotericsoftware/spine-core';
 import fs from 'fs';
 import path from 'path';
@@ -14,7 +15,8 @@ class NullLoader extends AtlasAttachmentLoader {
   newPointAttachment(skin, name) { return new PointAttachment(name); }
   newClippingAttachment(skin, name) { return new ClippingAttachment(name); }
 }
-const ROOT = '/home/augus/BA-MemorialLobby-Player/assets/spine';
+const [ROOT, OUTPUT] = process.argv.slice(2);
+if (!OUTPUT) { console.error('사용법: node scripts/light_census.mjs <스파인 폴더> <출력 JSON>'); process.exit(2); }
 const out = [];
 const lobbies = fs.readdirSync(ROOT).filter(d => fs.statSync(path.join(ROOT, d)).isDirectory());
 
@@ -33,7 +35,8 @@ for (const lobby of lobbies) {
       parser.scale = 1;
       RegionAttachment.prototype.updateRegion = function() {};
       MeshAttachment.prototype.updateRegion = function() {};
-      const data = parser.readSkeletonData(fs.readFileSync(skelPath));
+      // Buffer 를 그대로 주면 작은 파일은 공유 버퍼의 처음부터 읽힌다
+      const data = parser.readSkeletonData(new Uint8Array(fs.readFileSync(skelPath)));
       const skeleton = new Skeleton(data);
       skeleton.setToSetupPose();
       skeleton.setSkin(data.defaultSkin ?? data.skins[0]);
@@ -102,5 +105,5 @@ for (const lobby of lobbies) {
     }
   }
 }
-fs.writeFileSync('/tmp/bq/light_census_skel.json', JSON.stringify(out, null, 1));
+fs.writeFileSync(OUTPUT, JSON.stringify(out, null, 1));
 console.log('skeletons:', out.length, 'errors:', out.filter(o => o.err).length);

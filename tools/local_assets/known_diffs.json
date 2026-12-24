@@ -3036,5 +3036,160 @@
     "path": "/tintG",
     "reason": "플래시 스프라이트의 초록이 0.9198 에서 1 로 변한다. 정답지는 흰색으로 보고 뺐다",
     "evidence": "assets-_mx-spinelobbies-saya_home-_mxdependency-timelines-2025-07-02_assets_all_65034725c6d3551f144c80cd06f31517.bundle AnimationClip 'Recorded' path_id -3067961371955708836 (AnimationTrack path_id 5056124278874291292): m_Color.g 첫 키 0.9198, 0.8333초 1.0, m_Color.r 과 m_Color.b 는 1"
+  },
+  {
+    "file": "lobby_post_config.json",
+    "key": "ch0318_home",
+    "path": "/c",
+    "reason": "정답지는 PPV_C 의 대비를 뺐다. 게임은 대비 68.1 을 덮어쓴다. 플레이어는 lobby_post_slots 의 con 과 세기로 다시 계산하므로 화면은 같다",
+    "evidence": "assets-_mx-spinelobbies-ch0318_home-_mxdependency-assets-2025-08-26_assets_all_e17fa67accbdc0ab1805181c9b741320.bundle ColorAdjustments path_id -2164430746235073247 contrast 68.1 (m_OverrideState 1); ui-uilobbyelement-_mxload-prefabs-2025-08-26_assets_all_1373ebfa36d285e0372126807895dcae.bundle PPV_C Volume path_id 6504566203800901998 weight 0.018"
+  },
+  {
+    "file": "lobby_post_config.json",
+    "key": "chise_home",
+    "path": "/e",
+    "reason": "볼륨의 sharedProfile 이 비어 있어 게임에서 화면을 바꾸지 않는다. 정답지의 4 는 근거가 없다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_42577ed6335d57e550cf64775a692f26.bundle PPV_C Volume path_id 8017557889921811128, sharedProfile m_PathID 0"
+  },
+  {
+    "file": "lobby_post_config.json",
+    "key": "hanako_home",
+    "path": "/bloom",
+    "reason": "원작자가 손으로 적은 값이다. 게임의 프로필에는 Bloom 이 없고(모든 로비가 같다), 플레이어도 이 항목을 읽지 않는다",
+    "evidence": "assets-_mx-spinelobbies-hanako_home-_mxdependency-assets-2025-07-02_assets_all_46de5bee5f5454237bb7c0fb6e7223ef.bundle PPPV_Lobby_Hanako path_id -4622161482597715657 의 components: ChromaticAberration 4056803731806368055, LiftGammaGain 1187423376852594999, PaniniProjection -6138971814778556105, DepthOfField 3120801139265974583"
+  },
+  {
+    "file": "lobby_post_config.json",
+    "key": "ako_home_teen",
+    "path": "",
+    "missing": true,
+    "reason": "글로벌판(teen, gl)에만 있는 로비다",
+    "evidence": "JP 색인의 로비 290개에 없다. 글로벌판 assets-_mx-spinelobbies-ako_home_teen-_mxdependency-2024-11-18_assets_all_3714760804.bundle 의 프로필 PPPV_Lobby_Ako_Teen path_id 2867556650110697326"
+  },
+  {
+    "file": "lobby_post_config.json",
+    "key": "ch0070_home_gl",
+    "path": "",
+    "missing": true,
+    "reason": "글로벌판(teen, gl)에만 있는 로비다",
+    "evidence": "JP 색인의 로비 290개에 없다. 글로벌판 assets-_mx-spinelobbies-ch0070_home_gl-_mxdependency-2025-02-18_assets_all_3004303900.bundle 의 프로필 PPPV_Lobby_CH0070_GL path_id 5580590013967520332"
+  },
+  {
+    "file": "lobby_post_config.json",
+    "key": "ch0295_home_gl",
+    "path": "",
+    "missing": true,
+    "reason": "글로벌판(teen, gl)에만 있는 로비다",
+    "evidence": "JP 색인의 로비 290개에 없다. 글로벌판 assets-_mx-spinelobbies-ch0295_home_gl-_mxdependency-2025-09-08_assets_all_1618016196.bundle 의 프로필 PPPV_Lobby_CH0295_GL path_id -1114410949123263153"
+  },
+  {
+    "file": "lobby_post_config.json",
+    "key": "izumi_swimsuit_home_teen",
+    "path": "",
+    "missing": true,
+    "reason": "글로벌판(teen, gl)에만 있는 로비다",
+    "evidence": "JP 색인의 로비 290개에 없다. 글로벌판 assets-_mx-spinelobbies-izumi_swimsuit_home_teen-_mxdependency-2024-11-18_assets_all_3628271100.bundle 의 프로필 PPPV_Lobby_Izumi_swimsuit_Teen path_id -2838612354548178592"
+  },
+  {
+    "file": "lobby_post_slots.json",
+    "key": "hoshino_home",
+    "path": "/C/eOnly",
+    "reason": "정답지가 플래시 표에 노출 곡선이 없어서 붙인 표시다. 우리 flash_curves 에는 곡선이 있고, eEV 가 있으면 플레이어는 이 표시를 읽지 않는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_fe005b7ee2903b4379185f2be2104270.bundle PPV_C Volume path_id -8604057419914295809; assets-_mx-spinelobbies-hoshino_home-_mxdependency-timelines-2025-07-02_assets_all_5ef9bbf6bf6c4b89ee6f5856da76154c.bundle AnimationTrack 'Animation Track (2)' path_id 8188311782568470413"
+  },
+  {
+    "file": "lobby_post_slots.json",
+    "key": "karin_home",
+    "path": "/C/keys",
+    "reason": "세기 곡선의 경로가 트랙에 묶인 노드 아래에 없어 게임에서 볼륨을 움직이지 않는다 (flash_curves 와 같은 이유)",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_a8a2dc1addb28bfff2003ac7d3180376.bundle PPV_C Volume path_id -3269833957547868497; 곡선 경로 PPV/PPV_C, 묶인 노드 Karin_BG"
+  },
+  {
+    "file": "lobby_post_slots.json",
+    "key": "ayane_multi_home",
+    "path": "",
+    "missing": true,
+    "reason": "같은 프리팹의 키를 정답지가 잘못 만들었다. 플레이어는 로비 키로만 찾아 이 항목에 닿지 못한다. 우리는 lobbyayane_multi 로 싣는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_2c147f6c4ea45cbc6177ca278969eb5c.bundle PPV_C Volume path_id -9113469281478010013"
+  },
+  {
+    "file": "lobby_post_slots.json",
+    "key": "hoshino_multi_home",
+    "path": "",
+    "missing": true,
+    "reason": "같은 프리팹의 키를 정답지가 잘못 만들었다. 플레이어는 로비 키로만 찾아 이 항목에 닿지 못한다. 우리는 lobbyhoshino_multi 로 싣는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_98a6f4aa6e453b398397466c95b004a2.bundle PPV_C Volume path_id -6943965496628384453"
+  },
+  {
+    "file": "lobby_post_slots.json",
+    "key": "nonomi_multi_home",
+    "path": "",
+    "missing": true,
+    "reason": "같은 프리팹의 키를 정답지가 잘못 만들었다. 플레이어는 로비 키로만 찾아 이 항목에 닿지 못한다. 우리는 lobbynonomi_multi 로 싣는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_84273743d69c9f89ecfc2870a466891a.bundle PPV_C Volume path_id 2629582170029230388"
+  },
+  {
+    "file": "lobby_post_slots.json",
+    "key": "serika_multi_home",
+    "path": "",
+    "missing": true,
+    "reason": "같은 프리팹의 키를 정답지가 잘못 만들었다. 플레이어는 로비 키로만 찾아 이 항목에 닿지 못한다. 우리는 lobbyserika_multi 로 싣는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_4c8a22bce5f77fc8f1c724103bc6f2d5.bundle PPV_C Volume path_id -6804894985421324303"
+  },
+  {
+    "file": "lobby_post_slots.json",
+    "key": "shiroko_multi_home",
+    "path": "",
+    "missing": true,
+    "reason": "같은 프리팹의 키를 정답지가 잘못 만들었다. 플레이어는 로비 키로만 찾아 이 항목에 닿지 못한다. 우리는 lobbyshiroko_multi 로 싣는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_eadaaa63688a991d3551f55ce45a9b3a.bundle PPV_C Volume path_id 6756720875641744739"
+  },
+  {
+    "file": "lobby_post_slots.json",
+    "key": "schema",
+    "path": "",
+    "missing": true,
+    "reason": "원작자 도구의 형식 이름과 파일 경로다. 게임 데이터가 아니고 플레이어도 읽지 않는다",
+    "evidence": "항목의 원본은 각 로비 프리팹의 Volume 이다. 예: ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_ca47b8138548887d070c84d1cc27fef9.bundle PPV_C Volume path_id -915632174510100351"
+  },
+  {
+    "file": "lobby_post_slots.json",
+    "key": "source",
+    "path": "",
+    "missing": true,
+    "reason": "원작자 도구의 형식 이름과 파일 경로다. 게임 데이터가 아니고 플레이어도 읽지 않는다",
+    "evidence": "항목의 원본은 각 로비 프리팹의 Volume 이다. 예: ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_ca47b8138548887d070c84d1cc27fef9.bundle PPV_C Volume path_id -915632174510100351"
+  },
+  {
+    "file": "lobby_light_tier.json",
+    "key": "ako_home_Teen",
+    "path": "",
+    "missing": true,
+    "reason": "글로벌판(teen, gl)에만 있는 로비다",
+    "evidence": "JP 색인의 로비 290개에 없다. 글로벌판 assets-_mx-spinelobbies-ako_home_teen-_mxdependency-2024-11-18_assets_all_3714760804.bundle 의 ako_home_Teen.skel path_id 285604331653016907"
+  },
+  {
+    "file": "lobby_light_tier.json",
+    "key": "CH0070_home_GL",
+    "path": "",
+    "missing": true,
+    "reason": "글로벌판(teen, gl)에만 있는 로비다",
+    "evidence": "JP 색인의 로비 290개에 없다. 글로벌판 assets-_mx-spinelobbies-ch0070_home_gl-_mxdependency-2025-02-18_assets_all_3004303900.bundle 의 CH0070_home_GL.skel path_id 2245350587660251638"
+  },
+  {
+    "file": "lobby_light_tier.json",
+    "key": "CH0295_home_GL",
+    "path": "",
+    "missing": true,
+    "reason": "글로벌판(teen, gl)에만 있는 로비다",
+    "evidence": "JP 색인의 로비 290개에 없다. 글로벌판 assets-_mx-spinelobbies-ch0295_home_gl-_mxdependency-2025-09-08_assets_all_1618016196.bundle 의 CH0295_home_GL.skel path_id 4397687307404837761"
+  },
+  {
+    "file": "lobby_light_tier.json",
+    "key": "Izumi_swimsuit_home_Teen",
+    "path": "",
+    "missing": true,
+    "reason": "글로벌판(teen, gl)에만 있는 로비다",
+    "evidence": "JP 색인의 로비 290개에 없다. 글로벌판 assets-_mx-spinelobbies-izumi_swimsuit_home_teen-_mxdependency-2024-11-18_assets_all_3628271100.bundle 의 Izumi_swimsuit_home_Teen.skel path_id 6599960436148274319"
   }
 ]
