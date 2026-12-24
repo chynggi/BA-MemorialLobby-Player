@@ -4,9 +4,11 @@
 >
 > **2026-12-25 추가: 입자 색 수정.** `tickLobbyParticles`가 수명 색으로 시작 색을 덮어쓰던 것을 유니티처럼 곱하게 고쳤다(사용자 승인으로 "렌더링 식은 바꾸지 않는다"의 예외). 클라우드 모드에도 적용된다. 테스트는 `tests/particle_start_color_test.mjs`.
 >
-> 남은 결정
-> - `main` 병합 여부
-> - 로비별 동작 전환 시간에서 `clip_graph`를 우선할지(5,728쌍 중 1,715쌍이 게임 값과 다름)
+> **2026-12-25 추가: 동작 전환 시간.** 본체 클립은 그 로비의 `clip_graph` 값을 먼저 쓰고, 없을 때만 이름별 공통 값(`clip_intro_mix`)을 쓴다(`clipIntroMix`). 배경 골격은 `clip_graph`에 없어 공통 값을 그대로 쓴다. 테스트는 `tests/clip_mix_test.mjs`.
+>
+> `7d96e01`까지 `main`에 병합하고 fork에 push했다.
+>
+> 남은 일
 > - 하나에 대기 화면 위쪽의 약 30px 검은 띠(원인 미확인)
 
 브랜치 `feat/local-assets`. 15개 작업 중 11개를 끝냈다. 다음은 **Task 12(파티클)**.
@@ -107,7 +109,6 @@ npm run test:unit
 
 마지막 전체 검토에서 고칠지 정한다. 전체 목록은 `progress.md`의 `minor (deferred)` 줄에 있다.
 
-- 로비마다 다른 동작 전환 시간: 5,728쌍 중 1,715쌍이 게임 값과 다르다(원작자와 같은 동작). `clip_graph` 값을 먼저 쓰면 정확해진다. **사용자 결정이 필요하다.**
 - `Opened.require`와 `Prefab._strict` 중복, `build.py`가 `compare.py`를 import하는 구조
 - `clips.intro_mix`의 `except Exception`이 ImportError도 삼킴
 - 움직이는 스프라이트나 볼륨이 둘일 때 마지막 곡선만 남음, AnimationTrack의 일반 클립을 조용히 무시함

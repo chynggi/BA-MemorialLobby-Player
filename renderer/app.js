@@ -3162,6 +3162,13 @@ function restTracks() {
   spine.state.setEmptyAnimation(5, 0.45);
 }
 
+// 본체 클립의 전환 시간. 같은 이름이라도 로비마다 값이 달라서, 이 로비의 값(clip_graph)을 먼저 쓰고
+// 없을 때만 이름별 공통 값(clip_intro_mix)을 쓴다. null 이면 runtime 값을 그대로 둔다.
+function clipIntroMix(animName) {
+  const cfg = clipCfg(animName) || CLIP_CONFIGS[animName];
+  return cfg && !cfg.UseDefaultIntroMix ? cfg.IntroMix : null;
+}
+
 // 動畫播放 wrapper：讀取 SpineClip 的 IntroMix，覆蓋 defaultMix
 // SpineClip.IntroMix (UseDefaultIntroMix=false) 比 state.defaultMix 更精確，
 // 遊戲的 SkeletonDataAsset 是靜態值，BA code 在播放時用 IntroMix 覆蓋。
@@ -3171,19 +3178,15 @@ function setAnimationWithClipMix(track, animName, loop, delay = 0) {
   if (delay > 0) entry.delay = delay;
   // 只有 UseDefault=0 才覆寫；否則保留 runtime 的 getMix 結果
   //（defaultMix 或 setMix 自定義，兩者都對）。
-  const cfg = CLIP_CONFIGS[animName];
-  if (cfg && !cfg.UseDefaultIntroMix) {
-    entry.mixDuration = cfg.IntroMix;
-  }
+  const m = clipIntroMix(animName);
+  if (m !== null) entry.mixDuration = m;
   return entry;
 }
 
 function addAnimationWithClipMix(track, animName, loop, delay = 0) {
   const entry = spine.state.addAnimation(track, animName, loop, delay);
-  const cfg = CLIP_CONFIGS[animName];
-  if (cfg && !cfg.UseDefaultIntroMix) {
-    entry.mixDuration = cfg.IntroMix;
-  }
+  const m = clipIntroMix(animName);
+  if (m !== null) entry.mixDuration = m;
   return entry;
 }
 
