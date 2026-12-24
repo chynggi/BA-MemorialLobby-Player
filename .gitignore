@@ -21,3 +21,7 @@ tests/.out/
 Thumbs.db
 __pycache__/
 *.pyc
+
+# 로컬 에셋 변환: 클라우드 정답지와 개인 설정
+.reference/
+tools/local_assets/local.json
