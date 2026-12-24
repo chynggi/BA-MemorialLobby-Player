@@ -38,14 +38,6 @@ class ZoneTest(unittest.TestCase):
         self.assertEqual(box(prefab, prefab.find("Z")[0], collider),
                          {"cx": 0.0, "cy": -963.0, "w": 2.0, "h": 4.0, "rot": -1.5708})
 
-
-def sprite(width, height):
-    return {"mSpriteName": "Lobby_balloon", "mWidth": width, "mHeight": height,
-            "leftAnchor": {"absolute": -79, "target": {"m_FileID": 0, "m_PathID": 7}},
-            "rightAnchor": {"absolute": 59}, "topAnchor": {"absolute": 45},
-            "bottomAnchor": {"absolute": -44}}
-
-
     def test_box_size_uses_the_x_scale_for_both_axes(self):
         fake = FakePrefab()
         root = fake.node("LobbyX")
@@ -64,6 +56,13 @@ def sprite(width, height):
         prefab = fake.load()
         collider = {"m_Center": {"x": 0, "y": 0, "z": 0}, "m_Size": {"x": 1, "y": 1, "z": 0}}
         self.assertEqual(box(prefab, prefab.find("Z")[0], collider)["rot"], -5.7596)
+
+
+def sprite(width, height):
+    return {"mSpriteName": "Lobby_balloon", "mWidth": width, "mHeight": height,
+            "leftAnchor": {"absolute": -79, "target": {"m_FileID": 0, "m_PathID": 7}},
+            "rightAnchor": {"absolute": 59}, "topAnchor": {"absolute": 45},
+            "bottomAnchor": {"absolute": -44}}
 
 
 class PaddingTest(unittest.TestCase):
