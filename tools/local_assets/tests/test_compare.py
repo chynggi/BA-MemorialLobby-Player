@@ -1,0 +1,123 @@
+"""compare.py(정답지 비교기) 단위 테스트."""
+import contextlib
+import io
+import json
+import re
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "tools" / "local_assets"))
+
+from compare import PLAYER_DATA, classify, compare_tables, diff, load_table, main  # noqa: E402
+
+
+def scan_renderer_data_files() -> set[str]:
+    """renderer/*.js 에서 플레이어가 읽는 data/ 파일 이름을 모은다."""
+    pattern = re.compile(
+        r"(?:fetch|fetchRetry|json|txt|assetUrl)\([^)\n]*?data/([A-Za-z0-9_]+)\.(json|csv)")
+    return {f"{name}.{ext}"
+            for js in (ROOT / "renderer").glob("*.js")
+            for name, ext in pattern.findall(js.read_text(encoding="utf-8"))}
+
+
+class DiffTest(unittest.TestCase):
+    def test_float_noise_is_equal(self):
+        self.assertEqual(diff({"a": 0.1}, {"a": 0.1000004}), [])
+
+    def test_missing_and_extra_keys_are_reported(self):
+        self.assertEqual([d.path for d in diff({"a": 1}, {"b": 1})], ["/a", "/b"])
+
+    def test_nested_list_paths_and_length_difference(self):
+        self.assertEqual([d.path for d in diff({"a": [1, {"b": 2}]}, {"a": [1, {"b": 3}, 4]})],
+                         ["/a/1/b", "/a/2"])
+
+    def test_tolerance_boundary_and_bool_is_not_number(self):
+        self.assertEqual(diff({"a": 1.0}, {"a": 1}), [])
+        self.assertEqual(len(diff({"a": 1.0}, {"a": 1.01})), 1)
+        self.assertEqual(len(diff({"a": True}, {"a": 1})), 1)
+
+    def test_nan_equals_nan(self):
+        self.assertEqual(diff({"a": float("nan")}, {"a": float("nan")}), [])
+
+    def test_meta_is_not_compared(self):
+        self.assertEqual(diff({"a": {"_meta": 1}}, {"a": {}}), [])
+
+
+class ClassifyTest(unittest.TestCase):
+    def test_only_exact_known_path_is_excused(self):
+        known = [{"file": "f.json", "key": "K", "path": "/a", "reason": "r", "evidence": "e"}]
+        self.assertEqual(classify("f.json", "K", diff({"a": 1, "c": 1}, {"a": 2, "c": 2}), known),
+                         {"known": 1, "unresolved": 1})
+
+    def test_new_local_lobby_is_not_a_failure(self):  # 정답지에 없는 CH0358
+        self.assertEqual(compare_tables("f.json", {}, {"CH0358_home": 1}, [])["new"],
+                         ["CH0358_home"])
+
+    def test_missing_lobby_is_listed(self):
+        result = compare_tables("f.json", {"A": 1, "B": 2}, {"A": 1}, [])
+        self.assertEqual((result["same"], result["missing"]), (1, ["B"]))
+
+
+class PlayerDataTest(unittest.TestCase):
+    def test_player_data_matches_renderer(self):  # renderer/*.js 에서 직접 추출
+        self.assertEqual(set(PLAYER_DATA), scan_renderer_data_files())
+
+
+class FileTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.ref, self.got = Path(tmp.name, "ref"), Path(tmp.name, "got")
+        self.ref.mkdir()
+        self.got.mkdir()
+
+    def write(self, side: Path, name: str, content) -> None:
+        text = content if isinstance(content, str) else json.dumps(content)
+        (side / name).write_text(text, encoding="utf-8")
+
+    def run_main(self, *names: str) -> tuple[int, list[str]]:
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = main(list(names), ref_dir=self.ref, got_dir=self.got, known=[])
+        return code, out.getvalue().splitlines()
+
+    def test_lobbies_wrapper_is_keyed_by_lobby(self):
+        self.write(self.ref, "f.json", {"_meta": {"v": 1}, "lobbies": {"A": {"x": 1}}})
+        self.write(self.got, "f.json", {"lobbies": {"A": {"x": 1}, "CH0358_home": {}}})
+        code, lines = self.run_main("f.json")
+        self.assertEqual(code, 0)
+        self.assertIn("unresolved=0 new=1 missing=0", lines[0])
+
+    def test_lost_wrapper_is_a_failure(self):
+        self.write(self.ref, "f.json", {"lobbies": {"A": 1}})
+        self.write(self.got, "f.json", {"A": 1})
+        self.assertEqual(self.run_main("f.json")[0], 1)
+
+    def test_csv_is_keyed_by_first_column(self):
+        self.write(self.ref, "f.csv", "\ufeffid,name\nb,2\na,1\n")
+        self.assertEqual(load_table(self.ref / "f.csv"),
+                         {"b": {"id": "b", "name": "2"}, "a": {"id": "a", "name": "1"}})
+
+    def test_unresolved_prints_path_and_fails(self):
+        self.write(self.ref, "f.json", {"A": {"x": 1}})
+        self.write(self.got, "f.json", {"A": {"x": 2}})
+        code, lines = self.run_main("f.json")
+        self.assertEqual(code, 1)
+        self.assertEqual(lines[0], "f.json same=0 known=0 unresolved=1 new=0 missing=0")
+        self.assertIn("A /x", lines[1])
+
+    def test_absent_output_file_fails_and_others_still_run(self):
+        self.write(self.ref, "a.json", {"A": 1})
+        self.write(self.ref, "b.json", {"A": 1})
+        self.write(self.got, "b.json", {"A": 1})
+        code, lines = self.run_main("a.json", "b.json")
+        self.assertEqual(code, 1)
+        self.assertTrue(lines[0].startswith("a.json "))
+        self.assertEqual(lines[-1], "b.json same=1 known=0 unresolved=0 new=0 missing=0")
+
+
+if __name__ == "__main__":
+    unittest.main()
