@@ -164,7 +164,8 @@ class FileTest(unittest.TestCase):
         def extract(key, out):
             seen.append(key)
             self.assertTrue(out.is_dir())
-            return {"f.json": {key: {"x": 1}}, "low.json": {key.lower(): 1}}
+            return {"f.json": {key: {"x": 1}}, "low.json": {key.lower(): 1},
+                    "_warnings": {"kr_voice_missing": ""}}
 
         out = io.StringIO()
         with contextlib.redirect_stdout(out):

@@ -48,7 +48,7 @@ PLAYER_DATA: tuple[str, ...] = (
     "students_data.csv", "title_voices.json", "voice_index.json",
 )
 
-# 항목을 한 겹 감싸는 바깥 구조 (최상위에서만 벗긴다)
+# 항목을 한 겹 감싸는 바깥 구조 (최상위에서만 벗긴다). build.py 의 LAYOUT 도 이 이름만 쓴다.
 WRAPPERS = ("lobbies", "halls", "profiles", "meshes", "events")
 ABSENT = "<없음>"                # 한쪽에만 있는 값의 자리 표시
 MAX_DETAILS = 10                 # 파일당 출력할 상세 줄 수
@@ -214,7 +214,7 @@ def main(argv: list[str], ref_dir: Path = REF_DIR, got_dir: Path = GOT_DIR,
         keys = args.only.split(",")
         fragments, failed = run_module(args.module, keys, extractor)
         wanted = {key.lower() for key in keys}
-        argv = list(fragments)
+        argv = [name for name in fragments if name != "_warnings"]      # 경고는 비교할 파일이 아니다
     elif "--all" in argv:
         argv = list(PLAYER_DATA)
     for name in argv:

@@ -1,0 +1,52 @@
+[
+  {
+    "file": "lobby_render_mode_override.json",
+    "values": {"yuuka_home": "plain"},
+    "source": "docs/render_mode_ruling.md 十三輪: 원작자가 게임과 비교해 plain 으로 판정했다 (v2 가 더 나빴다). 게임의 로비별 스위치는 번들에 없다 (같은 문서 十五輪 任務 2)"
+  },
+  {
+    "file": "lobby_render_mode_override.json",
+    "values": {"koharu_home": "plain"},
+    "source": "docs/render_mode_ruling.md 十四輪: cf 값을 바로잡은 뒤 원작자가 다시 보고 plain 으로 확정했다"
+  },
+  {
+    "file": "lobby_idle_cov.json",
+    "values": {"CH0070_home": 1.0, "CH0230_home": 2.32, "Hanako_home": 1.59, "Koharu_home": 0.16, "Yuuka_home": 0.14},
+    "source": "docs/render_mode_ruling.md 十三輪·十五輪: 원작자가 플레이어 화면에서 잰 idle 구간 additive 광원의 화면 대비 면적 (slotsIdle 측정). 게임 데이터에는 없는 측정값이다"
+  },
+  {
+    "file": "lobby_idle_cov.json",
+    "values": {"CH0284_home": 0.89},
+    "source": "정답지 lobby_idle_cov.json 의 값. render_mode_ruling.md 에는 이 수치가 없고, 다른 측정인 docs/light_census.csv 의 max_slot_coverage 가 같은 0.89 다. 0.8 이상이라 플레이어 판정에서는 '덮임' 쪽이다"
+  },
+  {
+    "file": "lobby_camera_config.json",
+    "values": {
+      "CameraFindMode": 201,
+      "SetClipPlane": 0,
+      "NearClipPlane": 0.0,
+      "FarClipPlane": 0.0,
+      "SetFieldOfView": 0,
+      "FieldOfView": 10.0,
+      "SetPostProcess": 1,
+      "EnablePostProcess": 1,
+      "SetRenderer": 0,
+      "overrideRenderer": 0,
+      "SetShadowModifier": 0,
+      "EnableShadowModifier": 1,
+      "MaxScale": 4.0,
+      "Weight": 0.5
+    },
+    "source": "게임 에셋 LobbyCameraConfigPP 의 typetree 와 모든 필드가 같다: assets-_mx-spinelobbies-_mxcommon-_mxdependency-assets-2025-07-02_assets_all_e013a9b17861b47e70c24f58ab67eca8.bundle path_id 5300675554584408924. 로비 287개의 RenderConfigLoader.cameraConfigData 가 이 하나를 가리킨다"
+  },
+  {
+    "file": "lobby_bodytouch.json",
+    "values": {"LobbyNonomi_multi": [{"cx": -579.0, "cy": -402.0, "w": 1400.0, "h": 650.0, "synthesized": true}]},
+    "source": "정답지 lobby_bodytouch.json 의 합성값. 프리팹에는 10×10 자리표시만 있다: ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_84273743d69c9f89ecfc2870a466891a.bundle BoxCollider path_id 5694423810856126772. 원작자가 플레이어에서 Touch_Point 위치를 재고 단독 로비의 비율로 만들었다 (정답지 README.md 끝부분)"
+  },
+  {
+    "file": "lobby_bodytouch.json",
+    "values": {"LobbySerika_multi": [{"cx": 743.0, "cy": -539.0, "w": 1400.0, "h": 650.0, "synthesized": true}]},
+    "source": "정답지 lobby_bodytouch.json 의 합성값. 프리팹에는 10×10 자리표시만 있다: ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_4c8a22bce5f77fc8f1c724103bc6f2d5.bundle BoxCollider path_id 8229487250756206577. 원작자가 플레이어에서 Touch_Point 위치를 재고 단독 로비의 비율로 만들었다 (정답지 README.md 끝부분)"
+  }
+]

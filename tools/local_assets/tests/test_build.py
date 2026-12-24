@@ -1,0 +1,443 @@
+"""build.py(변환 실행기) 테스트.
+
+임시 원본·임시 assets 에 실제 파일을 쓰고, 추출기만 이 파일의 가짜 함수로 바꾼다.
+가짜 추출기는 작업 프로세스에서 돌기 때문에, 지시와 호출 기록을 원본 폴더의 파일로 주고받는다.
+"""
+import contextlib
+import io
+import json
+import os
+import shutil
+import struct
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[3]
+HERE = ROOT / "tools" / "local_assets"
+sys.path.insert(0, str(HERE))
+
+import build  # noqa: E402
+import compare  # noqa: E402
+from sources import BundleRef, Config  # noqa: E402
+
+GROUPS = {"a_home": "A_home", "b_home": "B_home"}
+SHADER = "shaders-_mxload-2025-07-02_assets_all_" + "a" * 32 + ".bundle"
+PREFABS = "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_" + "c" * 32 + ".bundle"
+SHADER_NEW = "shaders-_mxload-2025-07-02_assets_all_" + "b" * 32 + ".bundle"
+
+
+def unityfs(cab: str) -> bytes:
+    """디렉터리에 CAB 하나만 있는 최소 UnityFS 헤더 (test_sources.py 와 같은 방식)."""
+    info = bytes(16) + struct.pack(">ii", 0, 1) + struct.pack(">qqI", 0, 0, 4) + cab.encode() + b"\0"
+    head = b"UnityFS\0" + struct.pack(">I", 8) + b"5.x.x\0" + b"6000.3.27f2\0"
+    head += struct.pack(">qIII", 0, len(info), len(info), 0x40)
+    return head + bytes(-len(head) % 16) + info
+
+
+def bundle(group: str, kind: str, digit: str, date: str = "2025-07-02") -> str:
+    return (f"assets-_mx-spinelobbies-{group}-_mxdependency-{kind}-{date}"
+            f"_assets_all_{digit * 32}.bundle")
+
+
+def fake_extract(lobby, src, out):
+    """원본 폴더의 <로비>.json 지시대로 파일을 쓰고 조각을 돌려준다."""
+    order = json.loads((src.raw / f"{lobby.key}.json").read_text(encoding="utf-8"))
+    os.close(tempfile.mkstemp(prefix=lobby.key + ".", dir=src.raw / "calls")[0])
+    src.resolve(BundleRef("", ""), SimpleNamespace(externals=[SimpleNamespace(path="x/CAB-shader")]),
+                {"m_FileID": 1, "m_PathID": 1})
+    for name in (f"spine/{lobby.key}/page.png", f"scene/{lobby.key}/bg.png", "common/shared.png"):
+        (out / name).parent.mkdir(parents=True, exist_ok=True)
+        (out / name).write_text("shared" if "shared" in name else order["body"], encoding="utf-8")
+    if order.get("fail"):
+        raise ValueError("일부러 실패")
+    fragment = {"lobby_index.json": {lobby.key: {"body": order["body"]}},
+                "spine_page_family.json": {lobby.key.lower(): {"body": order["body"]}}}
+    return fragment | ({"_warnings": {"kr_voice_missing": "없음"}} if order.get("warn") else {})
+
+
+class BuildTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+        self.raw, self.assets = self.tmp / "raw", self.tmp / "assets"
+        (self.raw / "bundles").mkdir(parents=True)
+        (self.raw / "calls").mkdir()
+        self.config = Config(self.raw, None, self.tmp, "ffmpeg",
+                             self.assets / ".build" / "index.json", self.assets)
+        curated = self.tmp / "curated.json"
+        curated.write_text("[]", encoding="utf-8")
+        # 컨테이너 경로는 UnityPy 로 만든 진짜 번들이 있어야 읽힌다. 나머지는 실제 코드가 돈다.
+        for patch in (mock.patch.object(build, "CURATED", curated),
+                      mock.patch("sources._container_paths", side_effect=self.paths)):
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.write_zip("FullPatch_000.zip", {SHADER: unityfs("CAB-shader"), PREFABS: unityfs("CAB-prefabs")})
+        for i, group in enumerate(GROUPS):
+            self.write_zip(f"FullPatch_00{i + 1}.zip",
+                           {bundle(group, "textassets", str(i)): unityfs(f"CAB-text-{group}")})
+            self.order(GROUPS[group], body="v1")
+
+    @staticmethod
+    def paths(data: bytes) -> list[str]:
+        if b"CAB-prefabs" in data:
+            return ["Assets/UIs/LobbyA.prefab", "Assets/UIs/LobbyB.prefab"]
+        group = data.split(b"CAB-text-")[1].split(b"\0")[0].decode()
+        return [f"Assets/_MX/SpineLobbies/{GROUPS[group]}/{GROUPS[group]}.skel.bytes"]
+
+    def write_zip(self, name, members):
+        with zipfile.ZipFile(self.raw / "bundles" / name, "w") as zf:
+            for member, data in members.items():
+                zf.writestr(member, data)
+
+    def order(self, key, **values):
+        (self.raw / f"{key}.json").write_text(json.dumps(values), encoding="utf-8")
+
+    def calls(self) -> list[str]:
+        """지난번 확인 뒤에 추출기가 불린 로비."""
+        files = list((self.raw / "calls").iterdir())
+        for path in files:
+            path.unlink()
+        return sorted(path.name.split(".")[0] for path in files)
+
+    def run_build(self, only=None, **options):
+        self.log = io.StringIO()
+        with contextlib.redirect_stdout(self.log), contextlib.redirect_stderr(self.log):
+            return build.run(self.config, only, [fake_extract], jobs=2, **options)
+
+    def table(self, name):
+        return json.loads((self.assets / "data" / name).read_text(encoding="utf-8"))
+
+    def snapshot(self) -> dict[str, bytes]:
+        """플레이어가 읽는 파일의 내용. 실행 시각이 들어가는 두 파일은 뺀다."""
+        return {p.relative_to(self.assets).as_posix(): p.read_bytes()
+                for p in self.assets.rglob("*") if p.is_file() and ".build" not in p.parts
+                and p.name not in (".local.json", "local_report.json")}
+
+    # ─── 증분 ───
+
+    def test_second_run_converts_nothing(self):
+        first = self.run_build()
+        self.assertEqual((first.converted, first.exit_code), (["A_home", "B_home"], 0))
+        self.assertEqual(self.calls(), ["A_home", "B_home"])
+        self.assertEqual(self.table("spine_page_family.json")["lobbies"]["a_home"], {"body": "v1"})
+        before = self.snapshot()
+        second = self.run_build()
+        self.assertEqual((second.converted, second.unchanged), ([], ["A_home", "B_home"]))
+        self.assertEqual(self.calls(), [])
+        self.assertEqual(self.snapshot(), before)
+        self.assertIn("변환 0 · 그대로 2", second.summary())
+        self.assertEqual(list((self.assets / ".build" / "tmp").iterdir()), [])
+
+    def test_new_bundle_name_reconverts_only_that_lobby(self):
+        self.run_build()
+        self.write_zip("UpdatePatch_v1_000.zip",
+                       {bundle("a_home", "textures", "9", "2026-12-20"): unityfs("CAB-new")})
+        self.assertEqual(self.run_build().converted, ["A_home"])
+
+    def test_bundle_reached_through_a_reference_reconverts_its_users(self):
+        self.run_build()
+        self.write_zip("UpdatePatch_v1_000.zip", {SHADER_NEW: unityfs("CAB-shader")})
+        self.assertEqual(self.run_build().converted, ["A_home", "B_home"])
+        self.assertEqual(self.run_build().converted, [])
+
+    def test_converter_version_change_reconverts_all(self):
+        self.run_build()
+        with mock.patch.object(build, "CONVERTER_VERSION", build.CONVERTER_VERSION + 1):
+            self.assertEqual(self.run_build().converted, ["A_home", "B_home"])
+
+    def test_force_and_deleted_output_reconvert(self):
+        self.run_build()
+        self.assertEqual(self.run_build(["A_home"], force=True).converted, ["A_home"])
+        (self.assets / "spine" / "B_home" / "page.png").unlink()
+        self.assertEqual(self.run_build().converted, ["B_home"])
+
+    # ─── 실패 ───
+
+    def test_failed_lobby_keeps_previous_output(self):
+        self.run_build()
+        before = self.snapshot()
+        self.order("B_home", body="v2", fail=True)
+        report = self.run_build(force=True)
+        self.assertEqual((report.failed, report.exit_code), (["B_home"], 1))
+        self.assertEqual(self.snapshot(), before)
+        saved = json.loads((self.assets / "local_report.json").read_text(encoding="utf-8"))
+        self.assertIn("일부러 실패", saved["failed"]["B_home"])
+        self.assertIn("in fake_extract", saved["failed"]["B_home"])     # 호출 위치까지
+        self.assertIn("in fake_extract", self.log.getvalue())
+
+    def test_corrupt_zip_fails_one_lobby_only(self):
+        self.run_build()
+        before = self.snapshot()
+        (self.raw / "bundles" / "FullPatch_002.zip").write_bytes(b"PK\x03\x04 half")
+        self.order("A_home", body="v2")
+        report = self.run_build(force=True)
+        self.assertEqual((report.converted, report.failed, report.exit_code),
+                         (["A_home"], ["B_home"], 1))
+        self.assertIn("FullPatch_002.zip", report.details["B_home"])
+        self.assertEqual((self.assets / "spine/A_home/page.png").read_text(), "v2")
+        self.assertEqual((self.assets / "spine/B_home/page.png").read_bytes(),
+                         before["spine/B_home/page.png"])
+        self.assertEqual(list(self.table("lobby_index.json")), ["A_home", "B_home"])
+
+    def test_corrupt_new_patch_does_not_fall_back_to_the_old_one(self):
+        self.write_zip("UpdatePatch_v1_000.zip",
+                       {bundle("b_home", "textures", "8"): unityfs("CAB-b2")})
+        self.run_build()
+        self.calls()
+        (self.raw / "bundles" / "UpdatePatch_v1_000.zip").write_bytes(b"PK\x03\x04 half")
+        report = self.run_build()
+        self.assertEqual((report.unchanged, report.failed), (["A_home"], ["B_home"]))
+        self.assertEqual(self.calls(), [])
+
+    def test_unattributed_corrupt_zip_is_named_and_exits_one(self):
+        (self.raw / "bundles" / "UpdatePatch_v9_000.zip").write_bytes(b"PK\x03\x04 half")
+        report = self.run_build()
+        self.assertEqual((report.converted, report.failed), (["A_home", "B_home"], []))
+        self.assertEqual(report.exit_code, 1)
+        self.assertIn("UpdatePatch_v9_000.zip", report.errors[0])
+
+    def test_unreadable_textassets_never_writes_a_lowercase_lobby(self):
+        self.write_zip("FullPatch_002.zip", {bundle("b_home", "textassets", "1"): b"broken"})
+        report = self.run_build()
+        self.assertEqual((report.converted, report.failed), (["A_home"], ["b_home"]))
+        self.assertEqual(list(self.table("lobby_index.json")), ["A_home"])
+        self.assertFalse((self.assets / "spine" / "b_home").exists())
+
+    def test_lobby_whose_textassets_zip_was_never_read_is_not_converted(self):
+        self.write_zip("FullPatch_003.zip", {bundle("b_home", "textures", "7"): unityfs("CAB-t")})
+        (self.raw / "bundles" / "FullPatch_002.zip").write_bytes(b"PK\x03\x04 half")
+        report = self.run_build()
+        self.assertEqual((report.converted, report.failed), (["A_home"], ["b_home"]))
+        self.assertIn("FullPatch_002.zip", report.errors[0])
+
+    def test_lobby_without_prefab_is_not_converted_while_a_zip_is_unreadable(self):
+        (self.raw / "bundles" / "FullPatch_000.zip").write_bytes(b"PK\x03\x04 half")
+        report = self.run_build()
+        self.assertEqual((report.converted, report.failed), ([], ["A_home", "B_home"]))
+        self.assertIn("FullPatch_000.zip", report.details["A_home"])
+
+    def test_warning_only_exits_zero(self):
+        self.order("A_home", body="v1", warn=True)
+        for _ in range(2):                  # 변환하지 않은 실행에서도 경고는 남는다
+            report = self.run_build()
+            self.assertEqual(report.exit_code, 0)
+            local = json.loads((self.assets / ".local.json").read_text(encoding="utf-8"))
+            self.assertEqual(local["warnings"], [{"lobby": "A_home", "code": "kr_voice_missing"}])
+        self.assertEqual((local["schema"], local["lobbies"]), (1, ["A_home", "B_home"]))
+
+    # ─── 일부 실행 ───
+
+    def test_only_keeps_other_lobbies_in_index(self):
+        self.run_build()
+        self.order("A_home", body="v2")
+        report = self.run_build(["A_home"], force=True)
+        self.assertEqual((report.converted, report.unchanged), (["A_home"], []))
+        self.assertEqual(self.table("lobby_index.json"),
+                         {"A_home": {"body": "v2"}, "B_home": {"body": "v1"}})
+
+    def test_unknown_lobby_stops(self):
+        with self.assertRaisesRegex(SystemExit, "None_home"):
+            self.run_build(["None_home"])
+
+    # ─── 중단 ───
+
+    def test_interrupt_leaves_old_files_readable(self):
+        self.run_build()
+        before = self.snapshot()
+        self.order("A_home", body="v2")
+        real, count, total = os.replace, 0, 0
+
+        def counting(src, dst):
+            nonlocal count
+            count += 1
+            if count == stop:
+                raise KeyboardInterrupt
+            return real(src, dst)
+
+        # 교체마다 한 번씩 그 직전에 끊어 본다
+        for stop in range(1, 40):
+            count = 0
+            with mock.patch("os.replace", counting):
+                try:
+                    self.run_build(["A_home"], force=True)
+                    break
+                except KeyboardInterrupt:
+                    total += 1
+            for path in (self.assets / "data").glob("*.json"):
+                json.loads(path.read_text(encoding="utf-8"))
+            now = self.snapshot()
+            bodies = {now[f"{d}/A_home/{f}"] for d, f in (("spine", "page.png"), ("scene", "bg.png"))}
+            self.assertEqual(len(bodies), 1, stop)          # 반만 바뀐 로비가 없다
+            self.assertEqual(now["spine/B_home/page.png"], before["spine/B_home/page.png"])
+        self.assertGreater(total, 8)
+        self.assertEqual(self.table("lobby_index.json")["A_home"], {"body": "v2"})
+        self.assertEqual(self.run_build().converted, [])
+        self.assertEqual(list(self.assets.rglob("*.old")), [])
+
+    def test_power_loss_between_renames_is_recovered(self):
+        """되돌릴 틈도 없이 꺼진 상태를 만들고, 다음 실행이 이전 결과를 되살리는지 본다."""
+        self.run_build()
+        before = self.snapshot()
+        self.order("A_home", body="v2")
+
+        def power_loss(pairs, commit):
+            (_, first), (_, second) = pairs[:2]
+            os.replace(first, build.old_path(first))
+            os.replace(pairs[0][0], first)
+            os.replace(second, build.old_path(second))
+            raise SystemExit("꺼짐")
+
+        with mock.patch.object(build, "replace_trees", power_loss), self.assertRaises(SystemExit):
+            self.run_build(["A_home"], force=True)
+        self.assertNotEqual(self.snapshot(), before)
+        build.Output(self.assets)                           # 시작할 때 복구한다
+        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.run_build().converted, ["A_home"])
+
+    def test_leftover_old_after_commit_is_removed(self):
+        self.run_build()
+        self.order("A_home", body="v2")
+        with mock.patch.object(build, "remove", lambda path: None):
+            self.run_build(["A_home"], force=True)
+        self.assertTrue((self.assets / "spine" / "A_home.old").exists())
+        self.assertEqual(self.run_build().converted, [])
+        self.assertEqual(list(self.assets.rglob("*.old")), [])
+        self.assertEqual((self.assets / "spine/A_home/page.png").read_text(), "v2")
+
+    # ─── 잠긴 파일 ───
+
+    @unittest.skipUnless(sys.platform == "win32", "파일 잠금은 Windows 에서만 교체를 막는다")
+    def test_locked_file_reports_path_and_keeps_old(self):
+        self.run_build()
+        before = self.snapshot()
+        self.order("A_home", body="v2")
+        locked = self.assets / "scene" / "A_home" / "bg.png"
+        with open(locked, "rb"):
+            report = self.run_build(["A_home"], force=True)
+        self.assertEqual((report.failed, report.exit_code), (["A_home"], 1))
+        self.assertIn(str(locked), report.details["A_home"])
+        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.run_build().converted, ["A_home"])
+
+    @unittest.skipUnless(sys.platform == "win32", "파일 잠금은 Windows 에서만 교체를 막는다")
+    def test_locked_merged_file_reports_path_and_keeps_old(self):
+        self.run_build()
+        self.order("A_home", body="v2")
+        locked = self.assets / "data" / "lobby_index.json"
+        with open(locked, "rb"):
+            report = self.run_build(["A_home"], force=True)
+        self.assertEqual((report.converted, report.exit_code), (["A_home"], 1))
+        self.assertIn(str(locked), report.errors[0])
+        self.assertEqual(self.table("lobby_index.json")["A_home"], {"body": "v1"})
+        self.run_build()                    # 다음 실행은 변환 없이 목록만 따라잡는다
+        self.assertEqual(self.table("lobby_index.json")["A_home"], {"body": "v2"})
+
+    # ─── 남의 파일 ───
+
+    def test_foreign_file_is_not_deleted(self):
+        self.run_build()
+        note = self.assets / "spine" / "A_home" / "memo.txt"
+        note.write_text("내 메모", encoding="utf-8")
+        other = self.assets / "spine" / "C_home" / "page.png"
+        other.parent.mkdir()
+        other.write_text("남의 것", encoding="utf-8")
+        self.order("A_home", body="v2")
+        self.assertEqual(self.run_build(force=True).exit_code, 0)
+        self.assertEqual(note.read_text(encoding="utf-8"), "내 메모")
+        self.assertEqual(other.read_text(encoding="utf-8"), "남의 것")
+
+    def test_foreign_file_is_not_overwritten(self):
+        page = self.assets / "spine" / "A_home" / "page.png"
+        index = self.assets / "data" / "lobby_index.json"
+        for path in (page, index):
+            path.parent.mkdir(parents=True)
+            path.write_text("남의 것", encoding="utf-8")
+        report = self.run_build()
+        self.assertEqual((report.converted, report.failed), (["B_home"], ["A_home"]))
+        self.assertIn(str(page), report.details["A_home"])
+        self.assertIn(str(index), report.errors[0])
+        for path in (page, index):
+            self.assertEqual(path.read_text(encoding="utf-8"), "남의 것")
+
+    def test_lost_state_adopts_identical_files(self):
+        self.run_build()
+        shutil.rmtree(self.assets / ".build")
+        report = self.run_build()
+        self.assertEqual((report.converted, report.failed), (["A_home", "B_home"], []))
+
+
+class ReplaceTreeTest(unittest.TestCase):
+    def test_replaces_folder_and_leaves_no_old(self):
+        with tempfile.TemporaryDirectory() as temp:
+            new, dst = Path(temp) / "new", Path(temp) / "dst"
+            for folder, name in ((new, "b"), (dst, "a")):
+                folder.mkdir()
+                (folder / name).write_text(name)
+            build.replace_tree(new, dst)
+            self.assertEqual([p.name for p in Path(temp).rglob("*")], ["dst", "b"])
+
+
+class MergeTest(unittest.TestCase):
+    def test_layout_wraps_inner_tables(self):
+        merged = build.merge({
+            "B": {"lobby_index.json": {"B": 2}, "lobby_page_queues.json": {"b": {}}},
+            "A": {"lobby_index.json": {"A": 1}, "lobby_page_queues.json": {"a": {"p.png": 5}},
+                  "lobby_page_queues.json:water_queues": {"a": {"queue": 7}}}})
+        self.assertEqual(list(merged["lobby_index.json"]), ["A", "B"])
+        self.assertEqual(merged["lobby_page_queues.json"],
+                         {"lobbies": {"a": {"p.png": 5}, "b": {}},
+                          "_meta": {"water_queues": {"a": {"queue": 7}}}})
+
+    def test_layout_uses_the_wrappers_compare_unwraps(self):
+        self.assertLessEqual({path[0] for path in build.LAYOUT.values() if path} - {"_meta"},
+                             set(compare.WRAPPERS))
+
+    def test_same_key_with_other_value_keeps_the_first_and_warns(self):
+        warnings = []
+        merged = build.merge({"A": {"spine_mix.json": {"k": 1}}, "B": {"spine_mix.json": {"k": 2}},
+                              "C": {"spine_mix.json": {"k": 1}}}, warnings)
+        self.assertEqual(merged["spine_mix.json"], {"k": 1})
+        self.assertEqual([(w["lobby"], w["code"]) for w in warnings], [("B", "key_conflict")])
+
+
+class CuratedTest(unittest.TestCase):
+    def write(self, entries) -> Path:
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        path = Path(temp.name) / "curated.json"
+        path.write_text(json.dumps(entries), encoding="utf-8")
+        return path
+
+    def test_curated_wins_only_for_its_keys(self):
+        path = self.write([{"file": "lobby_bodytouch.json", "values": {"A": [9]}, "source": "s"}])
+        merged = {"lobby_bodytouch.json": {"A": [1], "B": [2]}}
+        build.apply_curated(merged, path)
+        self.assertEqual(merged, {"lobby_bodytouch.json": {"A": [9], "B": [2]}})
+
+    def test_entry_without_source_is_refused(self):
+        path = self.write([{"file": "lobby_bodytouch.json", "values": {}, "source": ""}])
+        with self.assertRaisesRegex(ValueError, "source"):
+            build.apply_curated({}, path)
+
+    def test_real_curated_file(self):
+        merged: dict = {}
+        build.apply_curated(merged)
+        self.assertEqual(merged["lobby_render_mode_override.json"],
+                         {"yuuka_home": "plain", "koharu_home": "plain"})
+        self.assertEqual(merged["lobby_idle_cov.json"],
+                         {"CH0070_home": 1.0, "CH0230_home": 2.32, "CH0284_home": 0.89,
+                          "Hanako_home": 1.59, "Koharu_home": 0.16, "Yuuka_home": 0.14})
+        self.assertEqual((merged["lobby_camera_config.json"]["MaxScale"],
+                          merged["lobby_camera_config.json"]["Weight"]), (4.0, 0.5))
+        self.assertEqual(sorted(merged["lobby_bodytouch.json"]),
+                         ["LobbyNonomi_multi", "LobbySerika_multi"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -5,6 +5,8 @@
 """
 import argparse
 import base64
+import contextlib
+import hashlib
 import json
 import lzma
 import os
@@ -18,7 +20,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-CACHE = ROOT / "assets" / ".build" / "index.json"
+ASSETS = ROOT / "assets"
+CACHE = ASSETS / ".build" / "index.json"
 CACHE_VERSION = 2
 
 # CAB 이름(과 필요하면 컨테이너 경로)을 읽을 번들
@@ -45,12 +48,24 @@ class Lobby:
 
 
 @dataclass(frozen=True)
+class ReadError:
+    """읽지 못한 zip 또는 번들 하나."""
+    zip: str
+    lost: tuple[str, ...]       # 그래서 쓸 수 없는 번들. zip 을 처음 읽는 것이면 알 수 없어 비어 있다
+    message: str
+
+    def __str__(self) -> str:
+        return f"{self.zip}: {self.message}"
+
+
+@dataclass(frozen=True)
 class Config:
     raw_dir: Path
     gl_raw_dir: Path | None
     fb_dir: Path
     ffmpeg: str
     cache: Path = CACHE
+    assets: Path = ASSETS       # 변환 결과를 쓰는 곳
 
 
 def load_config(argv: list[str], local_json: Path) -> Config:
@@ -63,8 +78,12 @@ def load_config(argv: list[str], local_json: Path) -> Config:
     if not args.raw_dir or not (Path(args.raw_dir) / "bundles").is_dir():
         raise SystemExit(f"[오류] 원본 폴더에 bundles 가 없습니다: {args.raw_dir}\n"
                          f"       --raw-dir 또는 {local_json} 의 raw_dir 로 지정하세요.")
-    if not args.fb_dir:
-        raise SystemExit(f"[오류] 테이블 폴더가 없습니다. --fb-dir 또는 {local_json} 의 fb_dir 로 지정하세요.")
+    if not args.fb_dir or not Path(args.fb_dir).is_dir():
+        raise SystemExit(f"[오류] 테이블 폴더가 없습니다: {args.fb_dir}\n"
+                         f"       --fb-dir 또는 {local_json} 의 fb_dir 로 지정하세요.")
+    if args.gl_raw_dir and not Path(args.gl_raw_dir).is_dir():
+        raise SystemExit(f"[오류] 글로벌 원본 폴더가 없습니다: {args.gl_raw_dir}\n"
+                         f"       --gl-raw-dir 또는 {local_json} 의 gl_raw_dir 를 고치거나 비우세요.")
     return Config(Path(args.raw_dir), Path(args.gl_raw_dir) if args.gl_raw_dir else None,
                   Path(args.fb_dir), args.ffmpeg or "ffmpeg")
 
@@ -241,8 +260,25 @@ def _member_info(zf: zipfile.ZipFile, member: str) -> dict | None:
     return info
 
 
+def replace_file(src, dst) -> None:
+    """os.replace. 백신이나 다른 프로세스가 잠깐 잡은 파일은 조금 기다려 다시 시도한다."""
+    for delay in (0.1, 0.3, 0.6, None):
+        try:
+            return os.replace(src, dst)
+        except PermissionError:
+            if delay is None:
+                raise
+            time.sleep(delay)
+
+
 class Sources:
-    """원본 색인. 작업 프로세스로 pickle 해 보내면 캐시에서 다시 만든다."""
+    """원본 색인. 작업 프로세스로 pickle 해 보내면 캐시에서 다시 만든다.
+
+    used 에는 조회한 원본이 (종류, 이름)으로 쌓인다. build.py 가 로비마다 비우고 읽어,
+    fingerprint() 로 "같은 조회가 지금도 같은 원본에 닿는지" 를 확인한다.
+      member 연 번들 · cab PPtr 이 가리킨 CAB · group 로비 그룹 · prefab 프리팹 이름
+      prefix find_asset 이 뒤진 번들 이름의 앞부분 · table 테이블 파일
+    """
 
     def __init__(self, config: Config):
         self.config = config
@@ -250,7 +286,9 @@ class Sources:
         self.gl_raw = config.gl_raw_dir
         self.tables = config.fb_dir
         self.ffmpeg = config.ffmpeg
-        self.errors: list[str] = []          # 읽지 못한 zip·번들 (다음 실행에서 다시 읽는다)
+        self.errors: list[ReadError] = []    # 읽지 못한 zip·번들 (다음 실행에서 다시 읽는다)
+        self.used: set[tuple[str, str]] = set()
+        self._hashes: dict[str, str | None] = {}     # 테이블 이름 → 내용 해시
         self._names: dict[str, dict] = {}    # 번들별 {(타입, 이름): path_id}
         self._build_index()
 
@@ -276,25 +314,24 @@ class Sources:
         try:
             with os.fdopen(handle, "w", encoding="utf-8") as f:
                 json.dump({"version": CACHE_VERSION, "zips": zips}, f, separators=(",", ":"))
-            for attempt in range(5):
-                try:
-                    os.replace(temp, self.config.cache)
-                    return
-                except PermissionError as e:     # 다른 프로세스가 읽는 중
-                    error = e
-                    time.sleep(0.2 * (attempt + 1))
-            print(f"[경고] 색인 캐시를 바꾸지 못했습니다: {self.config.cache} ({error})", file=sys.stderr)
+            try:
+                replace_file(temp, self.config.cache)
+            except PermissionError as e:         # 다른 프로세스가 읽는 중
+                print(f"[경고] 색인 캐시를 바꾸지 못했습니다: {self.config.cache} ({e})", file=sys.stderr)
         finally:
             if os.path.exists(temp):
                 os.unlink(temp)
 
-    def _report(self, what: str, error: Exception) -> None:
-        self.errors.append(f"{what}: {error}")
-        print(f"[경고] 읽기 실패 {what}: {error}", file=sys.stderr)
+    def _report(self, zip_name: str, lost, message: str) -> None:
+        self.errors.append(ReadError(zip_name, tuple(sorted(lost)), message))
+        print(f"[경고] 읽기 실패 {self.errors[-1]}", file=sys.stderr)
 
-    def _scan_zip(self, path: Path, known: dict) -> tuple[dict, bool]:
-        """(번들별 정보, 전부 읽었는지). 같은 이름의 번들은 내용이 같으므로 known 을 재사용한다."""
-        members, complete = {}, True
+    def _scan_zip(self, path: Path, known: dict, before: set[str]) -> dict:
+        """번들별 정보. 같은 이름의 번들은 내용이 같으므로 known 을 재사용한다.
+
+        before 는 지난번에 이 zip 에 있던 번들이다. zip 을 통째로 못 읽으면 무엇을 잃었는지 여기서 안다.
+        """
+        members = {}
         try:
             with zipfile.ZipFile(path) as zf:
                 for member in zf.namelist():
@@ -302,13 +339,13 @@ class Sources:
                         if member not in known:
                             known[member] = _member_info(zf, member)
                         members[member] = known[member]
+                    except ImportError:        # 라이브러리가 없는 것은 번들 손상이 아니다
+                        raise
                     except Exception as e:     # 손상된 번들 하나 때문에 전체를 멈추지 않는다
-                        complete = False
-                        self._report(f"{path.name}/{member}", e)
+                        self._report(path.name, [member], f"{member}: {e}")
         except (OSError, zipfile.BadZipFile) as e:
-            complete = False
-            self._report(path.name, e)
-        return members, complete
+            self._report(path.name, before - members.keys(), str(e))
+        return members
 
     def _build_index(self) -> None:
         cached = self._read_cache()
@@ -318,9 +355,12 @@ class Sources:
             stat = path.stat()
             entry = cached.get(path.name)
             if not entry or (entry["size"], entry["mtime"]) != (stat.st_size, stat.st_mtime_ns):
-                members, complete = self._scan_zip(path, known)
-                entry = {"size": stat.st_size, "mtime": stat.st_mtime_ns if complete else None,
-                         "members": members}
+                before = set(entry["members"]) | set(entry.get("lost", ())) if entry else set()
+                errors = len(self.errors)
+                members = self._scan_zip(path, known, before)
+                lost = [m for e in self.errors[errors:] for m in e.lost]
+                entry = {"size": stat.st_size, "members": members, "lost": lost,
+                         "mtime": stat.st_mtime_ns if len(self.errors) == errors else None}
                 changed = True
             zips[path.name] = entry
         if changed or zips.keys() != cached.keys():
@@ -333,6 +373,8 @@ class Sources:
                 self._zip_of[member] = name
                 if info:
                     self._info[member] = info
+        # 지금 어느 zip 에서도 읽을 수 없는 번들
+        self.lost = {m for e in self.errors for m in e.lost} - self._zip_of.keys()
         self._spine: dict[tuple[str, str], list[str]] = {}   # (그룹, 종류) → 번들
         for member in self._zip_of:
             if m := SPINE_MEMBER.search(member):
@@ -358,11 +400,13 @@ class Sources:
     # ─── 조회 ───
 
     def lobbies(self) -> list[Lobby]:
-        groups = {group for group, _ in self._spine} - {"_mxcommon"}
+        """읽지 못한 번들에만 있는 로비도 (소문자 그룹 이름을 키로) 넣는다. damage() 로 걸러 쓴다."""
+        lost = {m["group"] for name in self.lost if (m := SPINE_MEMBER.search(name))}
+        groups = ({group for group, _ in self._spine} | lost) - {"_mxcommon"}
         return sorted((self._lobby(group) for group in groups), key=lambda x: x.key)
 
-    def _lobby(self, group: str) -> Lobby:
-        """키의 대소문자는 textassets 의 컨테이너 경로를 따른다."""
+    def _folders(self, group: str) -> tuple[list[str], list[str]]:
+        """textassets 의 컨테이너 경로에 적힌 (로비 폴더 이름, skel 이름)."""
         folders, stems = [], []
         for ref in self.bundles(group, "textassets"):
             for path in self._info.get(ref.member, {}).get("paths", ()):
@@ -373,6 +417,11 @@ class Sources:
                     folders.append(folder)
                     if file.lower().endswith(".skel.bytes"):
                         stems.append(file[:-len(".skel.bytes")])
+        return folders, stems
+
+    def _lobby(self, group: str) -> Lobby:
+        """키의 대소문자는 textassets 의 컨테이너 경로를 따른다."""
+        folders, stems = self._folders(group)
         key = folders[0] if folders else group
         # 키 이름의 프리팹이 없으면 skel 이름으로 찾는다 (Airi0_home 은 Airi_home.skel 을 쓴다)
         for stem in (key, *stems):
@@ -384,6 +433,7 @@ class Sources:
 
     def bundles(self, group: str, kind: str) -> list[BundleRef]:
         """로비 그룹의 kind 번들. 새 것부터이며, 날짜까지 같은 것은 가장 새 패치만 남긴다."""
+        self.used.add(("group", group.lower()))
         latest: dict[str, str] = {}
         for member in self._spine.get((group.lower(), kind), ()):
             logical = re.sub(r"_[0-9a-f]{32}\.bundle$", "", member)
@@ -392,11 +442,13 @@ class Sources:
         return [self._ref(m) for m in sorted(latest.values(), key=self._order, reverse=True)]
 
     def prefab_bundle(self, prefab: str) -> BundleRef:
+        self.used.add(("prefab", prefab.lower()))
         if prefab.lower() not in self._prefabs:
             raise KeyError(f"프리팹 번들이 없습니다: {prefab!r}")
         return self._ref(self._prefabs[prefab.lower()][1])
 
     def load(self, ref: BundleRef):
+        self.used.add(("member", ref.member))
         with zipfile.ZipFile(self.raw / "bundles" / ref.zip) as zf:
             return _load_bytes(zf.read(ref.member))
 
@@ -407,11 +459,14 @@ class Sources:
             return None
         if not file_id:
             return ref, path_id
-        member = self._cabs.get(sf.externals[file_id - 1].path.rsplit("/", 1)[-1].lower())
+        cab = sf.externals[file_id - 1].path.rsplit("/", 1)[-1].lower()
+        self.used.add(("cab", cab))
+        member = self._cabs.get(cab)
         return (self._ref(member), path_id) if member else None
 
     def find_asset(self, type_name: str, name: str, bundle_prefix: str) -> tuple[BundleRef, int] | None:
         """이름이 bundle_prefix 로 시작하는 번들에서 새 패치부터 에셋을 찾는다."""
+        self.used.add(("prefix", bundle_prefix))
         members = [m for m in self._zip_of if m.startswith(bundle_prefix)]
         for member in sorted(members, key=self._order, reverse=True):
             names = self._names.get(member)
@@ -422,6 +477,11 @@ class Sources:
             if (type_name, name) in names:
                 return self._ref(member), names[(type_name, name)]
         return None
+
+    def table(self, name: str) -> Path:
+        """테이블 파일의 경로. 내용을 여러 로비가 나눠 쓰더라도 로비마다 불러야 변경을 알아챈다."""
+        self.used.add(("table", name))
+        return self.tables / name
 
     def voice(self, zip_name: str, member: str, lang: str) -> bytes | None:
         """음성 zip 에서 한 파일. zip 이나 파일이 없으면 None. JP 만 암호가 있다."""
@@ -435,6 +495,43 @@ class Sources:
             if member not in zf.namelist():
                 return None
             return zf.read(member, pwd=zip_password(zip_name) if lang == "jp" else None)
+
+
+    # ─── 변경·손상 확인 ───
+
+    def fingerprint(self, used) -> str:
+        """used 의 조회가 지금 닿는 번들 이름과 테이블 내용의 해시."""
+        return hashlib.sha256(json.dumps([[kind, name, self._current(kind, name)]
+                                          for kind, name in sorted(map(tuple, used))]).encode()).hexdigest()
+
+    def _current(self, kind: str, name: str):
+        if kind == "member":
+            return name in self._zip_of
+        if kind == "cab":
+            return self._cabs.get(name)
+        if kind == "group":
+            return sorted(m for (group, _), members in self._spine.items() if group == name for m in members)
+        if kind == "prefab":
+            return self._prefabs.get(name)
+        if kind == "prefix":
+            return sorted(m for m in self._zip_of if m.startswith(name))
+        if name not in self._hashes:
+            path = self.tables / name
+            with contextlib.suppress(FileNotFoundError), open(path, "rb") as f:
+                self._hashes[name] = hashlib.file_digest(f, "sha256").hexdigest()
+        return self._hashes.get(name)
+
+    def damage(self, lobby: Lobby, used) -> set[str]:
+        """읽지 못한 번들 가운데 이 로비의 것, 그리고 지난 변환이 쓴 것."""
+        def touches(kind: str, name: str, lost: str) -> bool:
+            return kind == "member" and lost == name or kind == "prefix" and lost.startswith(name)
+        return {lost for lost in self.lost
+                if (m := SPINE_MEMBER.search(lost)) and m["group"] == lobby.group
+                or any(touches(kind, name, lost) for kind, name in used)}
+
+    def has_name(self, lobby: Lobby) -> bool:
+        """textassets 에서 폴더 이름을 읽어 키의 대소문자를 아는지."""
+        return bool(self._folders(lobby.group)[0])
 
 
 class Opened:

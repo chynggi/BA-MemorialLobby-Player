@@ -9,7 +9,8 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools" / "local_assets"))
 
 from spine import (_Bundles, atlas_pages, index_path, material_tables, mix_entry, needs_merge,  # noqa: E402
-                   noise_entry, pair_skeletons, pick_home, shader_family, skel_events)
+                   noise_entry, pair_skeletons, pick_home, shader_family, skel_events, water_queue)
+from sources import Sources, load_config  # noqa: E402
 
 
 class AtlasTest(unittest.TestCase):
@@ -136,6 +137,25 @@ class EventTest(unittest.TestCase):
     def test_events_are_listed_per_animation(self):
         self.assertEqual(skel_events(tiny_skel()), {"Idle_01": [
             {"time": 0.5, "name": "Talk", "int": 5, "float": 2.0, "string": "sound/a"}]})
+
+
+class WaterQueueTest(unittest.TestCase):
+    """실제 원본에서 물결 재질을 읽는다."""
+
+    @classmethod
+    def setUpClass(cls):
+        try:
+            cls.src = Sources(load_config([], ROOT / "tools" / "local_assets" / "local.json"))
+        except SystemExit:
+            raise unittest.SkipTest("실제 원본(local.json)이 없다")
+
+    def queues(self, key):
+        lobby = next(x for x in self.src.lobbies() if x.key == key)
+        return water_queue(lobby, self.src, None)["lobby_page_queues.json:water_queues"]
+
+    def test_only_a_lobby_with_the_wave_mesh_has_a_queue(self):
+        self.assertEqual(self.queues("Hanako_home"), {"hanako_home": {"queue": 2980}})
+        self.assertEqual(self.queues("Aru_home"), {})
 
 
 if __name__ == "__main__":

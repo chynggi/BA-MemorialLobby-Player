@@ -37,6 +37,8 @@ SHADER_OLD = member("shaders-_mxload", "2025-07-02", "a")
 SHADER_NEW = member("shaders-_mxload", "2025-07-02", "b")
 CH_TEXT_1 = member("assets-_mx-spinelobbies-ch0001_home-_mxdependency-textures", "2026-11-28", "1")
 CH_TEXT_1B = member("assets-_mx-spinelobbies-ch0001_home-_mxdependency-textures", "2026-11-28", "2")
+CH_TEXT_NEW = member("assets-_mx-spinelobbies-ch0001_home-_mxdependency-textures", "2026-12-20", "4")
+OTHER = member("assets-_mx-spinelobbies-ch0002_home-_mxdependency-textures", "2026-12-20", "5")
 CH_TEXT_2 = member("assets-_mx-spinelobbies-ch0001_home-_mxdependency-textures", "2026-11-29", "3")
 
 
@@ -69,15 +71,22 @@ class ConfigTest(TempRawTest):
 
     def test_cli_overrides_local_json(self):
         local = self.tmp / "local.json"
-        local.write_text(json.dumps({"raw_dir": "X:/nowhere", "fb_dir": "F", "ffmpeg": "ff"}),
+        local.write_text(json.dumps({"raw_dir": "X:/nowhere", "fb_dir": str(self.tmp), "ffmpeg": "ff"}),
                          encoding="utf-8")
         config = load_config(["--raw-dir", str(self.raw), "--only", "A"], local)
         self.assertEqual(config.raw_dir, self.raw)
-        self.assertEqual((config.fb_dir, config.ffmpeg), (Path("F"), "ff"))
+        self.assertEqual((config.fb_dir, config.ffmpeg), (self.tmp, "ff"))
 
     def test_config_without_gl_raw_is_allowed(self):
         config = load_config(["--raw-dir", str(self.raw), "--fb-dir", str(self.tmp)], self.no_json)
         self.assertIsNone(config.gl_raw_dir)
+
+    def test_fb_dir_and_gl_raw_dir_must_exist(self):
+        base = ["--raw-dir", str(self.raw), "--fb-dir"]
+        with self.assertRaisesRegex(SystemExit, "fb_dir"):
+            load_config([*base, str(self.tmp / "none")], self.no_json)
+        with self.assertRaisesRegex(SystemExit, "gl_raw_dir"):
+            load_config([*base, str(self.tmp), "--gl-raw-dir", str(self.tmp / "none")], self.no_json)
 
     def test_zip_password_ignores_case(self):
         self.assertEqual(zip_password("JP_Airi.zip"), zip_password("jp_airi.zip"))
@@ -140,6 +149,59 @@ class IndexTest(TempRawTest):
         self.write_zip(broken.name, {CH_TEXT_2: unityfs("CAB-t2")})
         self.assertEqual(Sources(self.config).errors, [])
 
+    def test_damaged_member_in_a_valid_zip_only_loses_that_member(self):
+        self.write_zip("UpdatePatch_v3_000.zip", {CH_TEXT_NEW: b"not a bundle", OTHER: unityfs("CAB-o")})
+        with contextlib.redirect_stderr(io.StringIO()):
+            src = Sources(self.config)
+        self.assertEqual([(e.zip, e.lost) for e in src.errors],
+                         [("UpdatePatch_v3_000.zip", (CH_TEXT_NEW,))])
+        self.assertEqual(len(src.bundles("ch0002_home", "textures")), 1)
+        self.assertEqual(src.lost, {CH_TEXT_NEW})
+        ch1, ch2 = src.lobbies()
+        self.assertEqual(src.damage(ch1, []), {CH_TEXT_NEW})
+        self.assertEqual(src.damage(ch2, []), set())
+        self.assertEqual(src.damage(ch2, [("member", CH_TEXT_NEW)]), {CH_TEXT_NEW})
+        self.assertEqual(src.damage(ch2, [("prefix", CH_TEXT_NEW[:40])]), {CH_TEXT_NEW})
+
+    def test_damaged_zip_remembers_what_it_held(self):
+        Sources(self.config)
+        (self.raw / "bundles" / "FullPatch_001.zip").write_bytes(b"PK\x03\x04 half")
+        for _ in range(2):                  # 다시 읽어도 잊지 않는다
+            with contextlib.redirect_stderr(io.StringIO()):
+                src = Sources(self.config)
+            self.assertEqual(src.lost, {CH_TEXT_2})
+
+    def test_missing_library_is_not_a_damaged_bundle(self):
+        with mock.patch("sources._cab_names", side_effect=ImportError("lz4")):
+            with self.assertRaises(ImportError):
+                Sources(self.config)
+
+    def test_used_inputs_are_recorded_and_fingerprint_follows_them(self):
+        table = self.tmp / "T.jsonl"
+        table.write_text("1", encoding="utf-8")
+        src = Sources(self.config)
+        self.resolve(src, 1)
+        src.bundles("ch0001_home", "textures")
+        self.assertEqual(src.table("T.jsonl"), table)
+        used = sorted(src.used)
+        self.assertEqual(used, [("cab", "cab-old"), ("group", "ch0001_home"), ("table", "T.jsonl")])
+        before = src.fingerprint(used)
+        self.assertEqual(Sources(self.config).fingerprint(used), before)
+
+        # 이 로비와 무관한 번들은 지문을 바꾸지 않는다
+        self.write_zip("UpdatePatch_v3_000.zip", {OTHER: unityfs("CAB-o")})
+        self.assertEqual(Sources(self.config).fingerprint(used), before)
+        # 참조하던 CAB 을 담은 새 번들
+        self.write_zip("UpdatePatch_v4_000.zip", {SHADER_OLD[:-8] + "c.bundle": unityfs("CAB-old")})
+        shader = Sources(self.config).fingerprint(used)
+        self.assertNotEqual(shader, before)
+        # 로비 그룹의 새 번들
+        self.write_zip("UpdatePatch_v5_000.zip", {CH_TEXT_NEW: unityfs("CAB-new")})
+        group = Sources(self.config).fingerprint(used)
+        self.assertNotEqual(group, shader)
+        table.write_text("2", encoding="utf-8")
+        self.assertNotEqual(Sources(self.config).fingerprint(used), group)
+
     def test_sources_survives_pickling(self):
         src = pickle.loads(pickle.dumps(Sources(self.config)))
         self.assertEqual(len(src.bundles("ch0001_home", "textures")), 2)
@@ -189,6 +251,12 @@ class RealDataTest(unittest.TestCase):
             self.skipTest("정답지가 없다")
         keys = set(json.loads(ref.read_text(encoding="utf-8")))
         self.assertEqual({x.key for x in self.lobbies}, keys | {"CH0358_home", "CH0359_home"})
+
+    def test_loaded_bundles_are_recorded(self):
+        ref = self.src.prefab_bundle("LobbyCH0358")
+        self.src.used.clear()
+        self.src.load(ref)
+        self.assertEqual(self.src.used, {("member", ref.member)})
 
     def test_newest_patch_prefab(self):
         self.assertEqual(self.src.prefab_bundle("LobbyCH0327").zip, "UpdatePatch_v18_000.zip")

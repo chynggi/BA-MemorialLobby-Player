@@ -23,6 +23,7 @@ sys.path += [str(ROOT / "scripts"), str(ROOT / "scripts" / "spine_ref")]
 from copy_assets import _merge_scene_into_home, _region_names, _split_atlas  # noqa: E402
 from skel_parser import parse_skel  # noqa: E402
 from sources import SPINE_ROOT, Opened, text_bytes  # noqa: E402
+from unity import load_prefab  # noqa: E402
 
 SKEL, ATLAS = ".skel.bytes", ".atlas.txt"
 BG_NAME = re.compile(r"_bg|_background|\dbg_")
@@ -34,6 +35,7 @@ NOISE_PARAMS = (                        # renderer/spine_noise.js 가 읽는 속
     "_SlopeForward", "_SlopeSide")
 NOISE_COLORS = ("_Black", "_Color", "_PortraitNoiseTint")
 NOISE_TEXTURES = ("_NoiseTex", "_PortraitNoiseTex")
+WATER_MATERIAL = "FX_TEX_Waterwave_01"  # 플레이어가 물결 메시로 그리는 재질
 
 
 # ─── 순수 규칙 ───
@@ -313,3 +315,16 @@ def extract(lobby, src, out: Path) -> dict[str, dict]:
         "lobby_page_queues.json": {low: queues},
         "spine_noise.json": {low: noise} if noise else {},
     }
+
+
+def water_queue(lobby, src, out: Path) -> dict[str, dict]:
+    """물결 메시의 재질 큐. 플레이어는 이 값으로 물이 놓일 슬롯을 정한다. 프리팹이 필요해 따로 둔다."""
+    queues = {}
+    prefab = load_prefab(lobby, src) if lobby.prefab else None
+    for renderer in prefab.components("MeshRenderer") if prefab else ():
+        for pointer in renderer.tree["m_Materials"]:
+            if target := prefab.follow(renderer, pointer):
+                material = target[1].read_typetree()
+                if material["m_Name"] == WATER_MATERIAL:
+                    queues[lobby.key.lower()] = {"queue": material["m_CustomRenderQueue"]}
+    return {"lobby_page_queues.json:water_queues": queues}
