@@ -11,6 +11,7 @@ MemoryLobbyExcel.LocalizeEtcId → LocalizeEtcExcel, Bgmid → BGMExcel. 음성 
 import json
 import re
 import shutil
+import struct
 from functools import lru_cache
 from itertools import accumulate, groupby
 from math import inf
@@ -49,17 +50,26 @@ def voice_lines(events: list[dict], files) -> list[dict]:
             for name in [n for low, n in names.items() if low + ".ogg" in files] or list(names.values())[:1]]
 
 
-def match_lines(durations: list[float], times: list[float]) -> list[list[int]]:
-    """음성마다 자막으로 쓸 대사 번호. durations 는 대사가 떠 있는 시간, times 는 음성이 시작하는 때.
+def ogg_seconds(data: bytes) -> float | None:
+    """Vorbis 파일의 길이. 읽을 수 없으면 None."""
+    head = data.find(b"\x01vorbis")
+    if head < 0:
+        return None
+    rate, = struct.unpack_from("<I", data, head + 12)
+    samples, = struct.unpack_from("<q", data, data.rfind(b"OggS") + 6)
+    return samples / rate
+
+
+def match_lines(durations: list[float], voices: list[tuple[float, float]]) -> list[list[int]]:
+    """음성마다 자막으로 쓸 대사 번호. durations 는 대사가 떠 있는 시간, voices 는 음성의 (시작, 끝).
 
     개수가 같으면 순서대로 짝짓는다. 다르면 게임이 대사를 차례로 띄우는 시간과 음성이 가장 오래 겹치는 쪽에
     붙인다. 겹치는 대사가 없는 음성은 그때 떠 있던 대사를 되풀이한다.
     """
-    if len(durations) == len(times):
-        return [[i] for i in range(len(times))]
+    if len(durations) == len(voices):
+        return [[i] for i in range(len(voices))]
     starts = [0, *accumulate(durations)]
-    lines = list(zip(starts, [*starts[1:-1], inf]))
-    voices = list(zip(times, [*times[1:], inf]))
+    lines = list(zip(starts, starts[1:]))
 
     def closest(span, others) -> int:
         return max(range(len(others)), key=lambda i: min(span[1], others[i][1]) - max(span[0], others[i][0]))
@@ -68,8 +78,12 @@ def match_lines(durations: list[float], times: list[float]) -> list[list[int]]:
     return [[i for i, o in enumerate(owner) if o == v] or [closest(voice, lines)] for v, voice in enumerate(voices)]
 
 
-def dialog_lines(dialogs: list[dict], schedule: dict[str, dict]) -> dict[str, list[dict]]:
-    """{"<묶음>_<순번>": 그 음성에 띄울 대사 행들}. 음성이 없는 순번도 넣는다."""
+def dialog_lines(dialogs: list[dict], schedule: dict[str, dict], seconds: dict[str, float | None]
+                 ) -> dict[str, list[dict]]:
+    """{"<묶음>_<순번>": 그 음성에 띄울 대사 행들}. 음성이 없는 순번도 넣는다.
+
+    seconds 는 {소문자 음성 이름: 길이}. 길이를 모르는 음성은 다음 음성까지 이어진다고 본다.
+    """
     found = {}
     order = sorted(dialogs, key=lambda row: (row["GroupId"], row["DisplayOrder"]))
     for group, rows in groupby(order, key=lambda row: row["GroupId"]):
@@ -77,10 +91,12 @@ def dialog_lines(dialogs: list[dict], schedule: dict[str, dict]) -> dict[str, li
         found |= {f"{group}_{i}": [row] for i, row in enumerate(rows, 1)}
         if len(rows) == 1:
             found[str(group)] = rows
-        voices = [(line["t"], suffix) for line in schedule.get(rows[0]["AnimationName"], {}).get("voice", ())
+        voices = [(line["t"], seconds.get(line["name"].lower()), suffix) for line in schedule.get(rows[0]["AnimationName"], {}).get("voice", ())
                   if re.fullmatch(rf"{group}(_\d+)?", suffix := LINE.split(line["name"])[1])]
-        matches = match_lines([row["Duration"] / 1000 for row in rows], [t for t, _ in voices]) if voices else []
-        found |= {suffix: [rows[i] for i in match] for (_, suffix), match in zip(voices, matches)}
+        spans = [(start, start + length if length else following) for (start, length, _), following
+                 in zip(voices, [*(start for start, *_ in voices[1:]), inf])]
+        matches = match_lines([row["Duration"] / 1000 for row in rows], spans) if spans else []
+        found |= {suffix: [rows[i] for i in match] for (*_, suffix), match in zip(voices, matches)}
     return found
 
 
@@ -123,6 +139,12 @@ def _texts(row: dict, column: str) -> dict[str, str]:
     return {lang: text for lang, suffix in LANGS if (text := row[column + suffix].strip())}
 
 
+def _costume(name: str) -> str:
+    """"하나코(수영복)" → "(수영복)". 의상 표기가 없으면 ""."""
+    found = re.search(r"[（(].+[）)]$", name.strip())
+    return found[0] if found else ""
+
+
 # ─── 추출 ───
 
 def _copy_voices(src, out: Path, names: list[str], stem: str) -> tuple[str, dict | None]:
@@ -146,7 +168,10 @@ def _copy_kr(src, out: Path, voice: str, jp) -> str | None:
     """한국어 음성을 복사한다. 없는 것이 있으면 그 이름을 돌려준다. 원본 자체가 없으면 build.py 가 알린다."""
     files = src.voices(f"KR_{voice}.zip", "kr", "memoriallobby")
     if files is None:
-        return f"KR_{voice}.zip 없음" if src.gl_raw else None
+        if not src.gl_raw:
+            return None
+        japanese = src.media(f"media/Audio/VOC_JP/JP_{voice}.zip", "kr")     # 콜라보 캐릭터
+        return f"KR_{voice}.zip 없음: " + ("일본어 음성만 제공" if japanese else "아직 글로벌 서버 데이터에 없음")
     _write(out / "voice" / f"KR_{voice}", files)
     return ", ".join(sorted(set(jp or ()) - files.keys())) or None
 
@@ -209,10 +234,10 @@ def extract(lobby, src, out: Path) -> dict[str, dict]:
     students, profiles, alias, bgms = {}, {}, {}, {}
     if profile:
         file_id = stem.lower().removeprefix("lobby")
-        costume = re.search("（.+）$", nickname.get("NameJp", ""))
         students[file_id] = dict.fromkeys(STUDENT_COLUMNS, "") | {
-            "file_id": file_id, "name_jp": profile["FullNameJp"].strip() + (costume[0] if costume else ""),
-            "name_kr": profile["FullNameKr"].strip()}
+            "file_id": file_id, **{
+                f"name_{lang}": profile["FullName" + suffix].strip() + _costume(nickname.get("Name" + suffix, ""))
+                for lang, suffix in LANGS}}
         entry = {name: _texts(profile, column) for name, column in PROFILE.items()}
         # CharacterVoiceKr 에는 일본 성우가 그대로 들어 있어 한국 성우로 쓰지 않는다
         if actor := profile["CharacterVoiceJp"].strip():
@@ -234,10 +259,11 @@ def extract(lobby, src, out: Path) -> dict[str, dict]:
         dialogs = [row for row in tables.rows("CharacterDialogExcel")
                    if row["CharacterId"] == character_id and row["DialogCategory"] == LOBBY_DIALOG]
         names = aliases([voice, *([character["DevName"]] if character else [])])
+        seconds = {name.removesuffix(".ogg"): ogg_seconds(data) for name, data in (files or {}).items()}
         type_names = [f"{character_id}_MemorialLobby_"]
         if voice.lower() != memory["PrefabName"].lower().removeprefix("lobby"):
             type_names.append(f"{voice.lower()}_memoriallobby_")    # 플레이어가 번호로 바꾸지 못하는 이름
-        for suffix, rows in dialog_lines(dialogs, schedule).items():
+        for suffix, rows in dialog_lines(dialogs, schedule, seconds).items():
             text = {lang: "\n".join(row["Localize" + column].strip() for row in rows) for lang, column in LANGS}
             subtitles |= {f"{name}_memoriallobby_{suffix}": text for name in names}
             types |= {name + suffix: DIALOG_TYPES[rows[0]["DialogType"]] for name in type_names}

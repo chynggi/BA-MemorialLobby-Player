@@ -11,7 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools" / "local_assets"))
 
-from compare import PLAYER_DATA, classify, compare_tables, diff, load_table, main  # noqa: E402
+from compare import (PLAYER_DATA, check_known, classify, compare_tables, diff, format_report, load_table,  # noqa: E402
+                     main)
 
 
 def scan_renderer_data_files() -> set[str]:
@@ -88,6 +89,52 @@ class ClassifyTest(unittest.TestCase):
                   "reason": "r", "evidence": "e"}]
         result = compare_tables("f.json", {"B": 2}, {"B": 3}, known)
         self.assertEqual((result["known"], result["unresolved"]), (0, 1))
+
+
+class PatternTest(unittest.TestCase):
+    REF = {"a": {"x": 1, "y": 1}, "b": {"x": 1}, "c": {"x": 1}, "gone_1": 1, "gone_2": 1}
+    GOT = {"a": {"x": 2, "y": 1}, "b": {"x": 2}, "c": {"x": 1}}
+
+    @staticmethod
+    def entry(key, path, count, **extra):
+        return {"file": "f.json", "key": key, "path": path, "count": count, "reason": "r", "evidence": "e", **extra}
+
+    def compare(self, *known, partial=False, got=None):
+        result = compare_tables("f.json", self.REF, got or self.GOT, list(known), partial)
+        return result["known"], result["unresolved"], len(result["missing"]), len(result["miscounted"])
+
+    def test_pattern_with_the_exact_count_excuses(self):
+        self.assertEqual(self.compare(self.entry("*", "/x", 2)), (2, 0, 2, 0))
+        self.assertEqual(self.compare(self.entry(["a", "b"], "/*", 2)), (2, 0, 2, 0))
+        self.assertEqual(self.compare(self.entry("gone_*", "", 2, missing=True)), (2, 2, 0, 0))
+
+    def test_wrong_count_excuses_nothing_and_names_the_actual_number(self):
+        for count in (1, 3):
+            with self.subTest(count):
+                self.assertEqual(self.compare(self.entry("*", "/x", count)), (0, 2, 2, 1))
+        self.assertEqual(self.compare(self.entry("gone_*", "", 1, missing=True)), (0, 2, 2, 1))
+        report = format_report("f.json", compare_tables("f.json", self.REF, self.GOT, [self.entry("*", "/x", 5)]))
+        self.assertIn("count=5", report)
+        self.assertIn("실제 2", report)
+
+    def test_subset_may_have_fewer_but_not_more(self):
+        self.assertEqual(self.compare(self.entry("*", "/x", 5), partial=True), (2, 0, 2, 0))
+        self.assertEqual(self.compare(self.entry("*", "/x", 1), partial=True), (0, 2, 2, 1))
+
+    def test_exact_entry_wins_over_a_pattern(self):
+        exact = {k: v for k, v in self.entry("a", "/x", 0).items() if k != "count"}
+        self.assertEqual(self.compare(exact, self.entry("*", "/x", 1)), (2, 0, 2, 0))
+
+    def test_pattern_is_for_its_file_and_not_for_value_differences_of_missing_keys(self):
+        self.assertEqual(self.compare({**self.entry("*", "/x", 2), "file": "g.json"}), (0, 2, 2, 0))
+        self.assertEqual(self.compare(self.entry("gone_*", "", 2)), (0, 2, 2, 1))
+
+    def test_bad_patterns_are_refused(self):
+        for bad in (self.entry("*", "*", 2), self.entry("*", "/*", 2), self.entry("*", "", 2, missing=True),
+                    self.entry("a", "/x", 0), self.entry("a", "/x", True), self.entry("a", "/x", 2, reason=""),
+                    {k: v for k, v in self.entry(["a"], "/x", 1).items() if k != "count"}):
+            with self.subTest(bad), self.assertRaises(ValueError):
+                check_known([bad])
 
 
 class PlayerDataTest(unittest.TestCase):
@@ -182,6 +229,15 @@ class FileTest(unittest.TestCase):
             "f.json same=1 known=0 unresolved=0 new=1 missing=0",
             "low.json same=1 known=0 unresolved=0 new=1 missing=0"])
         self.assertEqual(code, 0)
+
+    def test_wrong_count_fails_and_a_subset_run_allows_fewer(self):
+        self.write(self.ref, "f.json", {"A_home": 1, "B_home": 1})
+        self.write(self.got, "f.json", {"A_home": 2, "B_home": 1})
+        known = [PatternTest.entry("*_home", "", 2)]
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(main(["f.json"], self.ref, self.got, known), 1)
+            self.assertEqual(main(["--module", "fake", "--only", "A_home"], self.ref, self.got, known,
+                                  lambda module, keys: lambda key, out: {"f.json": {key: 2}}), 0)
 
     def test_module_compares_keys_that_are_not_lobby_names(self):
         """자막은 음성 이름이 키고, 한 파일에 묶음이 둘이면 조각 이름이 '파일:묶음' 이다."""

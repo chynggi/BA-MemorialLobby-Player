@@ -12,9 +12,12 @@
   missing     결과에 없는 항목 수
 known_diffs.json 항목은 {file, key, path, reason, evidence} 이며 reason·evidence 가 비면 오류다.
 정답지에만 있는 항목은 "path": "" 와 "missing": true 를 함께 적어야 면제된다(known 으로 센다).
+한 원인이 여러 차이를 만들면 "count" 를 더해 패턴으로 적는다. 이때 key(하나 또는 목록)와 path 는 glob 이다.
+맞는 차이의 수가 count 와 다르면 아무것도 면제하지 않고 실제 수를 출력하며 실패한다(--module 은 더 많을 때만).
 """
 import argparse
 import csv
+import fnmatch
 import importlib
 import json
 import math
@@ -116,7 +119,7 @@ def diff(ref: Any, got: Any, tol: float = 1e-3, path: str = "") -> list[Diff]:
 
 def is_known(file: str, key: str, d: Diff, known: list[dict], missing: bool = False) -> bool:
     """missing=True 는 결과에 통째로 없는 항목이다. 값 차이 면제와 서로 대신하지 않는다."""
-    return any(k["file"] == file and k["key"] == key and k["path"] == d.path
+    return any("count" not in k and k["file"] == file and k["key"] == key and k["path"] == d.path
                and bool(k.get("missing")) == missing for k in known)
 
 
@@ -124,6 +127,39 @@ def check_known(known: list[dict]) -> None:
     for entry in known:
         if not (entry.get("reason") and entry.get("evidence")):
             raise ValueError(f"known_diffs 항목에 reason 과 evidence 가 필요합니다: {entry}")
+        if "count" not in entry:
+            if not isinstance(entry["key"], str):
+                raise ValueError(f"key 목록에는 count 가 필요합니다: {entry}")
+        elif type(entry["count"]) is not int or entry["count"] < 1:
+            raise ValueError(f"count 는 1 이상의 정수여야 합니다: {entry}")
+        elif "*" in _globs(entry) and entry["path"] in ("", "*", "/*"):
+            raise ValueError(f"파일 전체를 면제하는 패턴은 쓸 수 없습니다: {entry}")
+
+
+def _globs(pattern: dict) -> list[str]:
+    return [pattern["key"]] if isinstance(pattern["key"], str) else pattern["key"]
+
+
+def apply_patterns(file: str, result: dict[str, Any], known: list[dict], partial: bool) -> None:
+    """개별 항목으로 설명되지 않은 차이를 패턴으로 면제한다. 수가 맞지 않는 패턴은 miscounted 에 적는다."""
+    claimed = set()
+    for entry in known:
+        if "count" not in entry or entry["file"] != file:
+            continue
+        missing = bool(entry.get("missing"))
+        found = [(key, "") for key in result["missing"]] if missing else \
+            [(key, d.path) for key, d in result["details"]]
+        hits = {(missing, key, path) for key, path in found if fnmatch.fnmatchcase(path, entry["path"])
+                and any(fnmatch.fnmatchcase(key, glob) for glob in _globs(entry))}
+        if len(hits) == entry["count"] or partial and len(hits) < entry["count"]:
+            claimed |= hits
+        else:
+            result["miscounted"].append(f"패턴 key={entry['key']!r:.60} path={entry['path']!r} "
+                                        f"count={entry['count']} 실제 {len(hits)}")
+    result["details"] = [(key, d) for key, d in result["details"] if (False, key, d.path) not in claimed]
+    result["missing"] = [key for key in result["missing"] if (True, key, "") not in claimed]
+    result["known"] += len(claimed)
+    result["unresolved"] = len(result["details"])
 
 
 def classify(file: str, key: str, diffs: list[Diff], known: list[dict]) -> dict[str, int]:
@@ -132,8 +168,8 @@ def classify(file: str, key: str, diffs: list[Diff], known: list[dict]) -> dict[
     return {"known": excused, "unresolved": len(diffs) - excused}
 
 
-def compare_tables(file: str, ref: dict, got: dict, known: list[dict]) -> dict[str, Any]:
-    """항목 키 단위로 비교한다. details 는 unresolved 인 (키, Diff) 목록."""
+def compare_tables(file: str, ref: dict, got: dict, known: list[dict], partial: bool = False) -> dict[str, Any]:
+    """항목 키 단위로 비교한다. details 는 unresolved 인 (키, Diff) 목록. partial 은 일부 로비만 비교할 때."""
     absent = sorted(ref.keys() - got.keys())
     # "path": "" 이고 "missing": true 인 항목만 정답지 전용 키를 통째로 면제한다
     excused = {key for key in absent
@@ -142,7 +178,7 @@ def compare_tables(file: str, ref: dict, got: dict, known: list[dict]) -> dict[s
         "same": 0, "known": len(excused), "unresolved": 0,
         "new": sorted(got.keys() - ref.keys()),
         "missing": [key for key in absent if key not in excused],
-        "details": [],
+        "details": [], "miscounted": [],
     }
     for key in sorted(ref.keys() & got.keys()):
         diffs = [d for d in diff(ref[key], got[key]) if d.path not in CHINESE_COLUMNS.get(file, ())]
@@ -152,6 +188,7 @@ def compare_tables(file: str, ref: dict, got: dict, known: list[dict]) -> dict[s
         for name, count in classify(file, key, diffs, known).items():
             result[name] += count
         result["details"] += [(key, d) for d in diffs if not is_known(file, key, d, known)]
+    apply_patterns(file, result, known, partial)
     return result
 
 
@@ -161,7 +198,7 @@ def format_report(file: str, result: dict[str, Any]) -> str:
     """요약 한 줄과, 실패 원인을 찾을 수 있는 상세 줄(들여쓰기)."""
     lines = [f"{file} same={result['same']} known={result['known']} "
              f"unresolved={result['unresolved']} new={len(result['new'])} "
-             f"missing={len(result['missing'])}"]
+             f"missing={len(result['missing'])}", *(f"  {text}" for text in result["miscounted"])]
     details = [f"{key} {d.path} ref={d.ref!r:.60} got={d.got!r:.60}"
                for key, d in result["details"]]
     details += [f"missing {key}" for key in result["missing"]]
@@ -235,9 +272,9 @@ def main(argv: list[str], ref_dir: Path = REF_DIR, got_dir: Path = GOT_DIR,
             print(f"{name} 읽기 실패: {e}")
             failed = True
             continue
-        result = compare_tables(name, ref, got, known)
+        result = compare_tables(name, ref, got, known, partial=fragments is not None)
         print(format_report(name, result))
-        failed |= bool(result["unresolved"] or result["missing"])
+        failed |= bool(result["unresolved"] or result["missing"] or result["miscounted"])
     return int(failed)
 
 

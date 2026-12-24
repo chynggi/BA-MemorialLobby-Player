@@ -1,5 +1,6 @@
 """tables.py(이름·프로필·자막·음성·BGM) 테스트. 테이블과 음성 zip 은 임시 폴더에 실제로 만든다."""
 import json
+import struct
 import sys
 import tempfile
 import unittest
@@ -20,6 +21,12 @@ LOBBY = Lobby("CH0999_home", "ch0999_home", "LobbyCH0999")
 
 def event(time, string, name="Talk"):
     return {"time": time, "name": name, "int": 0, "float": 0.0, "string": string}
+
+
+def ogg(seconds: float) -> bytes:
+    """길이만 읽을 수 있는 Vorbis 머리말과 마지막 쪽."""
+    return (b"OggS" + bytes(24) + b"\x01vorbis" + struct.pack("<IBI", 0, 1, 1000)
+            + b"OggS\0\4" + struct.pack("<q", int(seconds * 1000)))
 
 
 def dialog(group, order, jp, kr, kind=0, duration=5000, category=8, animation=""):
@@ -127,10 +134,32 @@ class TablesTest(unittest.TestCase):
         self.assertEqual(fragment["lobby_dialog_types.json"]["10999_MemorialLobby_1_2"], "Think")
 
     def test_match_lines(self):
-        self.assertEqual(tables.match_lines([8, 6], [0.7, 7.3]), [[0], [1]])        # 개수가 같으면 순서대로
-        self.assertEqual(tables.match_lines([7.2, 5.6], [0.7, 4.4, 8.1]), [[0], [0], [1]])
-        self.assertEqual(tables.match_lines([3.1, 6.4, 4.5, 4], [0.3, 11.3]), [[0, 1], [2, 3]])
-        self.assertEqual(tables.match_lines([4, 4], [1.0]), [[0, 1]])
+        self.assertEqual(tables.match_lines([8, 6], [(0.7, 5), (7.3, 9)]), [[0], [1]])      # 개수가 같으면 순서대로
+        self.assertEqual(tables.match_lines([7.2, 5.6], [(0.7, 4), (4.4, 7), (8.1, 12)]), [[0], [0], [1]])
+        self.assertEqual(tables.match_lines([3.1, 6.4, 4.5, 4], [(0.3, 8), (11.3, 17)]), [[0, 1], [2, 3]])
+        self.assertEqual(tables.match_lines([4, 4], [(1.0, 7)]), [[0, 1]])
+
+    def test_a_line_after_the_voice_ended_goes_to_the_next_voice(self):
+        """둘째 대사(4~10초)는 다음 음성(7초)보다 먼저 뜨지만, 앞 음성은 3초에 끝났다."""
+        animations = {"Talk_01_M": {"duration": 15.0, "timelines": 1, "events": [
+            event(0.5, "CH0999_MemorialLobby_1_1"), event(7.5, "CH0999_MemorialLobby_1_2")]}}
+        self.write_tables(CharacterDialogExcel=[
+            dialog(1, 1, "一", "하나", animation="Talk_01_M", duration=4000),
+            dialog(1, 2, "二", "둘", duration=6000), dialog(1, 3, "三", "셋")])
+        texts = lambda: [self.extract(animations=animations)["lobby_subtitle.json"][n]["kr"] for n in VOICES[:2]]
+        self.assertEqual(texts(), ["하나\n둘", "셋"])                 # 길이를 모르면 다음 음성까지로 본다
+        with zipfile.ZipFile(self.jp / "VOC_JP" / "JP_CH0999.zip", "w") as zf:
+            zf.writestr(VOICES[0] + ".ogg", ogg(2.5))
+            zf.writestr(VOICES[1] + ".ogg", ogg(6))
+        self.assertEqual(texts(), ["하나", "둘\n셋"])
+
+    def test_lines_without_a_voice_are_numbered_by_order(self):
+        subtitles = self.extract(animations={"Talk_01_M": ANIMATIONS["Talk_01_M"]})["lobby_subtitle.json"]
+        self.assertEqual(subtitles["ch0999_memoriallobby_2"], {"jp": "三", "kr": "셋"})
+
+    def test_ogg_seconds(self):
+        self.assertEqual(tables.ogg_seconds(ogg(2.5)), 2.5)
+        self.assertIsNone(tables.ogg_seconds(b"OggS"))
 
     def test_dialog_type_names(self):
         types = self.extract()["lobby_dialog_types.json"]
@@ -153,7 +182,7 @@ class TablesTest(unittest.TestCase):
                          (10999, "ナイン（水着）のメモリアルロビー", "나인(수영복)의 메모리얼 로비"))
         student = fragment["students_data.csv"]["ch0999"]
         self.assertEqual((student["file_id"], student["name_jp"], student["name_kr"]),
-                         ("ch0999", "九ナイン（水着）", "구 나인"))
+                         ("ch0999", "九ナイン（水着）", "구 나인(수영복)"))
         profile = fragment["char_profiles.json"]["10999"]
         self.assertEqual((profile["introduction"], profile["statusMessage"], profile["characterVoice"]),
                          ({"jp": "紹介", "kr": "소개"}, {}, {"jp": "声優"}))
@@ -163,6 +192,11 @@ class TablesTest(unittest.TestCase):
             "prefab": "lobbych0999", "name": "ch0999", "char_id": "10999", "bgm_id": "7",
             "bgm_filename": "Theme_07.ogg"}})
         self.assertNotIn("_warnings", fragment)
+
+    def test_student_without_a_costume_has_no_tag(self):
+        self.write_tables(LocalizeEtcExcel=[TABLES["LocalizeEtcExcel"][0], {"Key": 6, "NameJp": "ナイン", "NameKr": "나인"}])
+        student = self.extract()["students_data.csv"]["ch0999"]
+        self.assertEqual((student["name_jp"], student["name_kr"]), ("九ナイン", "구 나인"))
 
     def test_student_row_of_a_multi_lobby_uses_the_name_the_player_looks_up(self):
         fragment = self.extract(Lobby("LobbyNine_multi", "lobbynine_multi", "LobbyCH0999"), {})
@@ -210,13 +244,21 @@ class TablesTest(unittest.TestCase):
         kr = self.gl / "media" / "Audio" / "VOC_KR" / "KR_CH0999.zip"
         kr.unlink()
         fragment = self.extract()
-        self.assertEqual(fragment["_warnings"], {"kr_voice_missing": "KR_CH0999.zip 없음"})
+        self.assertEqual(fragment["_warnings"], {"kr_voice_missing":
+                                                 "KR_CH0999.zip 없음: 아직 글로벌 서버 데이터에 없음"})
         self.assertEqual([f for f in self.files() if f.startswith("voice/")],
                          [f"voice/JP_CH0999/{name}.ogg" for name in VOICES])
         before = self.src.fingerprint(used := sorted(self.src.used))
         self.write_zip(kr, VOICES[1:])                      # 나중에 받으면 다시 변환할 근거가 생긴다
         self.assertNotEqual(self.src.fingerprint(used), before)
         self.assertEqual(self.extract()["_warnings"], {"kr_voice_missing": VOICES[0] + ".ogg"})
+
+    def test_character_with_japanese_voice_only_is_told_apart_from_an_unreleased_one(self):
+        """콜라보 캐릭터는 글로벌 서버에도 일본어 음성만 있다."""
+        (self.gl / "media" / "Audio" / "VOC_KR" / "KR_CH0999.zip").unlink()
+        self.write_zip(self.gl / "media" / "Audio" / "VOC_JP" / "JP_CH0999.zip", VOICES)
+        self.assertEqual(self.extract()["_warnings"],
+                         {"kr_voice_missing": "KR_CH0999.zip 없음: 일본어 음성만 제공"})
 
     def test_without_gl_raw_jp_is_written_and_the_warning_is_left_to_build(self):
         self.assertNotIn("_warnings", self.extract(gl=False))

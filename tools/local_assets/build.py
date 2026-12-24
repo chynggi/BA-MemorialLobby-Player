@@ -45,7 +45,7 @@ from sources import Config, Lobby, Sources, load_config, replace_file
 
 HERE = Path(__file__).resolve().parent
 CURATED = HERE / "curated.json"
-CONVERTER_VERSION = 2       # 추출 규칙을 바꾸거나 추출기를 더하면 올린다: 모든 로비를 다시 변환한다
+CONVERTER_VERSION = 3       # 추출 규칙을 바꾸거나 추출기를 더하면 올린다: 모든 로비를 다시 변환한다
 JOBS = 4
 WARNINGS = "_warnings"
 RUN_FILES = {".local.json", "local_report.json"}    # 실행마다 새로 쓰는 변환기 전용 이름. 늘 내 파일로 본다
