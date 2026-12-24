@@ -50,6 +50,9 @@ PLAYER_DATA: tuple[str, ...] = (
 
 # 항목을 한 겹 감싸는 바깥 구조 (최상위에서만 벗긴다). build.py 의 LAYOUT 도 이 이름만 쓴다.
 WRAPPERS = ("lobbies", "halls", "profiles", "byAlias", "meshes", "events")
+IGNORED_LANGS = {"en", "tw", "cn"}      # 한국어와 일본어만 만든다
+IGNORED_KEYS = {"_meta", "tw_en_kr", *IGNORED_LANGS, *(f"name_{lang}" for lang in IGNORED_LANGS)}   # tw_en_kr: 글로벌판 출처
+CHINESE_COLUMNS = {"students_data.csv": ("/full_name", "/name", "/skin_name")}     # 이름은 언어 중립이지만 중국어 값
 ABSENT = "<없음>"                # 한쪽에만 있는 값의 자리 표시
 MAX_DETAILS = 10                 # 파일당 출력할 상세 줄 수
 
@@ -94,9 +97,9 @@ def load_table(path: Path) -> dict[str, Any]:
 # ─── 비교 ───
 
 def diff(ref: Any, got: Any, tol: float = 1e-3, path: str = "") -> list[Diff]:
-    """두 값의 차이를 경로와 함께 모은다. _meta 는 비교하지 않는다."""
+    """두 값의 차이를 경로와 함께 모은다. _meta 와 만들지 않는 언어는 비교하지 않는다."""
     if isinstance(ref, dict) and isinstance(got, dict):
-        return [d for key in sorted((ref.keys() | got.keys()) - {"_meta"})
+        return [d for key in sorted((ref.keys() | got.keys()) - IGNORED_KEYS)
                 for d in diff(ref.get(key, ABSENT), got.get(key, ABSENT), tol, f"{path}/{key}")]
     if isinstance(ref, list) and isinstance(got, list):
         return [d for i in range(max(len(ref), len(got)))
@@ -142,7 +145,7 @@ def compare_tables(file: str, ref: dict, got: dict, known: list[dict]) -> dict[s
         "details": [],
     }
     for key in sorted(ref.keys() & got.keys()):
-        diffs = diff(ref[key], got[key])
+        diffs = [d for d in diff(ref[key], got[key]) if d.path not in CHINESE_COLUMNS.get(file, ())]
         if not diffs:
             result["same"] += 1
             continue
@@ -190,7 +193,7 @@ def run_module(module: str, keys: list[str], extractor) -> tuple[dict[str, dict]
             try:
                 for name, part in extract(key, Path(temp)).items():
                     # 파일에 쓰고 다시 읽은 것과 같은 타입으로 맞춘다
-                    merged.setdefault(name, {}).update(json.loads(json.dumps(part)))
+                    merged.setdefault(name.split(":")[0], {}).update(json.loads(json.dumps(part)))
             except Exception as e:
                 print(f"{key} 추출 실패: {type(e).__name__}: {e}")
                 failed = True
@@ -221,9 +224,10 @@ def main(argv: list[str], ref_dir: Path = REF_DIR, got_dir: Path = GOT_DIR,
         try:
             ref = load_table(ref_dir / name)
             if fragments is not None:
-                # 키의 대소문자는 파일마다 달라, 요청한 로비만 소문자로 골라낸다
-                ref = {k: v for k, v in ref.items() if k.lower() in wanted}
+                # 키의 대소문자는 파일마다 달라, 요청한 로비만 소문자로 골라낸다.
+                # 자막처럼 로비 이름이 키가 아닌 파일은 만든 키만 비교한다(빠진 키는 전체 비교에서만 보인다)
                 got = fragments[name]
+                ref = {k: v for k, v in ref.items() if k.lower() in wanted or k in got}
             else:
                 # 결과 파일이 아직 없으면 전 항목이 missing
                 got = load_table(got_dir / name) if (got_dir / name).exists() else {}

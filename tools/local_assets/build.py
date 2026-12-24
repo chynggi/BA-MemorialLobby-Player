@@ -40,15 +40,16 @@ from pathlib import Path
 
 import interaction
 import spine
+import tables
 from sources import Config, Lobby, Sources, load_config, replace_file
 
 HERE = Path(__file__).resolve().parent
 CURATED = HERE / "curated.json"
-CONVERTER_VERSION = 1       # 추출 규칙을 바꾸거나 추출기를 더하면 올린다: 모든 로비를 다시 변환한다
+CONVERTER_VERSION = 2       # 추출 규칙을 바꾸거나 추출기를 더하면 올린다: 모든 로비를 다시 변환한다
 JOBS = 4
 WARNINGS = "_warnings"
 RUN_FILES = {".local.json", "local_report.json"}    # 실행마다 새로 쓰는 변환기 전용 이름. 늘 내 파일로 본다
-EXTRACTORS = (spine.extract, spine.water_queue, interaction.extract)
+EXTRACTORS = (spine.extract, spine.water_queue, interaction.extract, tables.extract)
 
 # 조각 이름 → 그 항목들이 놓일 바깥 경로. 한 파일에 항목 묶음이 둘이면 "파일:묶음" 으로 나눈다.
 LAYOUT: dict[str, tuple[str, ...]] = {

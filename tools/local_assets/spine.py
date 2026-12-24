@@ -149,14 +149,20 @@ def _parse(data: bytes) -> dict:
         os.unlink(temp)
 
 
-def skel_events(data: bytes) -> dict[str, list]:
-    """{애니메이션 이름: [{time, name, int, float, string}, ...]} (이벤트가 없으면 빈 목록)."""
+def skel_animations(data: bytes) -> dict[str, dict]:
+    """{애니메이션 이름: {duration, timelines: 개수, events: [{time, name, int, float, string}, ...]}}."""
     skel = _parse(data)
     names = [e["name"] for e in skel["events"]]
-    return {anim: [{"time": f["time"], "name": names[f["event"]], "int": f["intValue"],
-                    "float": f["floatValue"], "string": f["stringValue"]}
-                   for t in body["timelines"] if t["kind"] == "event" for f in t["frames"]]
+    return {anim: {"duration": body["duration"], "timelines": body["timeline_count"],
+                   "events": [{"time": f["time"], "name": names[f["event"]], "int": f["intValue"],
+                               "float": f["floatValue"], "string": f["stringValue"]}
+                              for t in body["timelines"] if t["kind"] == "event" for f in t["frames"]]}
             for anim, body in skel["animations"].items()}
+
+
+def skel_events(data: bytes) -> dict[str, list]:
+    """{애니메이션 이름: 이벤트 목록} (이벤트가 없으면 빈 목록)."""
+    return {anim: body["events"] for anim, body in skel_animations(data).items()}
 
 
 # ─── 번들 읽기 ───
@@ -239,10 +245,15 @@ class _Bundles(Opened):
                 "textures": textures}, main
 
 
-def read_skel(lobby, src) -> bytes:
-    """본체 skel 바이트."""
+def home_skel(lobby, src) -> tuple[str, bytes]:
+    """본체 skel 의 (로비 폴더 기준 경로, 바이트)."""
     files = _Bundles(lobby, src).texts()
-    return files[pick_home([skel for skel, _ in pair_skeletons(list(files))], lobby.key)]
+    home = pick_home([skel for skel, _ in pair_skeletons(list(files))], lobby.key)
+    return home, files[home]
+
+
+def read_skel(lobby, src) -> bytes:
+    return home_skel(lobby, src)[1]
 
 
 # ─── 추출 ───

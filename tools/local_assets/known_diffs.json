@@ -1036,5 +1036,844 @@
     "reason": "로비가 아닌 키의 빈 항목(페이지 0개)",
     "evidence": "JP 색인 spinelobbies 로비 290개에 shiroko_multi_home 키도 번들 그룹도 없다",
     "missing": true
+  },
+  {
+    "file": "students_data.csv",
+    "key": "ch0081",
+    "path": "/name_jp",
+    "reason": "정답지 이름에 공백·후리가나·오기가 섞였다. 표의 성명과 의상 표기로 만든다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=20012 FullNameJp='氷室セナ', LocalizeEtcExcel Key=353398518 NameJp='セナ'"
+  },
+  {
+    "file": "students_data.csv",
+    "key": "ch0086",
+    "path": "/name_jp",
+    "reason": "정답지 이름에 공백·후리가나·오기가 섞였다. 표의 성명과 의상 표기로 만든다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=10064 FullNameJp='鬼方カヨコ', LocalizeEtcExcel Key=718685034 NameJp='カヨコ（正月）'"
+  },
+  {
+    "file": "students_data.csv",
+    "key": "ch0087",
+    "path": "/name_jp",
+    "reason": "정답지 이름에 공백·후리가나·오기가 섞였다. 표의 성명과 의상 표기로 만든다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=20025 FullNameJp='伊草ハルカ', LocalizeEtcExcel Key=680410109 NameJp='ハルカ（正月）'"
+  },
+  {
+    "file": "students_data.csv",
+    "key": "ch0088",
+    "path": "/name_jp",
+    "reason": "정답지 이름에 공백·후리가나·오기가 섞였다. 표의 성명과 의상 표기로 만든다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=10060 FullNameJp='下倉メグ', LocalizeEtcExcel Key=1732913011 NameJp='メグ'"
+  },
+  {
+    "file": "students_data.csv",
+    "key": "ch0107",
+    "path": "/name_jp",
+    "reason": "정답지 이름에 공백·후리가나·오기가 섞였다. 표의 성명과 의상 표기로 만든다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=10065 FullNameJp='桑上カホ', LocalizeEtcExcel Key=1140672864 NameJp='カホ'"
+  },
+  {
+    "file": "students_data.csv",
+    "key": "ch0141",
+    "path": "/name_jp",
+    "reason": "정답지 이름에 공백·후리가나·오기가 섞였다. 표의 성명과 의상 표기로 만든다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=16008 FullNameJp='合歓垣フブキ', LocalizeEtcExcel Key=3142644764 NameJp='フブキ'"
+  },
+  {
+    "file": "students_data.csv",
+    "key": "ch0152",
+    "path": "/name_jp",
+    "reason": "정답지 이름에 공백·후리가나·오기가 섞였다. 표의 성명과 의상 표기로 만든다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=10058 FullNameJp='蒼森ミネ', LocalizeEtcExcel Key=4088907733 NameJp='ミネ'"
+  },
+  {
+    "file": "students_data.csv",
+    "key": "ch0160",
+    "path": "/name_jp",
+    "reason": "정답지 이름에 공백·후리가나·오기가 섞였다. 표의 성명과 의상 표기로 만든다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=20013 FullNameJp='各務チヒロ', LocalizeEtcExcel Key=812696890 NameJp='チヒロ'"
+  },
+  {
+    "file": "students_data.csv",
+    "key": "ch0170",
+    "path": "/name_jp",
+    "reason": "정답지 이름에 공백·후리가나·오기가 섞였다. 표의 성명과 의상 표기로 만든다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=20023 FullNameJp='尾刃カンナ', LocalizeEtcExcel Key=1050184652 NameJp='カンナ'"
+  },
+  {
+    "file": "students_data.csv",
+    "key": "ch0177",
+    "path": "/name_jp",
+    "reason": "정답지 이름에 공백·후리가나·오기가 섞였다. 표의 성명과 의상 표기로 만든다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=20022 FullNameJp='愛清フウカ', LocalizeEtcExcel Key=1181250992 NameJp='フウカ（正月）'"
+  },
+  {
+    "file": "students_data.csv",
+    "key": "ch0185",
+    "path": "/name_jp",
+    "reason": "정답지 이름에 공백·후리가나·오기가 섞였다. 표의 성명과 의상 표기로 만든다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=10076 FullNameJp='豊見コトリ', LocalizeEtcExcel Key=575413044 NameJp='コトリ（応援団）'"
+  },
+  {
+    "file": "students_data.csv",
+    "key": "ch0186",
+    "path": "/name_jp",
+    "reason": "정답지 이름에 공백·후리가나·오기가 섞였다. 표의 성명과 의상 표기로 만든다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=10054 FullNameJp='伊落マリー', LocalizeEtcExcel Key=848527413 NameJp='マリー（体操服）'"
+  },
+  {
+    "file": "students_data.csv",
+    "key": "ch0187",
+    "path": "/name_jp",
+    "reason": "정답지 이름에 공백·후리가나·오기가 섞였다. 표의 성명과 의상 표기로 만든다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=10062 FullNameJp='飛鳥馬トキ', LocalizeEtcExcel Key=2103729980 NameJp='トキ'"
+  },
+  {
+    "file": "students_data.csv",
+    "key": "ch0191",
+    "path": "/name_jp",
+    "reason": "정답지 이름에 공백·후리가나·오기가 섞였다. 표의 성명과 의상 표기로 만든다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=10057 FullNameJp='黒舘ハルナ', LocalizeEtcExcel Key=3919399192 NameJp='ハルナ（正月）'"
+  },
+  {
+    "file": "students_data.csv",
+    "key": "ch0192",
+    "path": "/name_jp",
+    "reason": "정답지 이름에 공백·후리가나·오기가 섞였다. 표의 성명과 의상 표기로 만든다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=16012 FullNameJp='赤司ジュンコ', LocalizeEtcExcel Key=2212269255 NameJp='ジュンコ（正月）'"
+  },
+  {
+    "file": "students_data.csv",
+    "key": "ch0194",
+    "path": "/name_jp",
+    "reason": "정답지 이름에 공백·후리가나·오기가 섞였다. 표의 성명과 의상 표기로 만든다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=10056 FullNameJp='鷲見セリナ', LocalizeEtcExcel Key=146217720 NameJp='セリナ（クリスマス）'"
+  },
+  {
+    "file": "students_data.csv",
+    "key": "ch0195",
+    "path": "/name_jp",
+    "reason": "정답지 이름에 공백·후리가나·오기가 섞였다. 표의 성명과 의상 표기로 만든다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=20021 FullNameJp='朝顔ハナエ', LocalizeEtcExcel Key=3972384467 NameJp='ハナエ（クリスマス）'"
+  },
+  {
+    "file": "students_data.csv",
+    "key": "ch0198",
+    "path": "/name_jp",
+    "reason": "정답지 이름에 공백·후리가나·오기가 섞였다. 표의 성명과 의상 표기로 만든다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=10063 FullNameJp='黒崎コユキ', LocalizeEtcExcel Key=59110222 NameJp='コユキ'"
+  },
+  {
+    "file": "students_data.csv",
+    "key": "ch0211",
+    "path": "/name_jp",
+    "reason": "정답지 이름에 공백·후리가나·오기가 섞였다. 표의 성명과 의상 표기로 만든다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=10067 FullNameJp='飛鳥馬トキ', LocalizeEtcExcel Key=2954236979 NameJp='トキ（バニーガール）'"
+  },
+  {
+    "file": "students_data.csv",
+    "key": "marina",
+    "path": "/name_jp",
+    "reason": "정답지 이름에 공백·후리가나·오기가 섞였다. 표의 성명과 의상 표기로 만든다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=10037 FullNameJp='池倉マリナ', LocalizeEtcExcel Key=1654110647 NameJp='マリナ'"
+  },
+  {
+    "file": "students_data.csv",
+    "key": "mimori",
+    "path": "/name_jp",
+    "reason": "정답지 이름에 공백·후리가나·오기가 섞였다. 표의 성명과 의상 표기로 만든다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=10034 FullNameJp='水羽ミモリ', LocalizeEtcExcel Key=2018843988 NameJp='ミモリ'"
+  },
+  {
+    "file": "students_data.csv",
+    "key": "nagisa",
+    "path": "/name_jp",
+    "reason": "정답지 이름에 공백·후리가나·오기가 섞였다. 표의 성명과 의상 표기로 만든다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=20024 FullNameJp='桐藤ナギサ', LocalizeEtcExcel Key=2793022720 NameJp='ナギサ'"
+  },
+  {
+    "file": "students_data.csv",
+    "key": "pina",
+    "path": "/name_jp",
+    "reason": "정답지는 성을 가타카나로 적었다. 표의 성명은 한자다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=16004 FullNameJp='朝比奈フィーナ', LocalizeEtcExcel Key=2029738504 NameJp='フィーナ'"
+  },
+  {
+    "file": "students_data.csv",
+    "key": "sakurako",
+    "path": "/name_jp",
+    "reason": "정답지 이름에 공백·후리가나·오기가 섞였다. 표의 성명과 의상 표기로 만든다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=10061 FullNameJp='歌住サクラコ', LocalizeEtcExcel Key=2078887054 NameJp='サクラコ'"
+  },
+  {
+    "file": "students_data.csv",
+    "key": "shigure",
+    "path": "/name_jp",
+    "reason": "정답지 이름에 공백·후리가나·오기가 섞였다. 표의 성명과 의상 표기로 만든다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=10055 FullNameJp='間宵シグレ', LocalizeEtcExcel Key=2180717290 NameJp='シグレ'"
+  },
+  {
+    "file": "students_data.csv",
+    "key": "wakamo",
+    "path": "/name_jp",
+    "reason": "정답지 이름에 공백·후리가나·오기가 섞였다. 표의 성명과 의상 표기로 만든다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=10033 FullNameJp='狐坂ワカモ', LocalizeEtcExcel Key=1439265600 NameJp='ワカモ'"
+  },
+  {
+    "file": "lobby_display_names.json",
+    "key": "CH0344_home",
+    "path": "/kr",
+    "reason": "정답지는 한국어를 글로벌판 표에서만 읽어 비어 있다. JP 표에 한국어 이름이 있다",
+    "evidence": "LocalizeEtcExcel Key=3214097952 NameKr='마코토(수영복)의 메모리얼 로비'"
+  },
+  {
+    "file": "lobby_display_names.json",
+    "key": "CH0345_home",
+    "path": "/kr",
+    "reason": "정답지는 한국어를 글로벌판 표에서만 읽어 비어 있다. JP 표에 한국어 이름이 있다",
+    "evidence": "LocalizeEtcExcel Key=93861632 NameKr='사츠키(수영복)의 메모리얼 로비'"
+  },
+  {
+    "file": "lobby_display_names.json",
+    "key": "CH0346_home",
+    "path": "/kr",
+    "reason": "정답지는 한국어를 글로벌판 표에서만 읽어 비어 있다. JP 표에 한국어 이름이 있다",
+    "evidence": "LocalizeEtcExcel Key=2660851344 NameKr='이로하(수영복)의 메모리얼 로비'"
+  },
+  {
+    "file": "lobby_display_names.json",
+    "key": "CH0347_home",
+    "path": "/kr",
+    "reason": "정답지는 한국어를 글로벌판 표에서만 읽어 비어 있다. JP 표에 한국어 이름이 있다",
+    "evidence": "LocalizeEtcExcel Key=2111988147 NameKr='이부키(수영복)의 메모리얼 로비'"
+  },
+  {
+    "file": "lobby_display_names.json",
+    "key": "CH0348_home",
+    "path": "/kr",
+    "reason": "정답지는 한국어를 글로벌판 표에서만 읽어 비어 있다. JP 표에 한국어 이름이 있다",
+    "evidence": "LocalizeEtcExcel Key=1065709898 NameKr='치아키(수영복)의 메모리얼 로비'"
+  },
+  {
+    "file": "lobby_dialog_types.json",
+    "key": "20001_MemorialLobby_1_3",
+    "path": "",
+    "reason": "표에 없는 순번의 대사다",
+    "evidence": "CharacterDialogExcel CharacterId=20001 DialogCategory=8 GroupId=1 는 2행(DisplayOrder [250, 260])뿐이다",
+    "missing": true
+  },
+  {
+    "file": "lobby_dialog_types.json",
+    "key": "20001_MemorialLobby_1_4",
+    "path": "",
+    "reason": "표에 없는 순번의 대사다",
+    "evidence": "CharacterDialogExcel CharacterId=20001 DialogCategory=8 GroupId=1 는 2행(DisplayOrder [250, 260])뿐이다",
+    "missing": true
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "10123",
+    "path": "/statusMessage/jp",
+    "reason": "정답지의 문구가 지금 표에 없다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=10123 StatusMessageJp='おとぎ話から目覚める時がきた' (1.75·1.76 표가 같다)"
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "10124",
+    "path": "/statusMessage/kr",
+    "reason": "정답지의 띄어쓰기가 표와 다르다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=10124 StatusMessageKr='업무 관련은 아무 때나 모모톡 부탁드립니다.' (1.75·1.76 표가 같다)"
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "10128",
+    "path": "/birthday/jp",
+    "reason": "정답지의 띄어쓰기가 표와 다르다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=10128 BirthdayJp='9月5日' (1.75·1.76 표가 같다)"
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "10128",
+    "path": "/height/jp",
+    "reason": "정답지의 띄어쓰기가 표와 다르다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=10128 CharHeightJp='173cm' (1.75·1.76 표가 같다)"
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "20005",
+    "path": "/hobby/jp",
+    "reason": "정답지의 문구가 지금 표에 없다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=20005 HobbyJp='ペロログッズ集め、可愛いもの集め、ショッピング、相談に乗ること' (1.75·1.76 표가 같다)"
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "20050",
+    "path": "/birthday/jp",
+    "reason": "정답지의 띄어쓰기가 표와 다르다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=20050 BirthdayJp='3月6日' (1.75·1.76 표가 같다)"
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "20050",
+    "path": "/height/jp",
+    "reason": "정답지의 띄어쓰기가 표와 다르다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=20050 CharHeightJp='140cm' (1.75·1.76 표가 같다)"
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "erika",
+    "path": "",
+    "reason": "정답지는 다른 캐릭터를 가리킨다(Erika_default). 이 이름의 로비는 CH0076 의 것이다",
+    "evidence": "MemoryLobbyExcel PrefabName=LobbyErika CharacterId=20058, CharacterExcel Id=19004 DevName=Erika_default, Id=20058 DevName=CH0076"
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "mutsuki",
+    "path": "",
+    "reason": "정답지는 다른 캐릭터를 가리킨다(Mutsuki_Newyear). 이 이름의 로비는 Mutsuki_default 의 것이다",
+    "evidence": "MemoryLobbyExcel PrefabName=LobbyMutsuki CharacterId=13006, CharacterExcel Id=10032 DevName=Mutsuki_Newyear, Id=13006 DevName=Mutsuki_default"
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "100050001",
+    "path": "",
+    "reason": "로비가 없는 캐릭터(더미·다른 형태)의 프로필이라 플레이어가 찾지 않는다",
+    "evidence": "MemoryLobbyExcel 에 CharacterId=100050001 행이 없다 (CharacterExcel DevName=없음)",
+    "missing": true
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "100980001",
+    "path": "",
+    "reason": "로비가 없는 캐릭터(더미·다른 형태)의 프로필이라 플레이어가 찾지 않는다",
+    "evidence": "MemoryLobbyExcel 에 CharacterId=100980001 행이 없다 (CharacterExcel DevName=없음)",
+    "missing": true
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "10099",
+    "path": "",
+    "reason": "로비가 없는 캐릭터(더미·다른 형태)의 프로필이라 플레이어가 찾지 않는다",
+    "evidence": "MemoryLobbyExcel 에 CharacterId=10099 행이 없다 (CharacterExcel DevName=CH0258_01)",
+    "missing": true
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "100990001",
+    "path": "",
+    "reason": "로비가 없는 캐릭터(더미·다른 형태)의 프로필이라 플레이어가 찾지 않는다",
+    "evidence": "MemoryLobbyExcel 에 CharacterId=100990001 행이 없다 (CharacterExcel DevName=없음)",
+    "missing": true
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "101350001",
+    "path": "",
+    "reason": "로비가 없는 캐릭터(더미·다른 형태)의 프로필이라 플레이어가 찾지 않는다",
+    "evidence": "MemoryLobbyExcel 에 CharacterId=101350001 행이 없다 (CharacterExcel DevName=없음)",
+    "missing": true
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "10144",
+    "path": "",
+    "reason": "로비가 없는 캐릭터(더미·다른 형태)의 프로필이라 플레이어가 찾지 않는다",
+    "evidence": "MemoryLobbyExcel 에 CharacterId=10144 행이 없다 (CharacterExcel DevName=CH0355_02)",
+    "missing": true
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "19002",
+    "path": "",
+    "reason": "로비가 없는 캐릭터(더미·다른 형태)의 프로필이라 플레이어가 찾지 않는다",
+    "evidence": "MemoryLobbyExcel 에 CharacterId=19002 행이 없다 (CharacterExcel DevName=dummy_Striker430)",
+    "missing": true
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "19003",
+    "path": "",
+    "reason": "로비가 없는 캐릭터(더미·다른 형태)의 프로필이라 플레이어가 찾지 않는다",
+    "evidence": "MemoryLobbyExcel 에 CharacterId=19003 행이 없다 (CharacterExcel DevName=dummy_Striker432)",
+    "missing": true
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "19004",
+    "path": "",
+    "reason": "로비가 없는 캐릭터(더미·다른 형태)의 프로필이라 플레이어가 찾지 않는다",
+    "evidence": "MemoryLobbyExcel 에 CharacterId=19004 행이 없다 (CharacterExcel DevName=Erika_default)",
+    "missing": true
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "19005",
+    "path": "",
+    "reason": "로비가 없는 캐릭터(더미·다른 형태)의 프로필이라 플레이어가 찾지 않는다",
+    "evidence": "MemoryLobbyExcel 에 CharacterId=19005 행이 없다 (CharacterExcel DevName=dummy_Striker431)",
+    "missing": true
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "19006",
+    "path": "",
+    "reason": "로비가 없는 캐릭터(더미·다른 형태)의 프로필이라 플레이어가 찾지 않는다",
+    "evidence": "MemoryLobbyExcel 에 CharacterId=19006 행이 없다 (CharacterExcel DevName=dummy_Striker52)",
+    "missing": true
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "29003",
+    "path": "",
+    "reason": "로비가 없는 캐릭터(더미·다른 형태)의 프로필이라 플레이어가 찾지 않는다",
+    "evidence": "MemoryLobbyExcel 에 CharacterId=29003 행이 없다 (CharacterExcel DevName=dummy_Special371)",
+    "missing": true
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "ch025801",
+    "path": "",
+    "reason": "로비가 없는 캐릭터(더미·다른 형태)의 별칭이라 플레이어가 찾지 않는다",
+    "evidence": "MemoryLobbyExcel 에 CharacterId=10099 행이 없다 (CharacterExcel DevName=CH0258_01)",
+    "missing": true
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "ch0258_01",
+    "path": "",
+    "reason": "로비가 없는 캐릭터(더미·다른 형태)의 별칭이라 플레이어가 찾지 않는다",
+    "evidence": "MemoryLobbyExcel 에 CharacterId=10099 행이 없다 (CharacterExcel DevName=CH0258_01)",
+    "missing": true
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "ch035502",
+    "path": "",
+    "reason": "로비가 없는 캐릭터(더미·다른 형태)의 별칭이라 플레이어가 찾지 않는다",
+    "evidence": "MemoryLobbyExcel 에 CharacterId=10144 행이 없다 (CharacterExcel DevName=CH0355_02)",
+    "missing": true
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "ch0355_02",
+    "path": "",
+    "reason": "로비가 없는 캐릭터(더미·다른 형태)의 별칭이라 플레이어가 찾지 않는다",
+    "evidence": "MemoryLobbyExcel 에 CharacterId=10144 행이 없다 (CharacterExcel DevName=CH0355_02)",
+    "missing": true
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "dummy_special371",
+    "path": "",
+    "reason": "로비가 없는 캐릭터(더미·다른 형태)의 별칭이라 플레이어가 찾지 않는다",
+    "evidence": "MemoryLobbyExcel 에 CharacterId=29003 행이 없다 (CharacterExcel DevName=dummy_Special371)",
+    "missing": true
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "dummy_striker430",
+    "path": "",
+    "reason": "로비가 없는 캐릭터(더미·다른 형태)의 별칭이라 플레이어가 찾지 않는다",
+    "evidence": "MemoryLobbyExcel 에 CharacterId=19002 행이 없다 (CharacterExcel DevName=dummy_Striker430)",
+    "missing": true
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "dummy_striker431",
+    "path": "",
+    "reason": "로비가 없는 캐릭터(더미·다른 형태)의 별칭이라 플레이어가 찾지 않는다",
+    "evidence": "MemoryLobbyExcel 에 CharacterId=19005 행이 없다 (CharacterExcel DevName=dummy_Striker431)",
+    "missing": true
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "dummy_striker432",
+    "path": "",
+    "reason": "로비가 없는 캐릭터(더미·다른 형태)의 별칭이라 플레이어가 찾지 않는다",
+    "evidence": "MemoryLobbyExcel 에 CharacterId=19003 행이 없다 (CharacterExcel DevName=dummy_Striker432)",
+    "missing": true
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "dummy_striker52",
+    "path": "",
+    "reason": "로비가 없는 캐릭터(더미·다른 형태)의 별칭이라 플레이어가 찾지 않는다",
+    "evidence": "MemoryLobbyExcel 에 CharacterId=19006 행이 없다 (CharacterExcel DevName=dummy_Striker52)",
+    "missing": true
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "dummyspecial371",
+    "path": "",
+    "reason": "로비가 없는 캐릭터(더미·다른 형태)의 별칭이라 플레이어가 찾지 않는다",
+    "evidence": "MemoryLobbyExcel 에 CharacterId=29003 행이 없다 (CharacterExcel DevName=dummy_Special371)",
+    "missing": true
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "dummystriker430",
+    "path": "",
+    "reason": "로비가 없는 캐릭터(더미·다른 형태)의 별칭이라 플레이어가 찾지 않는다",
+    "evidence": "MemoryLobbyExcel 에 CharacterId=19002 행이 없다 (CharacterExcel DevName=dummy_Striker430)",
+    "missing": true
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "dummystriker431",
+    "path": "",
+    "reason": "로비가 없는 캐릭터(더미·다른 형태)의 별칭이라 플레이어가 찾지 않는다",
+    "evidence": "MemoryLobbyExcel 에 CharacterId=19005 행이 없다 (CharacterExcel DevName=dummy_Striker431)",
+    "missing": true
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "dummystriker432",
+    "path": "",
+    "reason": "로비가 없는 캐릭터(더미·다른 형태)의 별칭이라 플레이어가 찾지 않는다",
+    "evidence": "MemoryLobbyExcel 에 CharacterId=19003 행이 없다 (CharacterExcel DevName=dummy_Striker432)",
+    "missing": true
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "dummystriker52",
+    "path": "",
+    "reason": "로비가 없는 캐릭터(더미·다른 형태)의 별칭이라 플레이어가 찾지 않는다",
+    "evidence": "MemoryLobbyExcel 에 CharacterId=19006 행이 없다 (CharacterExcel DevName=dummy_Striker52)",
+    "missing": true
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "erika_default",
+    "path": "",
+    "reason": "로비가 없는 캐릭터(더미·다른 형태)의 별칭이라 플레이어가 찾지 않는다",
+    "evidence": "MemoryLobbyExcel 에 CharacterId=19004 행이 없다 (CharacterExcel DevName=Erika_default)",
+    "missing": true
+  },
+  {
+    "file": "char_profiles.json",
+    "key": "erikadefault",
+    "path": "",
+    "reason": "로비가 없는 캐릭터(더미·다른 형태)의 별칭이라 플레이어가 찾지 않는다",
+    "evidence": "MemoryLobbyExcel 에 CharacterId=19004 행이 없다 (CharacterExcel DevName=Erika_default)",
+    "missing": true
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0087_home",
+    "path": "/animations/Talk_04_M/voice",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "CH0087_home/CH0087_home.skel 애니메이션 Talk_04_M: 0.333s CH0087_MemorialLobby_4_1, 6.0s CH0087_MemorialLobby_4_2"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0087_home",
+    "path": "/voiceAnimations",
+    "reason": "정답지가 음성 이벤트를 빠뜨린 애니메이션만큼 적다",
+    "evidence": "CH0087_home/CH0087_home.skel 에서 음성 이벤트가 있는 애니메이션 10개"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0192_home",
+    "path": "/animations/Talk_02_M/voice",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "CH0192_home/CH0192_home.skel 애니메이션 Talk_02_M: 0.333s CH0192_MemorialLobby_2"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0192_home",
+    "path": "/voiceAnimations",
+    "reason": "정답지가 음성 이벤트를 빠뜨린 애니메이션만큼 적다",
+    "evidence": "CH0192_home/CH0192_home.skel 에서 음성 이벤트가 있는 애니메이션 6개"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0238_home",
+    "path": "/animations/Dev_Talk_04_A2/voice",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "CH0238_home/CH0238_home.skel 애니메이션 Dev_Talk_04_A2: 0.5s CH0238_MemorialLobby_4_1, 6.433s CH0238_MemorialLobby_4_2"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0238_home",
+    "path": "/animations/Talk_04_M/voice",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "CH0238_home/CH0238_home.skel 애니메이션 Talk_04_M: 0.5s CH0238_MemorialLobby_4_1, 6.433s CH0238_MemorialLobby_4_2"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0238_home",
+    "path": "/voiceAnimations",
+    "reason": "정답지가 음성 이벤트를 빠뜨린 애니메이션만큼 적다",
+    "evidence": "CH0238_home/CH0238_home.skel 에서 음성 이벤트가 있는 애니메이션 7개"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0264_home",
+    "path": "/animations/Dev_Talk/Talk_05_Detail/Talk_03_M3/voice",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "CH0264_home/CH0264_home.skel 애니메이션 Dev_Talk/Talk_05_Detail/Talk_03_M3: 0.667s CH0264_MemorialLobby_3_1, 5.667s CH0264_MemorialLobby_3_2, 10.667s CH0264_MemorialLobby_3_3"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0264_home",
+    "path": "/animations/Dev_Talk/Talk_05_Detail/Talk_04_M3/voice/0/name",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "CH0264_home/CH0264_home.skel 애니메이션 Dev_Talk/Talk_05_Detail/Talk_04_M3: 0.667s CH0264_MemorialLobby_4_1, 11.667s CH0264_MemorialLobby_4_2"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0264_home",
+    "path": "/animations/Dev_Talk/Talk_05_Detail/Talk_04_M3/voice/0/t",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "CH0264_home/CH0264_home.skel 애니메이션 Dev_Talk/Talk_05_Detail/Talk_04_M3: 0.667s CH0264_MemorialLobby_4_1, 11.667s CH0264_MemorialLobby_4_2"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0264_home",
+    "path": "/animations/Dev_Talk/Talk_05_Detail/Talk_04_M3/voice/1",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "CH0264_home/CH0264_home.skel 애니메이션 Dev_Talk/Talk_05_Detail/Talk_04_M3: 0.667s CH0264_MemorialLobby_4_1, 11.667s CH0264_MemorialLobby_4_2"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0264_home",
+    "path": "/animations/Dev_Talk/Talk_05_Detail/Talk_05_M3/voice",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "CH0264_home/CH0264_home.skel 애니메이션 Dev_Talk/Talk_05_Detail/Talk_05_M3: 1.0s CH0264_MemorialLobby_5_1, 5.667s CH0264_MemorialLobby_5_2, 8.667s CH0264_MemorialLobby_5_3, 18.333s CH0264_MemorialLobby_5_4"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0264_home",
+    "path": "/voiceAnimations",
+    "reason": "정답지가 음성 이벤트를 빠뜨린 애니메이션만큼 적다",
+    "evidence": "CH0264_home/CH0264_home.skel 에서 음성 이벤트가 있는 애니메이션 8개"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0268_home",
+    "path": "/animations/talk2/Talk_01_M/voice",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "CH0268_home/CH0268_home.skel 애니메이션 talk2/Talk_01_M: 0.333s CH0268_MemorialLobby_1_1, 2.5s CH0268_MemorialLobby_1_2"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0268_home",
+    "path": "/animations/talk2/Talk_02_M/voice",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "CH0268_home/CH0268_home.skel 애니메이션 talk2/Talk_02_M: 1.667s CH0268_MemorialLobby_2_1, 7.333s CH0268_MemorialLobby_2_2"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0268_home",
+    "path": "/animations/talk2/Talk_04_M/voice",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "CH0268_home/CH0268_home.skel 애니메이션 talk2/Talk_04_M: 0.5s CH0268_MemorialLobby_4"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0268_home",
+    "path": "/animations/talk2/Talk_05_M/voice",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "CH0268_home/CH0268_home.skel 애니메이션 talk2/Talk_05_M: 0.5s CH0268_MemorialLobby_5_1, 5.5s CH0268_MemorialLobby_5_2"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0268_home",
+    "path": "/animations/talk2/aTalk_01_M2/voice",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "CH0268_home/CH0268_home.skel 애니메이션 talk2/aTalk_01_M2: 0.333s CH0268_MemorialLobby_1_1, 2.5s CH0268_MemorialLobby_1_2"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0268_home",
+    "path": "/animations/talk3/Talk_01_M/voice",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "CH0268_home/CH0268_home.skel 애니메이션 talk3/Talk_01_M: 0.333s CH0268_MemorialLobby_1_1, 2.5s CH0268_MemorialLobby_1_2"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0268_home",
+    "path": "/animations/talk3/Talk_02_M/voice",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "CH0268_home/CH0268_home.skel 애니메이션 talk3/Talk_02_M: 1.667s CH0268_MemorialLobby_2_1, 7.333s CH0268_MemorialLobby_2_2"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0268_home",
+    "path": "/animations/talk3/Talk_03_M/voice",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "CH0268_home/CH0268_home.skel 애니메이션 talk3/Talk_03_M: 1.667s CH0268_MemorialLobby_3_1, 3.667s CH0268_MemorialLobby_3_2"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0268_home",
+    "path": "/animations/talk3/Talk_04_M/voice",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "CH0268_home/CH0268_home.skel 애니메이션 talk3/Talk_04_M: 0.5s CH0268_MemorialLobby_4"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0268_home",
+    "path": "/animations/talk3/Talk_05_M/voice",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "CH0268_home/CH0268_home.skel 애니메이션 talk3/Talk_05_M: 0.5s CH0268_MemorialLobby_5_1, 5.5s CH0268_MemorialLobby_5_2"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0268_home",
+    "path": "/animations/talk4/Talk_01_M/voice",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "CH0268_home/CH0268_home.skel 애니메이션 talk4/Talk_01_M: 0.333s CH0268_MemorialLobby_1_1, 2.5s CH0268_MemorialLobby_1_2"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0268_home",
+    "path": "/animations/talk4/Talk_02_M/voice",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "CH0268_home/CH0268_home.skel 애니메이션 talk4/Talk_02_M: 1.667s CH0268_MemorialLobby_2_1, 7.333s CH0268_MemorialLobby_2_2"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0268_home",
+    "path": "/animations/talk4/Talk_03_M/voice",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "CH0268_home/CH0268_home.skel 애니메이션 talk4/Talk_03_M: 1.667s CH0268_MemorialLobby_3_1, 3.667s CH0268_MemorialLobby_3_2"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0268_home",
+    "path": "/animations/talk4/Talk_04_M/voice",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "CH0268_home/CH0268_home.skel 애니메이션 talk4/Talk_04_M: 0.5s CH0268_MemorialLobby_4"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0268_home",
+    "path": "/animations/talk4/Talk_05_M/voice",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "CH0268_home/CH0268_home.skel 애니메이션 talk4/Talk_05_M: 0.5s CH0268_MemorialLobby_5_1, 5.5s CH0268_MemorialLobby_5_2"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0268_home",
+    "path": "/voiceAnimations",
+    "reason": "정답지가 음성 이벤트를 빠뜨린 애니메이션만큼 적다",
+    "evidence": "CH0268_home/CH0268_home.skel 에서 음성 이벤트가 있는 애니메이션 26개"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0326_home",
+    "path": "/animations/Dev/Dev_Talk2/Dev_Talk_01_A/voice",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "CH0326_home/CH0326_home.skel 애니메이션 Dev/Dev_Talk2/Dev_Talk_01_A: 0.333s CH0326_MemorialLobby_1_1, 4.033s CH0326_MemorialLobby_1_2, 9.0s CH0326_MemorialLobby_1_3"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0326_home",
+    "path": "/animations/Dev/Dev_Talk2/Dev_Talk_02_A/voice",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "CH0326_home/CH0326_home.skel 애니메이션 Dev/Dev_Talk2/Dev_Talk_02_A: 0.333s CH0326_MemorialLobby_2_1, 5.0s CH0326_MemorialLobby_2_2, 12.167s CH0326_MemorialLobby_2_3"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0326_home",
+    "path": "/animations/Dev/Dev_Talk2/Dev_Talk_03_A/voice",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "CH0326_home/CH0326_home.skel 애니메이션 Dev/Dev_Talk2/Dev_Talk_03_A: 0.333s CH0326_MemorialLobby_3_1, 3.333s CH0326_MemorialLobby_3_2, 8.867s CH0326_MemorialLobby_3_3"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0326_home",
+    "path": "/animations/Dev/Dev_Talk2/Dev_Talk_04_A2/voice",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "CH0326_home/CH0326_home.skel 애니메이션 Dev/Dev_Talk2/Dev_Talk_04_A2: 1.5s CH0326_MemorialLobby_4_1, 6.833s CH0326_MemorialLobby_4_2"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0326_home",
+    "path": "/animations/Dev/Dev_Talk3/Dev_Talk_01_A2/voice",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "CH0326_home/CH0326_home.skel 애니메이션 Dev/Dev_Talk3/Dev_Talk_01_A2: 0.333s CH0326_MemorialLobby_1_1, 4.033s CH0326_MemorialLobby_1_2, 9.0s CH0326_MemorialLobby_1_3"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0326_home",
+    "path": "/animations/Dev/Dev_Talk3/Dev_Talk_02_A2/voice",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "CH0326_home/CH0326_home.skel 애니메이션 Dev/Dev_Talk3/Dev_Talk_02_A2: 0.333s CH0326_MemorialLobby_2_1, 5.0s CH0326_MemorialLobby_2_2, 12.167s CH0326_MemorialLobby_2_3"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0326_home",
+    "path": "/animations/Dev/Dev_Talk3/Dev_Talk_03_A2/voice",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "CH0326_home/CH0326_home.skel 애니메이션 Dev/Dev_Talk3/Dev_Talk_03_A2: 0.333s CH0326_MemorialLobby_3_1, 3.333s CH0326_MemorialLobby_3_2, 8.867s CH0326_MemorialLobby_3_3"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0326_home",
+    "path": "/animations/Dev/Dev_Talk3/Dev_Talk_04_A3/voice",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "CH0326_home/CH0326_home.skel 애니메이션 Dev/Dev_Talk3/Dev_Talk_04_A3: 1.5s CH0326_MemorialLobby_4_1, 6.833s CH0326_MemorialLobby_4_2"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0326_home",
+    "path": "/animations/Dev/Dev_Talk3/Dev_Talk_05_A2/voice",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "CH0326_home/CH0326_home.skel 애니메이션 Dev/Dev_Talk3/Dev_Talk_05_A2: 0.167s CH0326_MemorialLobby_4_3, 3.067s CH0326_MemorialLobby_5_1, 4.667s CH0326_MemorialLobby_5_2"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0326_home",
+    "path": "/voiceAnimations",
+    "reason": "정답지가 음성 이벤트를 빠뜨린 애니메이션만큼 적다",
+    "evidence": "CH0326_home/CH0326_home.skel 에서 음성 이벤트가 있는 애니메이션 21개"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "Chise_home",
+    "path": "/animations/Talk_06_M/voice",
+    "reason": "정답지가 이 애니메이션의 음성 이벤트를 빠뜨렸다",
+    "evidence": "Chise_home/Chise_home.skel 애니메이션 Talk_06_M: 0.4s Chise_MemorialLobby_5_1"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "Chise_home",
+    "path": "/voiceAnimations",
+    "reason": "정답지가 음성 이벤트를 빠뜨린 애니메이션만큼 적다",
+    "evidence": "Chise_home/Chise_home.skel 에서 음성 이벤트가 있는 애니메이션 8개"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0070_home_GL",
+    "path": "",
+    "reason": "글로벌판에만 있는 로비",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 이 키가 없다",
+    "missing": true
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "CH0295_home_GL",
+    "path": "",
+    "reason": "글로벌판에만 있는 로비",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 이 키가 없다",
+    "missing": true
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "Izumi_swimsuit_home_Teen",
+    "path": "",
+    "reason": "글로벌판에만 있는 로비",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 이 키가 없다",
+    "missing": true
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": "ako_home_Teen",
+    "path": "",
+    "reason": "글로벌판에만 있는 로비",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 이 키가 없다",
+    "missing": true
   }
 ]

@@ -46,6 +46,12 @@ class DiffTest(unittest.TestCase):
         self.assertEqual(diff({"a": {"_meta": 1}}, {"a": {}}), [])
 
 
+    def test_other_languages_are_not_compared(self):  # 설계에서 뺀 언어
+        self.assertEqual(diff({"A": {"jp": "一", "en": "one", "tw": "一", "cn": "一"}}, {"A": {"jp": "一"}}), [])
+        self.assertEqual(diff({"name_jp": "一", "name_en": "one"}, {"name_jp": "一", "name_en": ""}), [])
+        self.assertEqual([d.path for d in diff({"jp": "一", "kr": "하나"}, {"jp": "二"})], ["/jp", "/kr"])
+
+
 class ClassifyTest(unittest.TestCase):
     def test_only_exact_known_path_is_excused(self):
         known = [{"file": "f.json", "key": "K", "path": "/a", "reason": "r", "evidence": "e"}]
@@ -176,6 +182,28 @@ class FileTest(unittest.TestCase):
             "f.json same=1 known=0 unresolved=0 new=1 missing=0",
             "low.json same=1 known=0 unresolved=0 new=1 missing=0"])
         self.assertEqual(code, 0)
+
+    def test_module_compares_keys_that_are_not_lobby_names(self):
+        """자막은 음성 이름이 키고, 한 파일에 묶음이 둘이면 조각 이름이 '파일:묶음' 이다."""
+        self.write(self.ref, "sub.json", {"a_1": {"jp": "一"}, "z_1": {"jp": "他"}})
+        self.write(self.ref, "p.json", {"profiles": {"1": {"x": 1}}, "byAlias": {"a": 1, "z": 9}})
+        fragment = {"sub.json": {"a_1": {"jp": "二"}}, "p.json": {"1": {"x": 1}}, "p.json:byAlias": {"a": 2}}
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            main(["--module", "fake", "--only", "A_home"], ref_dir=self.ref, known=[],
+                 extractor=lambda module, keys: lambda key, folder: fragment)
+        self.assertEqual([line for line in out.getvalue().splitlines() if not line.startswith(" ")], [
+            "sub.json same=0 known=0 unresolved=1 new=0 missing=0",
+            "p.json same=1 known=0 unresolved=1 new=0 missing=0"])
+
+    def test_chinese_only_columns_are_skipped_in_their_file_only(self):
+        for name in ("students_data.csv", "f.csv"):
+            self.write(self.ref, name, "file_id,name\na,栗村\n")
+            self.write(self.got, name, "file_id,name\na,\n")
+        _, lines = self.run_main("students_data.csv", "f.csv")
+        self.assertEqual([line for line in lines if not line.startswith(" ")], [
+            "students_data.csv same=1 known=0 unresolved=0 new=0 missing=0",
+            "f.csv same=0 known=0 unresolved=1 new=0 missing=0"])
 
     def test_all_compares_every_player_file(self):
         code, lines = self.run_main("--all")
