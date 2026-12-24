@@ -29,7 +29,6 @@ CHROMA_SCALE = 0.05         # ChromaticAberration.intensity → 플레이어의 
 LUMINANCE = (0.2126729, 0.7151522, 0.072175)
 APPLIED = {"PPV": {"ChromaticAberration", "LiftGammaGain", "PaniniProjection"}, "PPV_C": {"ColorAdjustments"},
            "PPV_D": {"DepthOfField"}, "PPV_L": {"LensDistortion"}}      # 플레이어가 그릴 줄 아는 것
-VARIANTS = ("_gl", "_home", "_teen", "_multi")      # renderer/app.js baPostCfgFor 가 벗기는 순서
 
 
 # ─── 볼륨 읽기 ───
@@ -171,26 +170,14 @@ def light_tier(key: str, skels: dict) -> str:
 
 # ─── 플레이어의 판정 ───
 
-def _graded(key: str, post: dict) -> dict | None:
-    """로비의 lobby_post_config 항목. 없으면 이름 끝을 하나씩 벗겨 본체의 것을 찾는다."""
-    name = key.lower()
-    while name not in post:
-        suffix = next((s for s in VARIANTS if name.endswith(s) and name != s), None)
-        if not suffix:
-            return None
-        name = name.removesuffix(suffix)
-    return post[name]
-
-
-def render_mode(key: str, tiers: dict, post: dict, overrides: dict, cov: dict) -> str:
+def render_mode(key: str, tiers: dict, overrides: dict, cov: dict) -> str:
     """renderer/app.js loadLobby 가 고르는 그리기 방식(plain, v2). 인자는 각 데이터 파일 전체다."""
     low = key.lower()
     if low in overrides:
         return overrides[low]
     if "T3" in (tiers.get(key), tiers.get(low)):
         return "plain"
-    config = _graded(key, post) or {}
-    if "g" in config or "gm" in config:
+    if low in ("ch0230_home", "ch0284_home"):        # 저자가 실기와 견줘 정한 두 로비
         return "plain"
     covered = cov.get(key, cov.get(low))
     return "plain" if covered is not None and covered < 0.8 else "v2"

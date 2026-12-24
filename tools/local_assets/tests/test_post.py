@@ -136,24 +136,16 @@ class SettingsTest(unittest.TestCase):
 class RenderModeTest(unittest.TestCase):
     TIERS = {"A_home": "T1", "B_home": "T3"}
 
-    def mode(self, key, post_config=None, overrides=None, cov=None):
-        return post.render_mode(key, self.TIERS, post_config or {}, overrides or {}, cov or {})
+    def mode(self, key, overrides=None, cov=None):
+        return post.render_mode(key, self.TIERS, overrides or {}, cov or {})
 
-    def test_order_is_override_tier_grading_coverage(self):
-        graded = {"a_home": {"g": [1, 1, 1]}, "b_home": {"g": [1, 1, 1]}}
-        self.assertEqual(self.mode("B_home", graded, {"b_home": "v2"}), "v2")
+    def test_order_is_override_tier_coverage(self):
+        self.assertEqual(self.mode("B_home", {"b_home": "v2"}), "v2")
         self.assertEqual(self.mode("B_home", cov={"B_home": 2.0}), "plain")
-        self.assertEqual(self.mode("A_home", graded, cov={"A_home": 2.0}), "plain")
-        self.assertEqual(self.mode("A_home", {"a_home": {"gm": [1, 1, 1]}}), "plain")
-        self.assertEqual(self.mode("A_home", {"a_home": {"l": [1, 1, 1]}}), "v2")
         self.assertEqual(self.mode("A_home", cov={"A_home": 0.79}), "plain")
         self.assertEqual(self.mode("A_home", cov={"a_home": 0.8}), "v2")
+        self.assertEqual(self.mode("CH0230_home", cov={"CH0230_home": 2.0}), "plain")
         self.assertEqual(self.mode("New_home"), "v2")
-
-    def test_variant_borrows_the_grading_of_its_base_one_suffix_at_a_time(self):
-        base = {"ch0070_home": {"g": [1, 1, 1]}}
-        self.assertEqual(self.mode("CH0070_home_GL", base), "plain")
-        self.assertEqual(self.mode("CH0070_home_GL", {"ch0070": {"g": [1, 1, 1]}, "ch0070_home": {}}), "v2")
 
 
 # ─── 빛 조사 ───

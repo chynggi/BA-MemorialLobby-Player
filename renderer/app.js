@@ -1031,8 +1031,8 @@ if (HDR_MODE && !/(?:^|[?&])vcg2l=0/.test(location.hash + location.search) && !(
 }
 
 // ---- 逐廳渲染模式（十輪裁定）----------------------------------------------
-// 分隔特徵 4/4：lobby_post_config 有 LGG 覆寫（g/gm）→ plain（gamma 合成＝遊戲觀感）；
-// 無 LGG → v2（線性合成原貌）。URL mode=v2|plain 強制、mode=auto 走規則；
+// T3（無光層）→ plain（gamma 合成）；其餘 → v2（線性合成原貌）。規則本體見 loadLobby。
+// URL mode=v2|plain 強制、mode=auto 走規則；
 // 預設 v2（現行行為不變；auto 是 opt-in）。
 const RENDER_MODE_URL = /(?:[&?#])mode=(v2|plain|auto)/.exec(location.hash + location.search)?.[1] || null;
 let RENDER_MODE = 'v2';   // 當前 lobby 生效模式（loadLobby 開頭依規則更新；未指定 mode＝auto）
@@ -3887,8 +3887,7 @@ function whiteFlashSpriteAlpha(t) {
 function staticCGain() {
   const sc = postSlotsFor(currentLobby)?.C;
   if (!sc || sc.eEV == null) return 1;
-  const w = Math.min(Math.max(typeof sc.w === 'number' ? sc.w : 0, 0), 1);
-  return Math.pow(2, sc.eEV * w);
+  return Math.pow(2, sc.eEV * idleCWeight(sc));
 }
 // 曝光有效增益（倍率，1=不變）。`_C` 的 postExposure override 值：
 // params.color.postExposure；params 缺席（bundle 沒掃到的 10 廳）退回全庫
@@ -8854,6 +8853,7 @@ uniform vec4 uPanini;
 // override=0 時整件跳過（等價 uLens=(0,0.5,0.5,1)）。ch0123_home intensity=-0.5。
 uniform vec4 uLens;
 uniform vec2 uLens2;
+uniform float uLinear;     // 1＝輸入輸出為線性（v2）；0＝sRGB（plain）
 const float MIDGRAY = 0.4135884;
 // HSV 轉換（標準式；語意來源＝LutBuilderHdr.shader 的 RgbToHsv→hue shift→HsvToRgb）
 vec3 rgb2hsv(vec3 c) {
@@ -8917,19 +8917,20 @@ void main() {
   if (uOn <= 0.5 || c.a <= 0.003) { finalColor = c; return; }
   vec3 rgb = sampleWarp(vTextureCoord);
   // === URP LutBuilderHdr（HDR grading）+ UberPost 等價管線 ===
-  vec3 lin = vec3(srgb2lin(max(rgb.r, 0.0)), srgb2lin(max(rgb.g, 0.0)), srgb2lin(max(rgb.b, 0.0)));
+  // v2：場景畫在線性 RT，sRGB encode 在濾鏡之後 → 輸入輸出都是線性值，不可再轉換。
+  vec3 lin = uLinear > 0.5 ? max(rgb, 0.0) : vec3(srgb2lin(max(rgb.r, 0.0)), srgb2lin(max(rgb.g, 0.0)), srgb2lin(max(rgb.b, 0.0)));
   // uber：input *= postExposure（線性）；LUT 索引前 saturate(LinearToLogC(input))
   // uIntroExp＝開場 _C Volume 的增益（idle 恆 1，×1.0 位元組精確等價）。
   lin *= uExp * uIntroExp;
-  vec3 lg = vec3(0.241514 * log10f(max(5.555556 * lin.r, 1e-6)) + 0.584878,
-                 0.241514 * log10f(max(5.555556 * lin.g, 1e-6)) + 0.584878,
-                 0.241514 * log10f(max(5.555556 * lin.b, 1e-6)) + 0.584878);
+  vec3 lg = vec3(0.244161 * log10f(max(5.555556 * lin.r + 0.047996, 0.0)) + 0.386036,
+                 0.244161 * log10f(max(5.555556 * lin.g + 0.047996, 0.0)) + 0.386036,
+                 0.244161 * log10f(max(5.555556 * lin.b + 0.047996, 0.0)) + 0.386036);
   lg = clamp(lg, 0.0, 1.0);
   // LUT builder：contrast（LogC 空間）；uIntroCon＝開場 _C 加權（idle 恆 1）
   lg = (lg - MIDGRAY) * uCon * uIntroCon + MIDGRAY;
-  lin = vec3((pow(10.0, (lg.r - 0.584878) / 0.241514) - 0.047995) / 5.555556,
-             (pow(10.0, (lg.g - 0.584878) / 0.241514) - 0.047995) / 5.555556,
-             (pow(10.0, (lg.b - 0.584878) / 0.241514) - 0.047995) / 5.555556);
+  lin = vec3((pow(10.0, (lg.r - 0.386036) / 0.244161) - 0.047996) / 5.555556,
+             (pow(10.0, (lg.g - 0.386036) / 0.244161) - 0.047996) / 5.555556,
+             (pow(10.0, (lg.b - 0.386036) / 0.244161) - 0.047996) / 5.555556);
   // LUT builder：colorFilter → max(0) → Lift/Gamma/Gain → saturation
   // uIntroCF＝開場 _C 加權 lerp(1,v,w)（idle 恆 1，逐位元組等價）
   lin *= uCF * uIntroCF;
@@ -8946,7 +8947,7 @@ void main() {
   float luma = dot(lin, vec3(0.2126, 0.7152, 0.0722));
   lin = vec3(luma) + uSat * (lin - vec3(luma));
   // uber：LinearToSRGB 輸出
-  vec3 outc = vec3(lin2srgb(clamp(lin.r, 0.0, 1.0)), lin2srgb(clamp(lin.g, 0.0, 1.0)), lin2srgb(clamp(lin.b, 0.0, 1.0)));
+  vec3 outc = uLinear > 0.5 ? clamp(lin, 0.0, 1.0) : vec3(lin2srgb(clamp(lin.r, 0.0, 1.0)), lin2srgb(clamp(lin.g, 0.0, 1.0)), lin2srgb(clamp(lin.b, 0.0, 1.0)));
   finalColor = vec4(outc * c.a, c.a);
 }
 `;
@@ -8985,6 +8986,7 @@ function ensurePostFilter() {
       // GCL fix M6：LensDistortion（ch0123_home）。初始 override=0＝不作用。
       uLens: { value: [0, 0.5, 0.5, 1], type: 'vec4<f32>' },
       uLens2: { value: [1, 0], type: 'vec2<f32>' },
+      uLinear: { value: 0, type: 'f32' },
     });
     baPostFilter = new Filter({
       glProgram: GlProgram.from({ vertex: POST_VERT, fragment: POST_FRAG }),
@@ -9171,6 +9173,13 @@ const postSlotsFor = (lobby) => {
   }
 };
 // 線性內插取樣（volume_weights 的 keys 是已取樣的 [t, weight]，不是 cubic）。
+// idle 的 _C 權重。開場曲線收在比靜態值更低處時取收尾值（Aru 0.096→0：用戶裁定 idle 無增亮）。
+// Unity 手冊寫 wrap None 會還原成播放前的值，此處尚未由同廳實機畫面證實。
+// 無曲線的廳維持靜態值（CH0318 兩張實機畫面支持）。
+function idleCWeight(c) {
+  const w = Math.min(Math.max(typeof c.w === 'number' ? c.w : 0, 0), 1);
+  return c.keys?.length ? Math.min(w, Math.max(c.keys[c.keys.length - 1][1], 0)) : w;
+}
 function weightAtKeys(keys, t) {
   if (!keys || !keys.length) return 0;
   if (t <= keys[0][0]) return keys[0][1];
@@ -9252,7 +9261,7 @@ function effectivePostCfg(lobby, cfg) {
   //    idle 套靜態貢獻（舊版漏掉）；intro 曲線由 whiteFlashExpGain 以比值接手。
   //  * hoshino（eOnly）維持中性 1。
   if (c) {
-    const w = Math.min(Math.max(typeof c.w === 'number' ? c.w : 0, 0), 1);
+    const w = idleCWeight(c);
     if (c.eEV != null) out.e = Math.pow(2, c.eEV * w);
     else if (c.eOnly) out.e = 1;
     // cfg 的 s/c/cf 在抽取時忽略 weight＝已是 _C 全值 → 換成加權值；
@@ -9324,6 +9333,7 @@ function applyPostGrade(lobby) {
   if (!cfg) { syncFlashFilters(); return null; }
   const u = baPostFilter.resources.baPostUniforms.uniforms;
   u.uOn = 1;
+  u.uLinear = VC_G2L_ACTIVE ? 1 : 0;
   u.uExp = HDR_POST.on ? 1 : (POST_MODE === 'mild' ? 1 : (cfg.e ?? 1));
   u.uCon = HDR_POST.on ? 1 : (cfg.c ?? 1);
   u.uSat = HDR_POST.on ? 1 : (cfg.s ?? 1);
@@ -9339,9 +9349,11 @@ function applyPostGrade(lobby) {
     if (pc?.panini && !pc.panini.active) u.uPanini = postPaniniParams({});   // d=0＝線性投影恆等（xy 仍需視口半徑）
     // GCL fix M6：LensDistortion（URP），由 postComponentsFor(lobby).lens 填入。
     // scale=0 時 x/y multiplier 都被忽略（URP 語意）；此處 scale 始終 1→用 sx/sy。
+    // Volume.weight 只在開場短暫不為 0；idle＝0（ch0123 實機畫面無變形）。資料沒帶 w 就不套。
     const lens = pc?.lens;
-    if (lens && lens.intensity_ov) {
-      u.uLens = [lens.intensity, lens.cx, lens.cy, lens.scale ? lens.sx : 1];
+    const lensW = lens?.w ?? 0;
+    if (lensW > 0 && lens.intensity_ov) {
+      u.uLens = [lens.intensity * lensW, lens.cx, lens.cy, lens.scale ? lens.sx : 1];
       u.uLens2 = [lens.scale ? lens.sy : 1, 1];
     } else {
       u.uLens = [0, 0.5, 0.5, 1]; u.uLens2 = [1, 0];
@@ -9359,10 +9371,10 @@ function baPostCpu(rgb, cfg) {
   const e = POST_MODE === 'mild' ? 1 : (cfg.e ?? 1);
   let lin = rgb.map(v => G2L(Math.max(v, 0)));
   lin = lin.map(v => v * e);
-  let lg = lin.map(v => 0.241514 * Math.log10(Math.max(5.555556 * v, 1e-6)) + 0.584878);
+  let lg = lin.map(v => 0.244161 * Math.log10(Math.max(5.555556 * v + 0.047996, 0)) + 0.386036);
   lg = lg.map(v => Math.min(Math.max(v, 0), 1));
   lg = lg.map(v => (v - MID) * (cfg.c ?? 1) + MID);
-  lin = lg.map(v => (Math.pow(10, (v - 0.584878) / 0.241514) - 0.047995) / 5.555556);
+  lin = lg.map(v => (Math.pow(10, (v - 0.386036) / 0.244161) - 0.047996) / 5.555556);
   const cf = cfg.cf || [1, 1, 1];
   lin = lin.map((v, i) => v * cf[i]);
   lin = lin.map(v => Math.max(v, 0));
@@ -9819,8 +9831,8 @@ async function loadLobby(name) {
   // UI 2.5n（P13）：沒有經過 fadeIn 的入口（開機首載／桌布重試／webglcontext 重載）也要走 Now Loading
   if (!fadeEl.classList.contains('on')) showNowLoading();
   hideErr();   // 新載入嘗試清除舊錯誤列（桌布重試成功後不殘留）
-  // 逐廳渲染模式（十/十一輪裁定，十二輪起為預設）：T3（無光層）或有 LGG 覆寫 →
-  // plain（gamma 合成＝viewer 語義）；其餘（T1/T2 無 LGG）→ v2（線性合成）。
+  // 逐廳渲染模式（十/十一輪裁定，十二輪起為預設）：T3（無光層）→
+  // plain（gamma 合成＝viewer 語義）；其餘（T1/T2）→ v2（線性合成）。
   // 用戶裁定錨點：T3→plain；Hanako/CH0070→v2；CH0230/CH0284→plain。
   // URL mode=v2|plain 可強制覆寫（舊全庫 v2 行為＝mode=v2）。
   await Promise.all([loadLightTier(), loadModeOverride(), loadPageFamily(),
@@ -9830,9 +9842,9 @@ async function loadLobby(name) {
     const k = String(name).toLowerCase();
     if (MODE_OVERRIDE[k]) return MODE_OVERRIDE[k];   // 用戶裁定錨點
     if (LIGHT_TIER_CACHE[String(name)] === 'T3' || LIGHT_TIER_CACHE[k] === 'T3') return 'plain';
-    const c = baPostCfgFor(name);
-    if (c && (c.g || c.gm)) return 'plain';          // LGG 覆寫 → plain（ch0230/ch0284/koharu 錨點）
-    // 無 LGG：全屏軟光層存在（idle 覆蓋 ≥0.8 視口）→ v2（hanako 1.59/ch0070 1.00 錨點）；
+    // LGG 不再決定模式：Aru／Shun／CH0123（都有 LGG）的實機畫面逐塊比對皆為 v2 較近。
+    if (k === 'ch0230_home' || k === 'ch0284_home') return 'plain';   // 用戶裁定錨點
+    // 全屏軟光層存在（idle 覆蓋 ≥0.8 視口）→ v2（hanako 1.59/ch0070 1.00 錨點）；
     // 覆蓋低（yuuka 0.14）→ plain（合成誤差不可見）。無普查資料的廳 → v2（保守=舊行為）。
     const cov = IDLE_COV[String(name)] ?? IDLE_COV[k];
     return (cov != null && cov < 0.8) ? 'plain' : 'v2';

@@ -50,7 +50,7 @@ const { effectivePostCfg, postSlotsFor } = api;
     if (!c) continue;
     const out = effectivePostCfg(h, cfgAll[h] || {});
     if (c.eEV != null) {
-      const w = Math.min(Math.max(c.w || 0, 0), 1);
+      const w = Math.min(Math.max(c.w || 0, 0), 1, c.keys ? c.keys[c.keys.length - 1][1] : 1);
       near(out.e, Math.pow(2, c.eEV * w), 1e-6, `${h} e=2^(eEV×w)`);
       if (w === 0) nKill++;
       nEV++;
@@ -72,7 +72,8 @@ const { effectivePostCfg, postSlotsFor } = api;
     const sc = postSlotsFor(h).C;
     assert(sc && sc.keys && sc.eEV != null && Math.abs((sc.w || 0) - w) < 1e-6, `${h} 應有 keys+static w=${w}`);
     const out = effectivePostCfg(h, cfgAll[h] || {});
-    near(out.e, Math.pow(2, sc.eEV * w), 1e-6, `${h} idle 靜態增益`);
+    const end = sc.keys[sc.keys.length - 1][1];   // 開場曲線收得更低 → idle 取收尾值
+    near(out.e, Math.pow(2, sc.eEV * Math.min(w, end)), 1e-6, `${h} idle 增益`);
   }
 }
 
