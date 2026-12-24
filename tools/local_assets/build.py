@@ -716,6 +716,9 @@ def _run(cfg: Config, lobbies: list[str] | None, extractors, jobs: int, force: b
     src = Sources(cfg)          # 작업 프로세스는 여기서 만든 색인 캐시를 읽는다
     out = Output(cfg.assets)
     todo = _plan(src, out, lobbies, force, report)
+    if todo and not (cfg.assets / ".local.json").exists():
+        # 첫 변환이 끊긴 채 플레이어를 열어도 로컬 모드여야 한다. 클라우드 모드는 변환한 파일을 덮어쓴다
+        report.errors += out.publish({".local.json": {"schema": 1}})
     if todo:
         with ProcessPoolExecutor(min(jobs, len(todo)), initializer=_start_worker, initargs=(cfg,)) as pool:
             pending = {pool.submit(_convert, lobby, extractors, out.tmp / key): lobby

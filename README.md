@@ -83,6 +83,43 @@ npm start
 
 打包版（`file://`＋`app://`）與 dev 是不同的執行路徑，dev 全綠不代表安裝包能動。發布前務必在本機實際打包並啟動驗證：`npm run build:dir` → `npm run test:package`（Linux 需要 `xvfb-run`）。緣由、五個實際抓到的缺陷與檢查清單見 [`docs/packaging.md`](docs/packaging.md)。
 
+## 게임 원본에서 직접 변환하기 (로컬 모드)
+
+`tools/local_assets/build.py`는 내려받은 일본 서버 원본에서 로비를 변환해 `assets/`에 넣는다. `assets/.local.json`이 있으면 플레이어는 로컬 모드로 열리고, 원작자 서버에 접속하거나 에셋을 내려받지 않는다.
+
+**필요한 것:** Python 3.12와 `UnityPy` 1.25.3·`Pillow`·`numpy`, Node.js, `ffmpeg`, 빈 공간 10GB, 그리고 아래 두 원본.
+
+`tools/local_assets/local.json`에 경로를 적는다(git에 올리지 않는다). 명령줄의 `--raw-dir`, `--gl-raw-dir`, `--fb-dir`, `--ffmpeg`로도 줄 수 있다.
+
+```json
+{
+  "raw_dir": "D:/Blue-Archive-Asset-Downloader/jp/windows/raw",
+  "gl_raw_dir": "D:/Blue-Archive-Asset-Downloader/gl/android/raw",
+  "fb_dir": "D:/ba-src-dump-n/FlatBufferParser",
+  "ffmpeg": "ffmpeg"
+}
+```
+
+- `raw_dir`: 일본 서버 원본. 안에 `bundles`가 있어야 한다.
+- `gl_raw_dir`: 글로벌 서버 원본. 한국어 음성에만 쓰며, 없으면 일본어 음성만 변환한다.
+- `fb_dir`: 게임 테이블을 푼 jsonl 폴더.
+
+**게임이 업데이트되면** 이 순서로 한다.
+
+1. Blue-Archive-Asset-Downloader로 원본을 새로 받는다(`ba-downloader assets download --region jp --platform windows`).
+2. `ba-src-dump-n`에서 테이블(ExcelDB)을 다시 추출한다. 절차는 그 저장소의 `AGENTS.md`에 있다.
+3. `python tools/local_assets/build.py` — 바뀐 로비만 다시 변환한다. 끝나면 `assets/local_report.json`에 실패와 경고가 남는다.
+4. `npm start`
+
+일부만 변환하려면 `--only Hanako_home,Aru_home`, 바뀌지 않은 로비도 다시 하려면 `--force`를 붙인다. 변환 중에는 플레이어를 닫아 둔다.
+
+**한국어 음성이 없는 로비**는 일본어 음성으로 재생한다. 이유는 두 가지이고 둘 다 정상이다.
+
+- `아직 글로벌 서버 데이터에 없음`: 글로벌 서버에 아직 나오지 않은 학생. 나온 뒤 다시 변환하면 들어온다.
+- `일본어 음성만 제공`: 글로벌 서버에도 일본어 음성만 있는 학생(콜라보 등).
+
+변환한 게임 에셋과 글꼴은 커밋하거나 배포하지 않는다. 앱을 패키징하면 `assets/loading/`의 게임 파일과 상용 글꼴이 함께 들어간다.
+
 ## 控制摘要
 
 | 按鍵／按鈕 | 動作 |

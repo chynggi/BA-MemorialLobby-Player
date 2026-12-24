@@ -223,6 +223,21 @@ class BuildTest(unittest.TestCase):
                 self.run_build()
         self.assertEqual(self.calls(), [])
 
+    def test_first_run_marks_local_mode_before_converting(self):
+        """첫 변환이 중간에 끊겨도 플레이어가 클라우드 모드로 열려 결과를 덮어쓰면 안 된다."""
+        marker = self.assets / ".local.json"
+        with mock.patch.object(build, "ProcessPoolExecutor", side_effect=KeyboardInterrupt), \
+                self.assertRaises(KeyboardInterrupt):
+            self.run_build()
+        self.assertEqual(json.loads(marker.read_text(encoding="utf-8")), {"schema": 1})
+        self.run_build()
+        finished = marker.read_bytes()
+        self.order("A_home", body="v2")
+        with mock.patch.object(build, "ProcessPoolExecutor", side_effect=KeyboardInterrupt), \
+                self.assertRaises(KeyboardInterrupt):
+            self.run_build(force=True)
+        self.assertEqual(marker.read_bytes(), finished)     # 지난 변환의 정보는 그대로 둔다
+
     def test_damage_outside_only_is_recorded_as_a_warning(self):
         self.run_build()
         (self.raw / "bundles" / "FullPatch_002.zip").write_bytes(b"PK\x03\x04 half")

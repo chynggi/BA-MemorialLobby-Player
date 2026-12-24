@@ -347,6 +347,11 @@
   "name": "FX_TEX_Noise_04_CH326",
   "bundle_prefix": "assets-_mx-spinelobbies-ch0326_home-_mxdependency-textures-"
  },
+ "spine_noise/FX_TEX_Noise_05.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Noise_05",
+  "bundle_prefix": "assets-_mx-effectsfreezed-texture-_mxdependency-textures-"
+ },
  "spine_noise/FX_TEX_Noise_CH0319.png": {
   "type": "Texture2D",
   "name": "FX_TEX_Noise_CH0319",

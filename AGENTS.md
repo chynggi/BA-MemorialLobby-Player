@@ -64,6 +64,25 @@ LOBBY=Hanako_home,Airi_home DISPLAY=:0 WAIT_S=60 ./node_modules/.bin/electron te
 | `vignette=0` | **死參數**（沒人解析）；#fx 暈影由 localStorage `ba_vignette` 控制 |
 | `BA_WALLPAPER=1`、`BA_WALLPAPER_TYPE=normal`、`CAPTURE_WORKER=<png>` | 桌布模式除錯 |
 
+### 로컬 에셋 변환 (`tools/local_assets/`)
+
+일본 서버 원본에서 로비를 직접 변환해 `assets/`를 만든다. 사용법과 업데이트 순서는 README의 "게임 원본에서 직접 변환하기".
+
+```bash
+python tools/local_assets/build.py [--only KEY[,KEY]] [--force]
+python tools/local_assets/compare.py --all                 # 정답지와 비교. unresolved=0 missing=0 이어야 한다
+python tools/local_assets/compare.py --module post --only Hanako_home
+python -m unittest discover -s tools/local_assets/tests    # 약 5분. 대부분 test_build
+npx electron tests/local_mode_probe_main.js                # 로컬 모드에서 원작자 서버 요청 0회 확인
+```
+
+- 원본 폴더와 설치된 게임은 읽기만 한다. 경로는 `local.json`(git 제외)에 있다.
+- `.reference/`(git 제외)는 원작자의 `assets-meta`·`assets-core` 묶음이다. **비교에만 쓴다.** 모르는 값을 여기서 가져다 채우지 않는다. 번들에서 구할 수 없는 값만 이유와 함께 `curated.json`에 적는다.
+- 정답지와 다른 값은 원본 typetree로 확인한 뒤 `known_diffs.json`에 이유와 근거(번들, path_id)를 적는다. 요약은 `docs/local-assets-known-diffs.md`.
+- 출력이 바뀌는 수정에는 `build.py`의 `CONVERTER_VERSION`을 올린다. `scripts/light_census.mjs`, `scripts/light_score.py`를 고치거나 `spine-core`를 올릴 때도 올린다.
+- 브라우저로 `http://127.0.0.1:5173`을 열면 웹 모드라 원작자 서버의 에셋을 받는다. 변환 결과는 반드시 `npm start`(또는 `--ba-local`을 넘긴 창)로 확인한다.
+- 게임 에셋, 추출한 글꼴, `.reference/`, `local.json`은 커밋하지 않는다.
+
 ## 3. 硬規則（來自有代價的教訓，違反會被用戶抓包）
 
 1. **機器只有 16 GiB RAM**：Electron/瀏覽器測試一次只跑一個實例，跑完 `pkill -x electron`
