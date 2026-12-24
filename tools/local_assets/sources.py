@@ -22,12 +22,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "assets"
 CACHE = ASSETS / ".build" / "index.json"
-CACHE_VERSION = 2
+CACHE_VERSION = 3
 
-# CAB 이름(과 필요하면 컨테이너 경로)을 읽을 번들
-CAB_MEMBERS = re.compile(
-    "spinelobbies|uilobbyelement|effectsfreezed|shaders|audio|uis|prologgroup|etceffects|npcs|characters|"
-    "scenes-raid")
 SPINE_MEMBER = re.compile(
     r"spinelobbies-(?P<group>.+?)-_mx(?:dependency|prolog)-(?:(?P<kind>[a-z]+)-)?\d{4}-\d\d-\d\d")
 SPINE_ROOT = "assets/_mx/spinelobbies/"
@@ -247,10 +243,8 @@ def _container_paths(data: bytes) -> list[str]:
     return []
 
 
-def _member_info(zf: zipfile.ZipFile, member: str) -> dict | None:
-    """색인에 남길 번들 정보. 대상이 아니면 None."""
-    if not CAB_MEMBERS.search(member):
-        return None
+def _member_info(zf: zipfile.ZipFile, member: str) -> dict:
+    """색인에 남길 번들 정보. 로비는 다른 이벤트·컷신의 텍스처도 빌려 쓰므로 CAB 이름은 모두 읽는다."""
     with zf.open(member) as stream:
         info = {"cabs": _cab_names(stream)}
     # 컨테이너 경로는 프리팹 찾기와 로비 키의 대소문자에만 쓴다

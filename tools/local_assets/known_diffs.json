@@ -3191,5 +3191,160 @@
     "missing": true,
     "reason": "글로벌판(teen, gl)에만 있는 로비다",
     "evidence": "JP 색인의 로비 290개에 없다. 글로벌판 assets-_mx-spinelobbies-izumi_swimsuit_home_teen-_mxdependency-2024-11-18_assets_all_3628271100.bundle 의 Izumi_swimsuit_home_Teen.skel path_id 6599960436148274319"
+  },
+  {
+    "file": "lobby_particles.json",
+    "key": "*",
+    "path": "/systems/*/emissionEnabled",
+    "only": "ours",
+    "count": 5248,
+    "reason": "정답지는 방출이 꺼진 일부에만 이 값을 적었다. 플레이어는 false 일 때만 읽는다",
+    "evidence": "ParticleSystem EmissionModule.enabled 를 모든 파티클에 그대로 적었다"
+  },
+  {
+    "file": "lobby_particles.json",
+    "key": "*",
+    "path": ["/systems/*/material/m_FileID", "/systems/*/renderer/meshes/*/file"],
+    "count": 1302,
+    "reason": "번들의 외부 파일 번호다. 정답지는 안드로이드 번들, 우리는 PC 번들에서 읽어 순서가 다르다. 플레이어는 읽지 않는다",
+    "evidence": "ParticleSystemRenderer m_Materials[0].m_FileID, m_Mesh.m_FileID. m_PathID 는 모두 같다"
+  },
+  {
+    "file": "lobby_particles.json",
+    "key": "*",
+    "path": ["/systems/*/sizeWorld", "/systems/*/netScale"],
+    "count": 653,
+    "reason": "플레이어가 읽지 않는 값이다. 아래의 자리 차이와 정답지의 계산 방식 차이가 섞여 있다",
+    "evidence": "renderer/*.js 에 def.sizeWorld·def.netScale 을 읽는 코드가 없다"
+  },
+  {
+    "file": "lobby_particles.json",
+    "key": ["ch0201_home", "ch0252_home", "ch0261_home", "ch0305_home", "ch0321_home", "ch0328_home", "ch0348_home", "karin_home", "mimori_home", "shun_home", "suzumi_home", "utaha_home"],
+    "path": ["/systems/*/world/*", "/systems/*/world3d/*", "/systems/*/vAxes/*", "/systems/*/axLen/*", "/systems/*/fullNet", "/systems/*/pxu", "/systems/*/forceOL/wRot/*", "/systems/*/velocityOL/wRot/*"],
+    "count": 3484,
+    "reason": "정답지는 프리팹에 저장된 뼈 자세로, 우리는 골격의 기본 자세로 계산한다. 플레이어는 층 뼈의 움직임을 기본 자세 기준으로 더하므로 기본 자세여야 한 번만 옮겨진다",
+    "evidence": "ch0201_home: ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_27df6a76778f99dcd32e45695db76af1.bundle All_Layer Transform path_id -4463998523336995761 위치 [-1434.934, 465.441], 회전 0.0, 배율 [1.736, 1.736] ↔ skel 기본 자세 [-0.0, 962.0], 0.0, [1.0, 1.0]; ch0252_home: ui-uilobbyelement-_mxload-prefabs-2026-09-30_assets_all_1303b785e1a3f3505bb762f436fa44e3.bundle All_Layer Transform path_id -3403192097581011851 위치 [-208.526, 231.363], 회전 -23.249, 배율 [1.0, 1.0] ↔ skel 기본 자세 [-0.0, 0.0], -0.002, [1.0, 1.0] / All_Layer_camera Transform path_id -1890994129855157131 위치 [-0.0, 962.0], 회전 0.0, 배율 [1.7, 1.7] ↔ skel 기본 자세 [-0.0, 962.0], 0.0, [1.0, 1.0]; ch0261_home: ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_a95a330d9a439999663e54161f4285f8.bundle All_Layer Transform path_id -6166414679438484668 위치 [-13.669, 962.0], 회전 0.0, 배율 [1.014, 1.014] ↔ skel 기본 자세 [0.0, 962.0], 0.0, [1.0, 1.0]; ch0305_home: ui-uilobbyelement-_mxload-prefabs-2026-03-01_assets_all_17196c779cf75d28b6c3889bcdf74ee2.bundle All_Layer Transform path_id 8732898666618402586 위치 [0.0, 941.725], 회전 0.0, 배율 [1.0, 1.0] ↔ skel 기본 자세 [0.0, 962.0], 0.0, [1.0, 1.0]; ch0321_home: ui-uilobbyelement-_mxload-prefabs-2026-08-28_assets_all_3dedd2ff98f48c9bc73b1c1fd1ba79ef.bundle All_Layer Transform path_id -6082520726947683957 위치 [669.701, 339.462], 회전 0.0, 배율 [1.0, 1.0] ↔ skel 기본 자세 [0.0, 0.0], 0.0, [1.0, 1.0] / All_Layer_camera Transform path_id -6779795187832184437 위치 [-0.0, 962.0], 회전 0.0, 배율 [1.95, 1.95] ↔ skel 기본 자세 [-0.0, 962.0], 0.0, [1.0, 1.0]; ch0328_home: ui-uilobbyelement-_mxload-prefabs-2026-08-28_assets_all_002d9327994825227ffb0c44bc78215a.bundle All_Layer Transform path_id 1875801336139369561 위치 [-475.237, -277.543], 회전 10.223, 배율 [1.0, 1.0] ↔ skel 기본 자세 [0.0, 0.0], 0.0, [1.0, 1.0] / Main_Camera Transform path_id -115527904206304167 위치 [0.0, 962.0], 회전 0.0, 배율 [2.364, 2.364] ↔ skel 기본 자세 [0.0, 962.0], 0.0, [1.0, 1.0]; ch0348_home: ui-uilobbyelement-_mxload-prefabs-2026-07-01_assets_all_2637d11a1343d93c3577efb7db7e74dd.bundle 01_All_Layer Transform path_id 2057338517004148612 위치 [2.331, -1.665], 회전 0.0, 배율 [1.001, 1.001] ↔ skel 기본 자세 [-0.0, 0.0], 0.0, [1.0, 1.0]; karin_home: ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_a8a2dc1addb28bfff2003ac7d3180376.bundle All_Layer Transform path_id -6028789497517277521 위치 [-1353.228, 1637.275], 회전 0.0, 배율 [1.8, 1.8] ↔ skel 기본 자세 [0.0, 961.0], 0.0, [1.0, 1.0]; mimori_home: ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_5c3567fe658ba790a563bad91d682c59.bundle All_Layer Transform path_id -8397060779503175962 위치 [0.0, 965.328], 회전 0.0, 배율 [1.0, 1.0] ↔ skel 기본 자세 [0.0, 962.0], 0.0, [1.0, 1.0]; shun_home: ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_0fea950900439712694c7e7be18ba94b.bundle All_Layer Transform path_id -1596325894580509313 위치 [-2688.0, -233.001], 회전 90.0, 배율 [2.754, 2.754] ↔ skel 기본 자세 [0.0, 961.0], 90.0, [1.0, 1.0]; suzumi_home: ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_9acd674f73116ec97c790ee49faa61b3.bundle All_Layer Transform path_id 3134422683870078302 위치 [-0.0, 962.0], 회전 0.0, 배율 [1.002, 1.002] ↔ skel 기본 자세 [-0.0, 962.0], 0.0, [1.0, 1.0]; utaha_home: ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_060644367498fb9e9b2c5cf2d0d2a0fd.bundle All_Layer Transform path_id 9081807586334760426 위치 [0.0, 962.0], 회전 0.0, 배율 [1.0, 1.0] ↔ skel 기본 자세 [0.0, 962.0], 0.0, [1.05, 1.05]"
+  },
+  {
+    "file": "lobby_particles.json",
+    "key": ["ch0123_home", "ch0209_home", "ch0250_home", "ch0273_home", "hanae_home", "iori_home", "izumi_swimsuit_home", "momiji_home"],
+    "path": ["/systems/*/world/*", "/systems/*/world3d/*", "/systems/*/vAxes/*", "/systems/*/axLen/*", "/systems/*/fullNet", "/systems/*/pxu", "/systems/*/forceOL/wRot/*", "/systems/*/velocityOL/wRot/*"],
+    "count": 894,
+    "reason": "정답지는 root 뼈 노드를, 우리는 그 부모(골격 원점)를 기준으로 잡는다. 이 로비들은 root 뼈의 기본 자세가 원점이 아니고, 플레이어의 층 기준에는 root 뼈의 변환이 이미 들어 있다",
+    "evidence": "ch0123_home: ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_adf8fe02a50e002e8c735fa6c8392afe.bundle root Transform path_id -10599110823326712 위치 [0.0, 0.0], 회전 0.0309, 배율 [1.0, 1.0]; ch0209_home: ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_ce74cf89c15a361204c8ba5aff0eae97.bundle root Transform path_id -8642609670579443606 위치 [-3.417, -0.0002], 회전 0.0, 배율 [1.0, 1.0]; ch0250_home: ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_ca4fa7cb41d507f102dd876f3c2bcf18.bundle root Transform path_id -7719488634236876563 위치 [2.4081, 0.0], 회전 0.0, 배율 [1.0, 1.0]; ch0273_home: ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_5969c0f2ca9f5ac1b037e5670afd4316.bundle root Transform path_id -188983602156153280 위치 [0.0, 0.0], 회전 -0.0733, 배율 [1.0, 1.0]; hanae_home: ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_6180f12cc149640d9d7ab77f7f52cfd9.bundle root Transform path_id -5792288538320675137 위치 [0.0, 0.0], 회전 0.0, 배율 [0.62, 0.62]; iori_home: ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_29228aa7a1633017b78fcef136d300b8.bundle root Transform path_id -5704988157740636760 위치 [0.0, 0.0], 회전 0.0123, 배율 [1.0, 1.0]; izumi_swimsuit_home: ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_74c6e574105f69f757bbd96e40deb436.bundle root Transform path_id 2593742794701967362 위치 [9.8958, 3.4359], 회전 0.0, 배율 [1.0, 1.0]; momiji_home: ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_1c639eff5c9bbb96dc70eab54e7b1ac9.bundle root Transform path_id 5434601617305862769 위치 [2.8578, 0.0], 회전 0.0, 배율 [1.0, 1.0]"
+  },
+  {
+    "file": "lobby_particles.json",
+    "key": ["airi_home", "ch0110_home", "ch0139_home", "ch0152_home", "ch0179_home", "ch0189_home", "ch0193_home", "ch0222_home"],
+    "path": ["/systems/*/world/*", "/systems/*/world3d/*", "/systems/*/vAxes/*", "/systems/*/axLen/*", "/systems/*/fullNet", "/systems/*/pxu", "/systems/*/forceOL/wRot/*", "/systems/*/velocityOL/wRot/*"],
+    "count": 98,
+    "reason": "정답지의 위치·축이 원본 Transform 을 차례로 곱한 값과 다르다. 차이는 airi_home(축마다 배율이 다른 부모 안에서 회전한 3개)을 빼면 0.4px 아래다",
+    "evidence": "airi_home: ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_52af162a99002b73461b523e119467bb.bundle 의 ParticleSystem 조상 Transform 행렬 곱이 우리 값과 같다; ch0110_home: ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_c0e560ff5035420d5ed11b2c846ef2ec.bundle 의 ParticleSystem 조상 Transform 행렬 곱이 우리 값과 같다; ch0139_home: ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_6ea85246f6006fd9585768fbaa6e3b23.bundle 의 ParticleSystem 조상 Transform 행렬 곱이 우리 값과 같다; ch0152_home: ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_47bd3cb03dcbe9ab7152401ad98cba33.bundle 의 ParticleSystem 조상 Transform 행렬 곱이 우리 값과 같다; ch0179_home: ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf05e7fc25694a752efa3632333ea809.bundle 의 ParticleSystem 조상 Transform 행렬 곱이 우리 값과 같다; ch0189_home: ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_a50525d8ae830eb9da1ca62c26ea090b.bundle 의 ParticleSystem 조상 Transform 행렬 곱이 우리 값과 같다; ch0193_home: ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_cf0f6f8fd47e484b24c334d52e0eda69.bundle 의 ParticleSystem 조상 Transform 행렬 곱이 우리 값과 같다; ch0222_home: ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_9b7ac9c81b08f68c953c7363757eb5c7.bundle 의 ParticleSystem 조상 Transform 행렬 곱이 우리 값과 같다. airi_home 5075210922496906439 행렬 곱 (-1279.517, 2139.615, 138.545)"
+  },
+  {
+    "file": "lobby_particles.json",
+    "key": ["ayane_home", "ch0058_home", "ch0087_home", "ch0099_home", "ch0110_home", "ch0188_home", "ch0189_home", "ch0190_home", "ch0194_home", "ch0195_home", "ch0201_home", "ch0214_home", "ch0251_home", "ch0293_home", "ch0332_home", "ch0334_home", "ch0337_home", "ch9996_home", "cherino_home", "fuuka_home", "hanae_home", "hihumi_home", "hoshino_home", "karin_home", "misaki_home", "miyako_home", "mutsuki_home", "nodoka_home", "nonomi_home", "sakurako_home", "serika_newyear_home", "tsurugi_home", "wakamo_home", "zunko_home"],
+    "path": ["/systems/-1046293083067586738/mat[SPTF]*", "/systems/-1046293083067586738/tex", "/systems/-1388221239397007115/mat[SPTF]*", "/systems/-1388221239397007115/tex", "/systems/-1555388837668266839/mat[SPTF]*", "/systems/-1555388837668266839/tex", "/systems/-1843662193017178699/mat[SPTF]*", "/systems/-1843662193017178699/tex", "/systems/-1908456619080106469/mat[SPTF]*", "/systems/-1908456619080106469/tex", "/systems/-1939410873003879413/mat[SPTF]*", "/systems/-1939410873003879413/tex", "/systems/-197324649765684034/mat[SPTF]*", "/systems/-197324649765684034/tex", "/systems/-2177804249145528174/mat[SPTF]*", "/systems/-2177804249145528174/tex", "/systems/-2266411523321313793/mat[SPTF]*", "/systems/-2266411523321313793/tex", "/systems/-2813973779701017160/mat[SPTF]*", "/systems/-2813973779701017160/tex", "/systems/-2853615218950177105/mat[SPTF]*", "/systems/-2853615218950177105/tex", "/systems/-2910958662815522580/mat[SPTF]*", "/systems/-2910958662815522580/tex", "/systems/-2973818658210121622/mat[SPTF]*", "/systems/-2973818658210121622/tex", "/systems/-3737239017192196802/mat[SPTF]*", "/systems/-3737239017192196802/tex", "/systems/-4211573473649317317/mat[SPTF]*", "/systems/-4211573473649317317/tex", "/systems/-4358361403905636205/mat[SPTF]*", "/systems/-4358361403905636205/tex", "/systems/-4422930608567894796/mat[SPTF]*", "/systems/-4422930608567894796/tex", "/systems/-4699578575738071710/mat[SPTF]*", "/systems/-4699578575738071710/tex", "/systems/-4754770950215598417/mat[SPTF]*", "/systems/-4754770950215598417/tex", "/systems/-5190479775916695316/mat[SPTF]*", "/systems/-5190479775916695316/tex", "/systems/-5258197095510816330/mat[SPTF]*", "/systems/-5258197095510816330/tex", "/systems/-5596584748558262036/mat[SPTF]*", "/systems/-5596584748558262036/tex", "/systems/-5880871442320435784/mat[SPTF]*", "/systems/-5880871442320435784/tex", "/systems/-5914865021361891912/mat[SPTF]*", "/systems/-5914865021361891912/tex", "/systems/-5940016097726851742/mat[SPTF]*", "/systems/-5940016097726851742/tex", "/systems/-6638086696671257431/mat[SPTF]*", "/systems/-6638086696671257431/tex", "/systems/-6872081483197090847/mat[SPTF]*", "/systems/-6872081483197090847/tex", "/systems/-6949342234952605460/mat[SPTF]*", "/systems/-6949342234952605460/tex", "/systems/-7097814882886453954/mat[SPTF]*", "/systems/-7097814882886453954/tex", "/systems/-7620395906984681793/mat[SPTF]*", "/systems/-7620395906984681793/tex", "/systems/-7967654483755615042/mat[SPTF]*", "/systems/-7967654483755615042/tex", "/systems/-8648684132974796246/mat[SPTF]*", "/systems/-8648684132974796246/tex", "/systems/-8794049348402258241/mat[SPTF]*", "/systems/-8794049348402258241/tex", "/systems/-8993698086401827051/mat[SPTF]*", "/systems/-8993698086401827051/tex", "/systems/-9121760868614220286/mat[SPTF]*", "/systems/-9121760868614220286/tex", "/systems/1552225149023215852/mat[SPTF]*", "/systems/1552225149023215852/tex", "/systems/1671195102895373999/mat[SPTF]*", "/systems/1671195102895373999/tex", "/systems/1845576506145471066/mat[SPTF]*", "/systems/1845576506145471066/tex", "/systems/1910978189487613558/mat[SPTF]*", "/systems/1910978189487613558/tex", "/systems/1993646725034832980/mat[SPTF]*", "/systems/1993646725034832980/tex", "/systems/2125507335052694882/mat[SPTF]*", "/systems/2125507335052694882/tex", "/systems/2270829668253654719/mat[SPTF]*", "/systems/2270829668253654719/tex", "/systems/2834107745002419284/mat[SPTF]*", "/systems/2834107745002419284/tex", "/systems/3064220985202884123/mat[SPTF]*", "/systems/3064220985202884123/tex", "/systems/3177323119380102831/mat[SPTF]*", "/systems/3177323119380102831/tex", "/systems/3322874637683911425/mat[SPTF]*", "/systems/3322874637683911425/tex", "/systems/3672032559438203987/mat[SPTF]*", "/systems/3672032559438203987/tex", "/systems/3709529184229225790/mat[SPTF]*", "/systems/3709529184229225790/tex", "/systems/3971136458464813610/mat[SPTF]*", "/systems/3971136458464813610/tex", "/systems/4318061567384788757/mat[SPTF]*", "/systems/4318061567384788757/tex", "/systems/4504260898303020115/mat[SPTF]*", "/systems/4504260898303020115/tex", "/systems/5302532309428068906/mat[SPTF]*", "/systems/5302532309428068906/tex", "/systems/5426516577819710904/mat[SPTF]*", "/systems/5426516577819710904/tex", "/systems/6805441008195200846/mat[SPTF]*", "/systems/6805441008195200846/tex", "/systems/6811791068049004143/mat[SPTF]*", "/systems/6811791068049004143/tex", "/systems/682711982946181674/mat[SPTF]*", "/systems/682711982946181674/tex", "/systems/7520660533229540792/mat[SPTF]*", "/systems/7520660533229540792/tex", "/systems/7650077033085642358/mat[SPTF]*", "/systems/7650077033085642358/tex", "/systems/7823749981453503567/mat[SPTF]*", "/systems/7823749981453503567/tex", "/systems/7902667341844232052/mat[SPTF]*", "/systems/7902667341844232052/tex", "/systems/7907714731179842167/mat[SPTF]*", "/systems/7907714731179842167/tex", "/systems/7928295789641490111/mat[SPTF]*", "/systems/7928295789641490111/tex", "/systems/8468338175812628657/mat[SPTF]*", "/systems/8468338175812628657/tex", "/systems/9025129381607760108/mat[SPTF]*", "/systems/9025129381607760108/tex", "/systems/9064537729074314779/mat[SPTF]*", "/systems/9064537729074314779/tex", "/systems/971941719615990529/mat[SPTF]*", "/systems/971941719615990529/tex"],
+    "count": 660,
+    "reason": "URP 기본 재질이다. 정답지는 플레이어가 아는 셰이더로 바꿔 적었다. 모두 방출량이 0 이고 버스트가 없어 그려지지 않는다",
+    "evidence": "재질 ParticlesUnlit(셰이더 Universal Render Pipeline/Particles/Unlit, 텍스처 _BaseMap=Default-Particle), packages-com.unity.render-pipelines.universal-runtime-materials 번들. ParticleSystem path_id 1845576506145471066, -3737239017192196802, -7097814882886453954, 3709529184229225790, -1843662193017178699, -8648684132974796246, 3971136458464813610, 5302532309428068906, 682711982946181674, -8993698086401827051, 4318061567384788757, -1908456619080106469, 3064220985202884123, 9064537729074314779, 7907714731179842167, -1388221239397007115, -2973818658210121622, -2177804249145528174, 7823749981453503567, -1939410873003879413, -4211573473649317317, -4422930608567894796, 3672032559438203987, 4504260898303020115, 7902667341844232052, 1993646725034832980, 2834107745002419284, 1910978189487613558, 7650077033085642358, -1555388837668266839, -6638086696671257431, -1046293083067586738, 6805441008195200846, -7620395906984681793, -8794049348402258241, 2270829668253654719, 7928295789641490111, -9121760868614220286, -2266411523321313793, -2853615218950177105, -4754770950215598417, 1671195102895373999, 3177323119380102831, -4699578575738071710, -5940016097726851742, 2125507335052694882, -5258197095510816330, 8468338175812628657, -4358361403905636205, -2910958662815522580, -5190479775916695316, -5596584748558262036, -6949342234952605460, 1552225149023215852, 9025129381607760108, 6811791068049004143, 3322874637683911425, 971941719615990529, -6872081483197090847, -197324649765684034, -7967654483755615042, -2813973779701017160, -5880871442320435784, -5914865021361891912, 5426516577819710904, 7520660533229540792"
+  },
+  {
+    "file": "lobby_particles.json",
+    "key": ["ch0294_home", "ch9999_home", "hina_home", "neru_home"],
+    "path": "/systems/*/startColor/*",
+    "count": 105,
+    "reason": "시작 색 모드가 RandomColor(4)인데 정답지는 쓰지 않는 두 색 값을 적었다. 유니티는 maxGradient 에서 무작위로 고르고, 플레이어의 gradient 가 그 동작이다",
+    "evidence": "InitialModule.startColor.minMaxState=4. ch0294_home -1240078208070943159, ch0294_home -1856124445078553015, ch0294_home -2038164074414440887, ch0294_home -2597764399423652279, ch0294_home -2598829768344961463, ch0294_home -2891637791963972023, ch0294_home -3516576623675998647, ch0294_home -3526757815116595639, ch0294_home -6736966650940326327, ch0294_home -6842869146260832695, ch0294_home -7276969988819943863, ch0294_home -9165544195939926455, ch0294_home 1377552386338225737, ch0294_home 4635606486250454601, ch0294_home 6503129117547593289, ch0294_home 6550627902409506377, ch0294_home 670475962451066441, ch0294_home 7352255700764753481, ch9999_home -2583887230351449482, ch9999_home -2672940335392759178, ch9999_home -3474792181947702666, ch9999_home 4186088032085271158, ch9999_home 4374584714410320502, ch9999_home 6147410409287443062, ch9999_home 619245419040268918, ch9999_home 6925568449521377910, ch9999_home 8644744384458777206, ch9999_home 8786564099126518390, ch9999_home 9033999141866103414, hina_home -4231196755829577632, hina_home 2881180112987957344, hina_home 7942052644736215136, neru_home -4489231543373810679, neru_home 4174415923663385609, neru_home 547827086613525513"
+  },
+  {
+    "file": "lobby_particles.json",
+    "key": ["ch0355_home", "hoshino_home", "saya_home"],
+    "path": ["/systems/-3683227144025100448/tex", "/systems/-580653936058781856/tex", "/systems/-6683159834294112416/tex", "/systems/-7145317379330554369/tex", "/systems/-8506933671750684832/tex", "/systems/-8839546813106835616/tex", "/systems/-946814592526117022/tex", "/systems/1128036511603955554/tex", "/systems/3803981774135826274/tex", "/systems/4161571532301250400/tex", "/systems/481548221611945824/tex", "/systems/6792854291290768895/tex", "/systems/8159196699640600418/tex", "/systems/892088078413448703/tex"],
+    "count": 14,
+    "reason": "재질 이름과 같은 이름의 다른 텍스처를 한 로비가 함께 쓴다. 한 파일에 담을 수 없어 텍스처 이름으로 적었다",
+    "evidence": "ch0355_home ParticleSystem path_id -946814592526117022: 재질 Spine_TEX_Smoke_Trail_2, 주 텍스처 Spine_TEX_Smoke_1; ch0355_home ParticleSystem path_id 1128036511603955554: 재질 Spine_TEX_Smoke_Trail_2, 주 텍스처 Spine_TEX_Smoke_1; ch0355_home ParticleSystem path_id 3803981774135826274: 재질 Spine_TEX_Smoke_Trail_2, 주 텍스처 Spine_TEX_Smoke_1; ch0355_home ParticleSystem path_id 8159196699640600418: 재질 Spine_TEX_Smoke_Trail_2, 주 텍스처 Spine_TEX_Smoke_1; hoshino_home ParticleSystem path_id -7145317379330554369: 재질 Spine_TEX_Bubble_02, 주 텍스처 Spine_TEX_Bubble; hoshino_home ParticleSystem path_id 6792854291290768895: 재질 Spine_TEX_Bubble_02, 주 텍스처 Spine_TEX_Bubble; hoshino_home ParticleSystem path_id 892088078413448703: 재질 Spine_TEX_Bubble_02, 주 텍스처 Spine_TEX_Bubble; saya_home ParticleSystem path_id -3683227144025100448: 재질 Spine_TEX_Smoke_Trail_1, 주 텍스처 FX_TEX_Gra_W_05; saya_home ParticleSystem path_id -580653936058781856: 재질 Spine_TEX_Smoke_Trail_1, 주 텍스처 FX_TEX_Gra_W_05; saya_home ParticleSystem path_id -6683159834294112416: 재질 Spine_TEX_Smoke_Trail_1, 주 텍스처 FX_TEX_Gra_W_05; saya_home ParticleSystem path_id -8506933671750684832: 재질 Spine_TEX_Smoke_Trail_2, 주 텍스처 Spine_TEX_Smoke_1; saya_home ParticleSystem path_id -8839546813106835616: 재질 Spine_TEX_Smoke_Trail_2, 주 텍스처 Spine_TEX_Smoke_1; saya_home ParticleSystem path_id 4161571532301250400: 재질 Spine_TEX_Smoke_Trail_2, 주 텍스처 Spine_TEX_Smoke_1; saya_home ParticleSystem path_id 481548221611945824: 재질 Spine_TEX_Smoke_Trail_2, 주 텍스처 Spine_TEX_Smoke_1"
+  },
+  {
+    "file": "lobby_particles.json",
+    "key": "neru_home",
+    "path": ["/systems/8003953940550890505/matColor", "/systems/8003953940550890505/matColorA", "/systems/8003953940550890505/matFloats", "/systems/8003953940550890505/matShader", "/systems/8003953940550890505/matSlots", "/systems/8003953940550890505/matTexST", "/systems/8003953940550890505/tex", "/systems/8003953940550890505/matParams"],
+    "count": 7,
+    "reason": "정답지에 이 재질의 정보가 없다",
+    "evidence": "ParticleSystem path_id 8003953940550890505 의 재질 FX_MAT_Circle_Glow_01, 셰이더 DSFX/FX_SHADER_AlphaBlend_Add, 텍스처 FX_TEX_Circle_Glow_01"
+  },
+  {
+    "file": "lobby_particles.json",
+    "key": "ch0144_home",
+    "path": ["/systems/-5730013896909919687", "/systems/-2014273581463311815", "/systems/1549634349114518073", "/systems/3258953128884234809"],
+    "only": "reference",
+    "count": 4,
+    "reason": "PC 판 프리팹에는 이 파티클(BLK Dust)이 없다",
+    "evidence": "LobbyCH0144 프리팹의 ParticleSystem 목록에 이 path_id 가 없다"
+  },
+  {
+    "file": "lobby_particles.json",
+    "key": "hanako_home",
+    "path": ["/waterMesh/go_local", "/waterMesh/go_path", "/waterMesh/index_format", "/waterMesh/mesh_source_bundle", "/waterMesh/n_submeshes", "/waterMesh/screen_map_deprecated", "/waterMesh/vertex_channels", "/waterMesh/verts_y"],
+    "only": "reference",
+    "count": 8,
+    "reason": "설명용 값이다. 플레이어는 읽지 않는다",
+    "evidence": "renderer/app.js 의 initLobbyWater 와 waterTexFile 이 읽는 필드는 모두 있다"
+  },
+  {
+    "file": "lobby_particles.json",
+    "key": "common_home",
+    "path": "",
+    "missing": true,
+    "reason": "로비가 아니며 파티클이 하나도 없다",
+    "evidence": "정답지의 systems 가 비어 있고 원본에 이 이름의 로비 프리팹이 없다"
+  },
+  {
+    "file": "lobby_particles.json",
+    "key": "commonnight_home",
+    "path": "",
+    "missing": true,
+    "reason": "로비가 아니며 파티클이 하나도 없다",
+    "evidence": "정답지의 systems 가 비어 있고 원본에 이 이름의 로비 프리팹이 없다"
+  },
+  {
+    "file": "custom_data_curves.json",
+    "key": "-5730013896909919687",
+    "path": "",
+    "missing": true,
+    "reason": "PC 판 프리팹에는 이 파티클(BLK Dust)이 없다",
+    "evidence": "LobbyCH0144 프리팹의 ParticleSystem 목록에 이 path_id 가 없다"
+  },
+  {
+    "file": "custom_data_curves.json",
+    "key": "-2014273581463311815",
+    "path": "",
+    "missing": true,
+    "reason": "PC 판 프리팹에는 이 파티클(BLK Dust)이 없다",
+    "evidence": "LobbyCH0144 프리팹의 ParticleSystem 목록에 이 path_id 가 없다"
+  },
+  {
+    "file": "custom_data_curves.json",
+    "key": "1549634349114518073",
+    "path": "",
+    "missing": true,
+    "reason": "PC 판 프리팹에는 이 파티클(BLK Dust)이 없다",
+    "evidence": "LobbyCH0144 프리팹의 ParticleSystem 목록에 이 path_id 가 없다"
+  },
+  {
+    "file": "custom_data_curves.json",
+    "key": "3258953128884234809",
+    "path": "",
+    "missing": true,
+    "reason": "PC 판 프리팹에는 이 파티클(BLK Dust)이 없다",
+    "evidence": "LobbyCH0144 프리팹의 ParticleSystem 목록에 이 path_id 가 없다"
+  },
+  {
+    "file": "alignment_roll.json",
+    "key": ["-8042574208138382018", "-6539782988757371586", "-6102655452360706754", "-4032851139853912770", "-3968448519071763138", "-2837614444760369858"],
+    "path": "",
+    "count": 6,
+    "reason": "정답지가 4.94° 크다. 우리 값은 파티클 오브젝트의 조상 회전을 모두 곱한 z 각이다",
+    "evidence": "ch0058_home 프리팹의 Transform 회전 곱. -8042574208138382018: 정답지 157.01, 원본 152.07, -6539782988757371586: 정답지 148.96, 원본 144.03, -6102655452360706754: 정답지 97.78, 원본 92.84, -4032851139853912770: 정답지 142.23, 원본 137.3, -3968448519071763138: 정답지 118.5, 원본 113.56, -2837614444760369858: 정답지 98.48, 원본 93.55"
   }
 ]

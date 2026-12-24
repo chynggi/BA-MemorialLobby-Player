@@ -46,6 +46,7 @@ from pathlib import Path
 import clips
 import compare
 import interaction
+import particles
 import post
 import shared
 import spine
@@ -55,13 +56,13 @@ from sources import Config, Lobby, Sources, load_config, replace_file
 
 HERE = Path(__file__).resolve().parent
 CURATED = HERE / "curated.json"
-CONVERTER_VERSION = 8       # 추출 규칙을 바꾸거나 추출기를 더하면 올린다: 모든 로비를 다시 변환한다
+CONVERTER_VERSION = 9       # 추출 규칙을 바꾸거나 추출기를 더하면 올린다: 모든 로비를 다시 변환한다
 JOBS = 4
 WARNINGS = "_warnings"
 MIX_KEPT = "clip_mix_kept"  # 읽지 못한 로비가 있어 이전 clip_intro_mix.json 을 그대로 둔 경고
 RUN_FILES = {".local.json", "local_report.json"}    # 실행마다 새로 쓰는 변환기 전용 이름. 늘 내 파일로 본다
 EXTRACTORS = (spine.extract, spine.water_queue, interaction.extract, tables.extract, clips.extract, timeline.extract,
-              post.extract)
+              post.extract, particles.extract)
 
 # 조각 이름 → 그 항목들이 놓일 바깥 경로. 한 파일에 항목 묶음이 둘이면 "파일:묶음" 으로 나눈다.
 LAYOUT: dict[str, tuple[str, ...]] = {
@@ -103,6 +104,10 @@ LAYOUT: dict[str, tuple[str, ...]] = {
     "lobby_post_components.json": (),
     "lobby_post_slots.json": ("halls",),
     "lobby_light_tier.json": (),
+    "lobby_particles.json": (),
+    "custom_data_curves.json": (),
+    "alignment_roll.json": (),
+    "orbital_offsets.json": (),
 }
 
 

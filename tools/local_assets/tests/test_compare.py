@@ -53,6 +53,19 @@ class DiffTest(unittest.TestCase):
         self.assertEqual([d.path for d in diff({"jp": "一", "kr": "하나"}, {"jp": "二"})], ["/jp", "/kr"])
 
 
+class ParticleTest(unittest.TestCase):
+    def test_systems_are_paired_by_path_id(self):  # 하나가 빠져도 뒤의 것이 어긋나지 않는다
+        def table(*ids):
+            return {"a_home": {"systems": [{"path_id": i, "name": f"n{i}"} for i in ids]}}
+        with tempfile.TemporaryDirectory() as folder:
+            tables = []
+            for ids in (("1", "2", "3"), ("3", "1")):
+                path = Path(folder) / "lobby_particles.json"
+                path.write_text(json.dumps(table(*ids)), encoding="utf-8")
+                tables.append(load_table(path))
+        self.assertEqual([d.path for d in diff(*tables)], ["/a_home/systems/2"])
+
+
 class ClassifyTest(unittest.TestCase):
     def test_only_exact_known_path_is_excused(self):
         known = [{"file": "f.json", "key": "K", "path": "/a", "reason": "r", "evidence": "e"}]

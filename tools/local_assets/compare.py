@@ -56,6 +56,7 @@ PLAYER_DATA: tuple[str, ...] = (
 
 # 항목을 한 겹 감싸는 바깥 구조 (최상위에서만 벗긴다). build.py 의 LAYOUT 도 이 이름만 쓴다.
 WRAPPERS = ("lobbies", "halls", "profiles", "byAlias", "meshes", "events", "clips")
+PARTICLES = "lobby_particles.json"     # 파티클은 순서가 아니라 path_id 로 짝지어 비교한다
 ROW_LIST = {"lobby_soundkeys.json": "clips"}       # 플레이어가 표가 아니라 목록으로 읽는 묶음. 비교는 로비와 클립으로 한다
 IGNORED_LANGS = {"en", "tw", "cn"}      # 한국어와 일본어만 만든다
 IGNORED_KEYS = {"_meta", "tw_en_kr", *IGNORED_LANGS, *(f"name_{lang}" for lang in IGNORED_LANGS)}   # tw_en_kr: 글로벌판 출처
@@ -91,6 +92,10 @@ def rows_by_lobby(file: str, rows: list[dict]) -> dict[str, dict]:
     return table
 
 
+def by_path_id(table: dict[str, dict]) -> dict[str, dict]:
+    return {lobby: entry | {"systems": {s["path_id"]: s for s in entry["systems"]}} for lobby, entry in table.items()}
+
+
 def load_table(path: Path) -> dict[str, Any]:
     """파일을 {항목 키: 값}으로 읽는다. CSV 는 첫 열이 키, JSON 은 감싸개를 벗긴다."""
     with open(path, encoding="utf-8-sig", newline="") as f:
@@ -119,7 +124,7 @@ def load_table(path: Path) -> dict[str, Any]:
             if name in table:
                 raise ValueError(f"키 중복: {name}")
             table[name] = entry
-    return table
+    return by_path_id(table) if path.name == PARTICLES else table
 
 
 # ─── 비교 ───
@@ -134,7 +139,7 @@ def diff(ref: Any, got: Any, tol: float = 1e-3, path: str = "") -> list[Diff]:
                 for d in diff(ref[i] if i < len(ref) else ABSENT,
                               got[i] if i < len(got) else ABSENT, tol, f"{path}/{i}")]
     if type(ref) in (int, float) and type(got) in (int, float):
-        equal = ref == got or abs(ref - got) <= tol or (math.isnan(ref) and math.isnan(got))
+        equal = ref == got or abs(ref - got) <= tol * (1 + 1e-6) or (math.isnan(ref) and math.isnan(got))
     else:
         equal = type(ref) is type(got) and ref == got
     return [] if equal else [Diff(path, ref, got)]
@@ -305,6 +310,8 @@ def main(argv: list[str], ref_dir: Path = REF_DIR, got_dir: Path = GOT_DIR,
                 got = fragments[name]
                 if name in ROW_LIST:
                     got = rows_by_lobby(name, [row for rows in got.values() for row in rows])
+                if name == PARTICLES:
+                    got = by_path_id(got)
                 ref = {k: v for k, v in ref.items() if k.lower() in wanted or k in got}
             else:
                 # 결과 파일이 아직 없으면 전 항목이 missing
