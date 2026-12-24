@@ -9,7 +9,7 @@ import vm from 'node:vm';
 import { createRequire } from 'node:module';
 
 const root = path.resolve(import.meta.dirname, '..');
-const { readLocal, localAssetInfo, lobbyReady } = createRequire(import.meta.url)('../local-assets.js');
+const { readLocal, localAssetInfo, lobbyReady, NOT_IN_GLOBAL } = createRequire(import.meta.url)('../local-assets.js');
 const appjs = fs.readFileSync(path.join(root, 'renderer/app.js'), 'utf8').replaceAll('\r\n', '\n');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 
@@ -58,6 +58,16 @@ try {
     packages: null, lobbies: null, remoteVersion: null, local: true, localVersion: '1.76.488433',
     convertedAt: '2026-12-24T14:40:18+09:00', warnings: 2,
   })) eq(info[k], v, `${k} = ${JSON.stringify(v)}`);
+  const kr = (lobby, detail, code = 'kr_voice_missing') => ({ lobby, code, detail });
+  eq(localAssetInfo({ warnings: [
+    kr('CH0358_home', 'KR_CH0358.zip 없음: 아직 글로벌 서버 데이터에 없음'),
+    kr('CH9999_home', 'KR_CH9999.zip 없음: 일본어 음성만 제공'),
+    kr('Hanako_home', 'hanako_memoriallobby_1.ogg'),
+    kr('', '글로벌판 원본(gl_raw_dir)을 지정하지 않아 한국어 음성이 없습니다'),
+    kr('Aru_home', '아직 글로벌 서버 데이터에 없음', 'bgm_missing'),
+  ] }).jpOnly, ['CH0358_home'], 'jpOnly: 글로벌 서버에 아직 없는 로비만. 콜라보, 대사 몇 줄 누락, 다른 경고는 아니다');
+  eq(fs.readFileSync(path.join(root, 'tools/local_assets/tables.py'), 'utf8').split(NOT_IN_GLOBAL).length, 2,
+    'jpOnly 를 가르는 문구가 변환기(tables.py)에 그대로 있다');
 
   console.log('[3] lobbyReady');
   put('data/lobby_index.json', JSON.stringify({
@@ -178,6 +188,18 @@ console.log('[7] 로비 파일 확인과 이름표가 없는 새 로비');
   });
   eq(list.buildSidebarGroups().map((g) => [g.display, g.children.map((c) => c.key)]), [['CH0999', ['CH0999_home']]],
     '표에 없는 로비는 코드명으로 목록에 나온다');
+}
+
+console.log('[8] 일섭 한정 캐릭터 표시를 껐을 때');
+{
+  const keep = (assetInfo, ...keys) => sandbox(['groupHasKrVoice'], { _assetInfo: assetInfo, _krVoiceFor: null, _krVoiceCores: null })
+    .groupHasKrVoice({ core: 'x', children: keys.map((key) => ({ key })) });
+  const info = { packages: null, jpOnly: ['CH0358_home'] };
+  eq(keep(info, 'CH0358_home'), false, '로컬 모드: 일본 서버에만 있는 학생은 숨긴다');
+  eq(keep(info, 'CH9999_home'), true, '로컬 모드: 콜라보 학생은 남긴다');
+  eq(keep(info, 'CH0358_home', 'Hanako_home'), true, '로컬 모드: 의상 중 하나라도 글로벌에 있으면 남긴다');
+  eq([keep({ packages: { 'voice/KR_X': {} } }, 'a'), keep({ packages: { 'voice/JP_X': {} } }, 'a'), keep(null, 'a')], [true, false, true],
+    '로컬 모드가 아니면 예전처럼 패키지 목록으로 정한다');
 }
 
 console.log(`local_assets_mode_test: ${pass} pass / ${fail} fail`);

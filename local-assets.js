@@ -5,6 +5,9 @@
 const fs = require('fs');
 const path = require('path');
 
+// tables.py 가 kr_voice_missing 알림에 적는 말. 콜라보 학생("일본어 음성만 제공")과 구별한다.
+const NOT_IN_GLOBAL = '아직 글로벌 서버 데이터에 없음';
+
 // 표식 파일의 내용. 없거나 읽을 수 없으면 null(기존 클라우드 동작)이다.
 function readLocal(assetsDir) {
   const file = path.join(assetsDir, '.local.json');
@@ -25,6 +28,8 @@ function localAssetInfo(local) {
     localVersion: local.rawVersion,
     convertedAt: local.convertedAt,
     warnings: local.warnings?.length || 0,
+    // 일본 서버에만 있는 로비("일섭 한정 캐릭터 표시" 를 끄면 숨긴다)
+    jpOnly: (local.warnings || []).filter((w) => w.code === 'kr_voice_missing' && w.detail.endsWith(NOT_IN_GLOBAL)).map((w) => w.lobby),
     hasAssets: true,
     remoteVersion: null,
     needsDownload: false,
@@ -48,4 +53,4 @@ function lobbyReady(assetsDir, lobby) {
   } catch { return false; }
 }
 
-module.exports = { readLocal, localAssetInfo, lobbyReady };
+module.exports = { readLocal, localAssetInfo, lobbyReady, NOT_IN_GLOBAL };

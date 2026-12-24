@@ -8424,7 +8424,9 @@ function togglePin(core) {
 // KR 語音有無：預建 Set（原本每次呼叫都掃 manifest 的數千個 package key，
 // 取消勾選「日服限定」時 = 270 組 × N 次 startsWith，單次重繪可達百萬次比對）。
 let _krVoiceCores = null, _krVoiceFor = null;
-function groupHasKrVoice(core) {
+function groupHasKrVoice({ core, children }) {
+  const jpOnly = _assetInfo?.jpOnly;   // 로컬 모드: 패키지 목록 대신 변환 알림으로 정한다
+  if (jpOnly) return children.some((c) => !jpOnly.includes(c.key));
   const p = _assetInfo?.packages;
   if (!p) return true;
   if (_krVoiceFor !== p) {          // manifest 換了才重建
@@ -8559,7 +8561,7 @@ function renderSidebar() {
   const groups = [];
   for (const g of buildSidebarGroups()) {
     if (!groupMatches(g, q)) continue;
-    if (!showJpOnly && !groupHasKrVoice(g.core)) continue;   // 日服限定過濾
+    if (!showJpOnly && !groupHasKrVoice(g)) continue;   // 日服限定過濾
     groups.push(g);
   }
   const pinnedGroups = groups.filter(g => pinned.has(g.core));
@@ -12733,7 +12735,7 @@ if (BA_DEBUG.probe) {
       jpOnlyCk: document.getElementById('setJpOnlyCk')?.checked,
       postOn: baPostOn, postCfg: baPostCfgFor(currentLobby)?.ca?.postExposure ?? null,
       krPacks: Object.keys(_assetInfo?.packages ?? {}).filter(k => k.startsWith('voice/KR_')).length,
-      krKeep: (() => { let n = 0; if (!_assetInfo?.packages) return -1; for (const g of buildSidebarGroups()) if (groupHasKrVoice(g.core)) n++; return n; })(),
+      krKeep: (() => { let n = 0; if (!_assetInfo?.packages) return -1; for (const g of buildSidebarGroups()) if (groupHasKrVoice(g)) n++; return n; })(),
       loadingText: loadingText?.textContent,
       expTitle: document.querySelector('#exportPanel .sp-title')?.textContent?.trim(),
       resWin: document.querySelector('[data-r="win"]')?.textContent,
