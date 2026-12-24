@@ -22,7 +22,7 @@ sys.path += [str(ROOT / "scripts"), str(ROOT / "scripts" / "spine_ref")]
 
 from copy_assets import _merge_scene_into_home, _region_names, _split_atlas  # noqa: E402
 from skel_parser import parse_skel  # noqa: E402
-from sources import SPINE_ROOT, text_bytes  # noqa: E402
+from sources import SPINE_ROOT, Opened, text_bytes  # noqa: E402
 
 SKEL, ATLAS = ".skel.bytes", ".atlas.txt"
 BG_NAME = re.compile(r"_bg|_background|\dbg_")
@@ -159,29 +159,18 @@ def skel_events(data: bytes) -> dict[str, list]:
 
 # ─── 번들 읽기 ───
 
-class _Bundles:
-    """한 로비를 뽑는 동안 연 번들을 다시 읽지 않는다."""
+class _Bundles(Opened):
+    """로비의 spine 번들 읽기."""
 
     def __init__(self, lobby, src):
-        self.lobby, self.src, self._open = lobby, src, {}
-
-    def objects(self, ref) -> dict:
-        if ref not in self._open:
-            self._open[ref] = {o.path_id: o for o in self.src.load(ref).objects}
-        return self._open[ref]
+        super().__init__(src)
+        self.lobby = lobby
 
     def kind(self, kind: str):
         """(번들, 객체) — 새 번들부터."""
         for ref in self.src.bundles(self.lobby.group, kind):
             for obj in self.objects(ref).values():
                 yield ref, obj
-
-    def follow(self, ref, obj, pptr: dict):
-        """obj 안의 PPtr → (번들, 객체). 비었거나 못 찾으면 None."""
-        target = self.src.resolve(ref, obj.assets_file, pptr)
-        if not target or target[1] not in self.objects(target[0]):
-            return None
-        return target[0], self.objects(target[0])[target[1]]
 
     def texts(self) -> dict[str, bytes]:
         """{로비 폴더 기준 경로: 내용} — skel 과 atlas."""

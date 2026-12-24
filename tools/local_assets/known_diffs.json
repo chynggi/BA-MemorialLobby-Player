@@ -1,1 +1,37 @@
-[]
+[
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "Airi0_home",
+    "path": "/thinkOffsetX",
+    "reason": "정답지에 thinkOffset 필드가 없다(기존 항목을 보존하는 병합의 누락). 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_52af162a99002b73461b523e119467bb.bundle Talk path_id 2677787552001709255 pos=(-19.0, 306.0), Think path_id -1644367988508306233 pos=(-70.2, 304.1)"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "Airi0_home",
+    "path": "/thinkOffsetY",
+    "reason": "정답지에 thinkOffset 필드가 없다(기존 항목을 보존하는 병합의 누락). 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_52af162a99002b73461b523e119467bb.bundle Talk path_id 2677787552001709255 pos=(-19.0, 306.0), Think path_id -1644367988508306233 pos=(-70.2, 304.1)"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "LobbyShiroko_multi",
+    "path": "/thinkOffsetX",
+    "reason": "정답지에 thinkOffset 필드가 없다(기존 항목을 보존하는 병합의 누락). 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_eadaaa63688a991d3551f55ce45a9b3a.bundle Talk path_id 3260781010198768995 pos=(-51.0, 25.0), Think path_id 2496063595538197859 pos=(-81.0, 25.0)"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "LobbyShiroko_multi",
+    "path": "/thinkOffsetY",
+    "reason": "정답지에 thinkOffset 필드가 없다(기존 항목을 보존하는 병합의 누락). 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_eadaaa63688a991d3551f55ce45a9b3a.bundle Talk path_id 3260781010198768995 pos=(-51.0, 25.0), Think path_id 2496063595538197859 pos=(-81.0, 25.0)"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "CH0242_home",
+    "path": "/ty",
+    "reason": "원본 Talk 위치의 y 는 -231 인데 정답지는 -190 이다. FullPatch·UpdatePatch 두 번들 모두 -231",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_1924157ca433c0359bcded233e7c77fe.bundle Transform path_id 3756441559472485384 m_LocalPosition.y=-231.0"
+  }
+]

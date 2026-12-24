@@ -435,3 +435,22 @@ class Sources:
             if member not in zf.namelist():
                 return None
             return zf.read(member, pwd=zip_password(zip_name) if lang == "jp" else None)
+
+
+class Opened:
+    """연 번들을 다시 읽지 않고, 객체 안의 PPtr 을 따라간다."""
+
+    def __init__(self, src):
+        self.src, self._open = src, {}
+
+    def objects(self, ref) -> dict:
+        if ref not in self._open:
+            self._open[ref] = {o.path_id: o for o in self.src.load(ref).objects}
+        return self._open[ref]
+
+    def follow(self, ref, obj, pptr: dict):
+        """obj 안의 PPtr → (번들, 객체). 비었거나 못 찾으면 None."""
+        target = self.src.resolve(ref, obj.assets_file, pptr)
+        if not target or target[1] not in self.objects(target[0]):
+            return None
+        return target[0], self.objects(target[0])[target[1]]
