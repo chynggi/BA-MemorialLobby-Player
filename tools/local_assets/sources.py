@@ -609,3 +609,17 @@ class Opened:
         if not target or target[1] not in self.objects(target[0]):
             return None
         return target[0], self.objects(target[0])[target[1]]
+
+    def require(self, ref, obj, pptr: dict, owner: str):
+        """follow 와 같지만, 비어 있지 않은 PPtr 을 못 찾으면 오류다. owner 는 오류에 적을 이름."""
+        target = self.follow(ref, obj, pptr)
+        if not target and pptr["m_PathID"]:
+            file_id = pptr["m_FileID"]
+            external = obj.assets_file.externals[file_id - 1].path if file_id else "(같은 파일)"
+            raise ValueError(f"참조를 찾을 수 없습니다: {owner}, 파일 {external}, path_id {pptr['m_PathID']}")
+        return target
+
+    def class_name(self, ref, obj) -> str:
+        """MonoBehaviour 의 클래스 이름."""
+        script = self.require(ref, obj, obj.read_typetree()["m_Script"], f"스크립트 {obj.path_id}")
+        return script[1].read_typetree()["m_ClassName"]

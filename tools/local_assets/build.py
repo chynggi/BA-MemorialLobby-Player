@@ -42,19 +42,22 @@ from dataclasses import astuple, dataclass, field
 from datetime import datetime
 from pathlib import Path
 
+import clips
+import compare
 import interaction
 import shared
 import spine
 import tables
+import timeline
 from sources import Config, Lobby, Sources, load_config, replace_file
 
 HERE = Path(__file__).resolve().parent
 CURATED = HERE / "curated.json"
-CONVERTER_VERSION = 6       # 추출 규칙을 바꾸거나 추출기를 더하면 올린다: 모든 로비를 다시 변환한다
+CONVERTER_VERSION = 7       # 추출 규칙을 바꾸거나 추출기를 더하면 올린다: 모든 로비를 다시 변환한다
 JOBS = 4
 WARNINGS = "_warnings"
 RUN_FILES = {".local.json", "local_report.json"}    # 실행마다 새로 쓰는 변환기 전용 이름. 늘 내 파일로 본다
-EXTRACTORS = (spine.extract, spine.water_queue, interaction.extract, tables.extract)
+EXTRACTORS = (spine.extract, spine.water_queue, interaction.extract, tables.extract, clips.extract, timeline.extract)
 
 # 조각 이름 → 그 항목들이 놓일 바깥 경로. 한 파일에 항목 묶음이 둘이면 "파일:묶음" 으로 나눈다.
 LAYOUT: dict[str, tuple[str, ...]] = {
@@ -84,6 +87,14 @@ LAYOUT: dict[str, tuple[str, ...]] = {
     "voice_index.json": (),
     "lobby_voice_schedule.json": ("lobbies",),
     "title_voices.json": (),
+    "clip_graph.json": (),
+    "lobby_spine_pools.json": (),
+    "lobby_soundkeys.json": ("clips",),
+    "lobby_timelines.json": (),
+    "activation_windows.json": (),
+    "control_windows.json": (),
+    "lobby_toggles.json": (),
+    "flash_curves.json": (),
 }
 
 
@@ -115,6 +126,9 @@ def merge(fragments: dict[str, dict], warnings: list[dict] | None = None) -> dic
             for key, value in entries.items():
                 if table.setdefault(key, value) != value and warnings is not None:
                     warnings.append({"lobby": lobby, "code": "key_conflict", "detail": f"{name} {key}"})
+    for name, step in compare.ROW_LIST.items():     # {로비: 행 목록} → 플레이어가 읽는 목록 하나
+        if name in files:
+            files[name][step] = [row for rows in files[name][step].values() for row in rows]
     return files
 
 

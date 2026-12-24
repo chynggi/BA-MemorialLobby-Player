@@ -1,7 +1,7 @@
-"""모든 로비가 함께 쓰는 리소스: UI 스프라이트, 폰트, 로딩, 클릭 효과, 노이즈, 오프닝, 학생 아이콘.
+"""모든 로비가 함께 쓰는 리소스: UI 스프라이트, 폰트, 로딩, 클릭 효과, 노이즈, 오프닝, 학생 아이콘, 클립 이름별 mix.
 
 extract_shared(src, out) 는 shared_map.json 의 {출력 경로: 원본 이름} 대로 out/ 에 파일을 쓰고 경고를 돌려준다.
-학생 아이콘은 대응표 없이 로비 목록과 게임 테이블에서 정한다.
+학생 아이콘은 대응표 없이 로비 목록과 게임 테이블에서 정하고, data/clip_intro_mix.json 은 모든 로비의 클립에서 모은다.
 
 대응표 다시 만들기:  python tools/local_assets/shared.py --discover [--ref .reference/core/assets]
   정답지(--ref)는 무엇을 찾을지(파일 이름)와 맞게 찾았는지 확인하는 데만 쓴다. 정답지의 내용은 대응표에도
@@ -35,8 +35,9 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.append(str(ROOT / "scripts"))
 
 from copy_assets import _compute_core  # noqa: E402
+import clips  # noqa: E402
 import sources  # noqa: E402
-from sources import Opened, load_config  # noqa: E402
+from sources import SPINE_MEMBER, Opened, load_config  # noqa: E402
 from tables import _Tables  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -307,9 +308,13 @@ def extract_shared(src, out: Path) -> list[dict]:
     icons = _icons(src, assets, out)
     missing += [w["lobby"] for w in icons]
     warnings += icons
+    if mix := clips.intro_mix(src):
+        (out / "data").mkdir(parents=True, exist_ok=True)
+        (out / "data" / "clip_intro_mix.json").write_text(json.dumps(mix, ensure_ascii=False), encoding="utf-8")
     prefixes = tuple(name for kind, name in src.used if kind == "prefix")
     # 읽지 못한 것이 있으면, 찾지 못한 에셋은 그 안에 있을 수 있다
-    if src.errors and (assets.missed or missing or any(lost.startswith(prefixes) for lost in src.lost)):
+    if src.errors and (assets.missed or missing or any(
+            lost.startswith(prefixes) or (m := SPINE_MEMBER.search(lost)) and m["kind"] == "assets" for lost in src.lost)):
         raise ValueError("읽지 못한 원본이 있어 공용 리소스의 이전 결과를 유지합니다: "
                          + "; ".join(map(str, src.errors)))
     return warnings

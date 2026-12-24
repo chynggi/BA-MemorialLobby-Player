@@ -128,6 +128,20 @@ class SharedTest(unittest.TestCase):
         with Image.open(self.out / rel) as im:
             return im.size, im.convert("RGBA").getpixel(at)
 
+    def test_intro_mix_is_collected_from_every_lobby(self):
+        # --only 로 일부만 변환해도 표는 모든 로비로 정한다
+        pptr = lambda path_id: {"m_FileID": 0, "m_PathID": path_id}
+        for key, digit, mix in (("A_home", "1", 0.5), ("B_home", "2", 0.25), ("C_home", "3", 0.25)):
+            self.add(f"FullPatch_00{digit}.zip",
+                     member(f"assets-_mx-spinelobbies-{key.lower()}-_mxdependency-assets-", digit),
+                     [FakeObject("TextAsset", key + ".skel", 1), FakeObject("MonoBehaviour", "", 2, tree={"skeletonJSON": pptr(1)}),
+                      FakeObject("MonoBehaviour", "", 3, tree={
+                          "m_Name": key, "ClipName": "Idle_01", "skeletonDataAsset": pptr(2), "SyncPlayClipObjects": [],
+                          "IntroMix": mix, "UseDefaultIntroMix": 0})])
+        self.extract({})
+        self.assertEqual(json.loads((self.out / "data" / "clip_intro_mix.json").read_text(encoding="utf-8")),
+                         {"Idle_01": {"IntroMix": 0.25, "UseDefaultIntroMix": 0}})
+
     # ─── 대응표 ───
 
     def test_every_output_of_the_map_is_written(self):

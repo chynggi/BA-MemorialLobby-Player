@@ -13,6 +13,7 @@
 known_diffs.json 항목은 {file, key, path, reason, evidence} 이며 reason·evidence 가 비면 오류다.
 정답지에만 있는 항목은 "path": "" 와 "missing": true 를 함께 적어야 면제된다(known 으로 센다).
 한 원인이 여러 차이를 만들면 "count" 를 더해 패턴으로 적는다. 이때 key 와 path 는 glob 하나 또는 그 목록이다.
+"only": "ours" 나 "reference" 를 더하면 그쪽에만 있는 값의 차이만 센다.
 글로브의 * 는 / 도 넘으므로, 그 아래 값까지 면제하지 않으려면 path 를 목록으로 적는다.
 맞는 차이의 수가 count 와 다르면 아무것도 면제하지 않고 실제 수를 출력하며 실패한다(--module 은 더 많을 때만).
 """
@@ -54,7 +55,8 @@ PLAYER_DATA: tuple[str, ...] = (
 )
 
 # 항목을 한 겹 감싸는 바깥 구조 (최상위에서만 벗긴다). build.py 의 LAYOUT 도 이 이름만 쓴다.
-WRAPPERS = ("lobbies", "halls", "profiles", "byAlias", "meshes", "events")
+WRAPPERS = ("lobbies", "halls", "profiles", "byAlias", "meshes", "events", "clips")
+ROW_LIST = {"lobby_soundkeys.json": "clips"}       # 플레이어가 표가 아니라 목록으로 읽는 묶음. 비교는 로비와 클립으로 한다
 IGNORED_LANGS = {"en", "tw", "cn"}      # 한국어와 일본어만 만든다
 IGNORED_KEYS = {"_meta", "tw_en_kr", *IGNORED_LANGS, *(f"name_{lang}" for lang in IGNORED_LANGS)}   # tw_en_kr: 글로벌판 출처
 CHINESE_COLUMNS = {"students_data.csv": ("/full_name", "/name", "/skin_name")}     # 이름은 언어 중립이지만 중국어 값
@@ -64,8 +66,12 @@ COSMETIC = (
     ("char_profiles.json", r"/introduction/jp", r"[\r\n]", r"[\r\n]"),            # 정답지는 옛 줄바꿈 위치
     ("lobby_voice_schedule.json", r"/animations/.+/voice/\d+/name", r"^.*/", ""),  # 손으로 적은 이름의 앞 경로
     ("students_data.csv", r"/name_kr", "", r"\([^()]*\)$"),                       # 우리만 붙이는 의상 표기
+    # 번들 이름 끝의 해시는 안드로이드판(정답지)과 PC 판이 다르다
+    ("control_windows.json", r".*/(prefab_)?bundle", r"_\d+\.bundle$", r"_[0-9a-f]{32}\.bundle$"),
+    ("lobby_soundkeys.json", r".*/bundle", r"_\d+\.bundle$", r"_[0-9a-f]{32}\.bundle$"),
 )
 ABSENT = "<없음>"                # 한쪽에만 있는 값의 자리 표시
+ONLY = {"ours": "ref", "reference": "got"}          # 패턴의 only → 비어 있어야 하는 쪽
 MAX_DETAILS = 10                 # 파일당 출력할 상세 줄 수
 
 
@@ -76,6 +82,14 @@ class Diff(NamedTuple):
 
 
 # ─── 읽기 ───
+
+def rows_by_lobby(file: str, rows: list[dict]) -> dict[str, dict]:
+    table: dict[str, dict] = {}
+    for row in rows:
+        if table.setdefault(row["lobby"], {}).setdefault(row["spine_clip"], row) is not row:
+            raise ValueError(f"{file} 항목 중복: {row['lobby']} {row['spine_clip']}")
+    return table
+
 
 def load_table(path: Path) -> dict[str, Any]:
     """파일을 {항목 키: 값}으로 읽는다. CSV 는 첫 열이 키, JSON 은 감싸개를 벗긴다."""
@@ -91,6 +105,8 @@ def load_table(path: Path) -> dict[str, Any]:
                 table[key] = row
             return table
         data = json.load(f)
+    if (step := ROW_LIST.get(path.name)) and isinstance(data, dict) and isinstance(data.get(step), list):
+        data = data | {step: rows_by_lobby(path.name, data[step])}
     if not isinstance(data, dict) or not all(isinstance(data[w], dict) for w in WRAPPERS if w in data):
         raise ValueError("최상위와 감싸개는 객체여야 합니다")
     table = {}
@@ -142,6 +158,8 @@ def check_known(known: list[dict]) -> None:
     for entry in known:
         if not (entry.get("reason") and entry.get("evidence")):
             raise ValueError(f"known_diffs 항목에 reason 과 evidence 가 필요합니다: {entry}")
+        if entry.get("only") not in (None, *ONLY) or "only" in entry and "count" not in entry:
+            raise ValueError(f"only 는 count 와 함께 쓰는 {' 나 '.join(ONLY)} 여야 합니다: {entry}")
         if "count" not in entry:
             if not (isinstance(entry["key"], str) and isinstance(entry["path"], str)):
                 raise ValueError(f"key·path 목록에는 count 가 필요합니다: {entry}")
@@ -167,7 +185,8 @@ def apply_patterns(file: str, result: dict[str, Any], known: list[dict], partial
             continue
         missing = bool(entry.get("missing"))
         found = [(key, "") for key in result["missing"]] if missing else \
-            [(key, d.path) for key, d in result["details"]]
+            [(key, d.path) for key, d in result["details"]
+             if "only" not in entry or getattr(d, ONLY[entry["only"]]) == ABSENT]
         hits = {(missing, key, path) for key, path in found
                 if _match(path, entry["path"]) and _match(key, entry["key"])}
         if len(hits) == entry["count"] or partial and len(hits) < entry["count"]:
@@ -284,6 +303,8 @@ def main(argv: list[str], ref_dir: Path = REF_DIR, got_dir: Path = GOT_DIR,
                 # 키의 대소문자는 파일마다 달라, 요청한 로비만 소문자로 골라낸다.
                 # 자막처럼 로비 이름이 키가 아닌 파일은 만든 키만 비교한다(빠진 키는 전체 비교에서만 보인다)
                 got = fragments[name]
+                if name in ROW_LIST:
+                    got = rows_by_lobby(name, [row for rows in got.values() for row in rows])
                 ref = {k: v for k, v in ref.items() if k.lower() in wanted or k in got}
             else:
                 # 결과 파일이 아직 없으면 전 항목이 missing

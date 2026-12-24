@@ -2589,5 +2589,452 @@
     "count": 4,
     "reason": "정답지가 본체가 아니라 배경 skel 을 읽었다: 배경에만 있는 애니메이션이다",
     "evidence": "정답지의 skel 필드: CH0060_home/CH0060BG_home/CH0060BG_home.skel, CH0184_home/CH0184_00/CH0184_00.skel, Fuuka_home/Fuuka_Scene/Fuuka_Scene.skel, Momoi_home/Momoi_Scene/Momoi_Scene.skel, Shigure_home/Shigure_00/Shigure_00.skel, Wakamo_home/Wakamo_Scene_0/Wakamo_Scene_0.skel"
+  },
+  {
+    "file": "clip_graph.json",
+    "key": "*",
+    "path": [
+      "/*/OutroStartOffset", "/*/UseDefaultOutroMix"
+    ],
+    "count": 11052,
+    "reason": "정답지는 두 필드를 모든 로비에서 null 로 남겼다. 우리는 SpineClip 의 값을 싣는다. 플레이어는 읽지 않는다",
+    "evidence": "assets-_mx-spinelobbies-hanako_home-_mxdependency-assets-2025-07-02_assets_all_46de5bee5f5454237bb7c0fb6e7223ef.bundle SpineClip path_id -8894792229148002511 OutroStartOffset, UseDefaultOutroMix"
+  },
+  {
+    "file": "clip_graph.json",
+    "key": "Airi0_home",
+    "path": [
+      "/*/AddRandomLoopMax", "/*/AddRandomLoopMin", "/*/IntroDelayDuration", "/*/RandomDelayMax",
+      "/*/RandomDelayMin", "/*/RandomTimingIntroDelayMode"
+    ],
+    "count": 54,
+    "reason": "정답지는 이 로비의 지연 필드를 null 로 남겼다. SpineClip 에는 값이 있다",
+    "evidence": "assets-_mx-spinelobbies-airi0_home-_mxdependency-assets-2025-07-02_assets_all_cae09469fcc773ea5d49474cf6668c87.bundle SpineClip path_id -7822543843919650831"
+  },
+  {
+    "file": "lobby_spine_pools.json",
+    "key": [
+      "ch0060_home", "ch0184_home", "ch0252_home", "ch0320_home", "ch0321_home", "ch0322_home", "ch0327_home",
+      "ch0328_home", "ch0339_home", "ch0340_home", "ch0368_home", "ch0369_home", "ch0379_home", "ch0380_home",
+      "fuuka_home", "momoi_home", "shigure_home", "wakamo_home"
+    ],
+    "path": "",
+    "missing": true,
+    "count": 18,
+    "reason": "정답지에는 같은 로비가 원래 표기와 소문자 표기로 두 번 들어 있다. 플레이어는 원래 표기로만 찾는다",
+    "evidence": "CH0060_home ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_006ef756ab3808b20f76e87828a86ef4.bundle SpineCharacter path_id -5873855690925748311; CH0184_home ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_801fa665059037a950527004043b597c.bundle SpineCharacter path_id 9008220397246185259; CH0252_home ui-uilobbyelement-_mxload-prefabs-2026-09-30_assets_all_1303b785e1a3f3505bb762f436fa44e3.bundle SpineCharacter path_id -6291195152264827787"
+  },
+  {
+    "file": "lobby_soundkeys.json",
+    "key": "ch0161_home",
+    "path": "/CH0161_home-Talk_05_M/keys/0/clip/bundle",
+    "reason": "같은 효과음이 새 번들로 옮겨졌다. 클립 이름과 나머지 값은 같다",
+    "evidence": "prologdepengroup-assets-_mx-addressableasset-audio-_mxprolog-2026-08-09_assets_all_df1e10fc1ae2c0eb79954ac1c0ba7ec9.bundle {\"name\": \"SFX_Chime_FX_00\", \"length_s\": 3.2054, \"bundle\": \"prologdepengroup-assets-_mx-addressableasset-audio-_mxprolog-2026-08-09_assets_all_df1e10fc1ae2c0eb79954ac1c0ba7ec9.bundle\", \"pid\": -4344412048184453493, \"resolved\": true}"
+  },
+  {
+    "file": "lobby_soundkeys.json",
+    "key": "ch9998_home",
+    "path": "/CH9998_home-Talk_05_M/keys/0/clip/bundle",
+    "reason": "같은 효과음이 새 번들로 옮겨졌다. 클립 이름과 나머지 값은 같다",
+    "evidence": "prologdepengroup-assets-_mx-addressableasset-audio-_mxprolog-2026-08-09_assets_all_df1e10fc1ae2c0eb79954ac1c0ba7ec9.bundle {\"name\": \"SFX_Chime_FX_00\", \"length_s\": 3.2054, \"bundle\": \"prologdepengroup-assets-_mx-addressableasset-audio-_mxprolog-2026-08-09_assets_all_df1e10fc1ae2c0eb79954ac1c0ba7ec9.bundle\", \"pid\": -4344412048184453493, \"resolved\": true}"
+  },
+  {
+    "file": "lobby_soundkeys.json",
+    "key": "zunko_home",
+    "path": "/Zunko_home-Talk_02_M/keys/0/clip/bundle",
+    "reason": "같은 효과음이 새 번들로 옮겨졌다. 클립 이름과 나머지 값은 같다",
+    "evidence": "prologdepengroup-assets-_mx-addressableasset-audio-_mxprolog-2026-08-09_assets_all_df1e10fc1ae2c0eb79954ac1c0ba7ec9.bundle {\"name\": \"SFX_Chime_FX_00\", \"length_s\": 3.2054, \"bundle\": \"prologdepengroup-assets-_mx-addressableasset-audio-_mxprolog-2026-08-09_assets_all_df1e10fc1ae2c0eb79954ac1c0ba7ec9.bundle\", \"pid\": -4344412048184453493, \"resolved\": true}"
+  },
+  {
+    "file": "clip_intro_mix.json",
+    "key": "PatEnd2_01_M",
+    "path": "/UseDefaultIntroMix",
+    "reason": "로비마다 다른 값의 최빈값이다. 정답지를 만든 뒤 나온 로비가 더해져 최빈값이 바뀌었다",
+    "evidence": "JP 로비 290개의 SpineClip PatEnd2_01_M (IntroMix, UseDefaultIntroMix): (0, 0) 6개, (0, 1) 3개, (0.2, 0) 2개"
+  },
+  {
+    "file": "clip_intro_mix.json",
+    "key": "PinchEnd_01_M",
+    "path": "/IntroMix",
+    "reason": "로비마다 다른 값의 최빈값이다. 정답지를 만든 뒤 나온 로비가 더해져 최빈값이 바뀌었다",
+    "evidence": "JP 로비 290개의 SpineClip PinchEnd_01_M (IntroMix, UseDefaultIntroMix): (0, 0) 5개, (0.1, 0) 1개"
+  },
+  {
+    "file": "lobby_timelines.json",
+    "key": [
+      "akane_home", "azusa_swimsuit_home", "ch0071_home", "ch0082_home", "ch0089_home", "ch0092_home",
+      "ch0095_home", "ch0110_home", "ch0113_home", "ch0139_home", "ch0144_home", "ch0152_home", "ch0155_home",
+      "ch0159_home", "ch0161_home", "ch0165_home", "ch0172_home", "ch0175_home", "ch0177_home", "ch0188_home",
+      "ch0189_home", "ch0209_home", "ch0217_home", "ch0221_home", "ch0222_home", "ch0225_home", "ch0232_home",
+      "ch0238_home", "ch0250_home", "ch0255_home", "ch0257_home", "ch0273_home", "ch0274_home", "ch0284_home",
+      "ch0293_home", "ch0294_home", "ch0296_home", "ch0303_home", "ch0309_home", "ch0318_home", "ch0325_home",
+      "ch0334_home", "ch0335_home", "ch0336_home", "ch0340_home", "ch0347_home", "ch0348_home", "ch0355_home",
+      "ch0368_home", "ch0379_home", "ch9999_home", "ibuki_home", "karin_home", "kirara_home", "lobbyayane_multi",
+      "lobbyhoshino_multi", "lobbynonomi_multi", "lobbyserika_multi", "lobbyshiroko_multi", "misaki_home",
+      "nonomi_home", "saya_home", "wakamo_home"
+    ],
+    "path": [
+      "/control", "/control/*"
+    ],
+    "count": 153,
+    "reason": "정답지는 이름이 정확히 'Control Track' 인 트랙만 읽었다. 우리는 이름이 바뀌었거나 번호가 붙은 ControlTrack 도 읽는다",
+    "evidence": "assets-_mx-spinelobbies-akane_home-_mxdependency-timelines-2025-07-02_assets_all_51fdfb26fe1dcbea4e321b1271f3a6a0.bundle ControlTrack 'Control Track (2)' path_id 2063338059669778294 (Akane_home); assets-_mx-spinelobbies-azusa_swimsuit_home-_mxdependency-timelines-2025-07-02_assets_all_cf92132920750a0467ebdd394af89624.bundle ControlTrack 'Control Track (1)' path_id -6305416519769013680 (Azusa_swimsuit_home); assets-_mx-spinelobbies-ch0071_home-_mxdependency-timelines-2025-07-02_assets_all_ac5b8a970080812b8618d552a3beaa53.bundle ControlTrack 'Control Track (2)' path_id -131237893635278106 (CH0071_home)"
+  },
+  {
+    "file": "control_windows.json",
+    "key": [
+      "ch0082_home", "ch0099_home", "ch0137_home", "ch0139_home", "ch0141_home", "ch0172_home", "ch0189_home",
+      "ch0209_home", "ch0225_home", "ch0257_home", "ch0259_home", "ch0273_home", "ch0285_home", "ch0287_home",
+      "ch0288_home", "ch0291_home", "ch0294_home", "ch0302_home", "ch0325_home", "ch0337_home", "ch0355_home",
+      "izuna_home", "karin_home", "kirara_home", "momiji_home", "momoi_home", "saya_home", "shigure_home",
+      "shiroko_ridingsuit_home"
+    ],
+    "path": "/*[0-9][0-9][0-9][0-9][0-9][0-9]",
+    "only": "ours",
+    "count": 326,
+    "reason": "정답지는 예전 activation_windows 가 놓친 파티클만 실었다. 우리는 ControlTrack 이 켜는 파티클을 모두 싣는다. 함께 있는 값은 전부 같다",
+    "evidence": "assets-_mx-spinelobbies-ch0082_home-_mxdependency-timelines-2025-07-02_assets_all_6c58b496a9f835eecc73c578cf11ed73.bundle BG_FX_intro03 clip path_id 233814155298304957 → ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_16063c0ceb2b51310d927684519032fe.bundle ParticleSystem path_id -1554224720113849406; assets-_mx-spinelobbies-ch0082_home-_mxdependency-timelines-2025-07-02_assets_all_6c58b496a9f835eecc73c578cf11ed73.bundle BG_FX_intro02 clip path_id 273782854437270461 → ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_16063c0ceb2b51310d927684519032fe.bundle ParticleSystem path_id -2299196059448267838"
+  },
+  {
+    "file": "control_windows.json",
+    "key": [
+      "nonomi_home", "saya_casual_home"
+    ],
+    "path": [
+      "/-3426040129307811604/1", "/-5190479775916695316/1", "/-7066000852636344084/1", "/401794877880809163/1",
+      "/5925397091914102475/1", "/736063889737244908/1"
+    ],
+    "count": 6,
+    "reason": "정답지는 한 파티클을 여러 클립이 켤 때 일부만 실었다",
+    "evidence": "assets-_mx-spinelobbies-nonomi_home-_mxdependency-timelines-2025-07-02_assets_all_3f2a2fc1b8beaa83f0acc43b35e2898c.bundle FX_intro clip path_id -8069814080833179508 → ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_1c13321fe1cae6c10bd7052c9886a8f1.bundle ParticleSystem path_id -3426040129307811604; assets-_mx-spinelobbies-nonomi_home-_mxdependency-timelines-2025-07-02_assets_all_3f2a2fc1b8beaa83f0acc43b35e2898c.bundle FX_intro clip path_id -8069814080833179508 → ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_1c13321fe1cae6c10bd7052c9886a8f1.bundle ParticleSystem path_id -5190479775916695316"
+  },
+  {
+    "file": "activation_windows.json",
+    "key": [
+      "ch0252_home", "ch0321_home", "ch0322_home", "ch0368_home", "ch0379_home"
+    ],
+    "path": "/*[0-9][0-9][0-9][0-9][0-9][0-9]",
+    "only": "ours",
+    "count": 120,
+    "reason": "정답지의 구간 표가 이 다섯 로비의 파티클을 거의 빠뜨렸다. 입자 표에 있는 것 84개와, 재질이 없어 입자 표에도 없는 36개다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2026-09-30_assets_all_1303b785e1a3f3505bb762f436fa44e3.bundle F_Boke_4 ParticleSystem path_id -1854219702749598603 (CH0252_home); ui-uilobbyelement-_mxload-prefabs-2026-08-28_assets_all_3dedd2ff98f48c9bc73b1c1fd1ba79ef.bundle boke_1 ParticleSystem path_id -2392027492101709429 (CH0321_home); ui-uilobbyelement-_mxload-prefabs-2026-09-30_assets_all_75c0e86a50840f1284cbb47620392883.bundle boke_1 ParticleSystem path_id -1719631668076484897 (CH0322_home)"
+  },
+  {
+    "file": "activation_windows.json",
+    "key": [
+      "ch0095_home", "ch0099_home", "ch0188_home", "ch0209_home", "ch0251_home", "karin_home", "misaki_home",
+      "nonomi_home", "wakamo_home"
+    ],
+    "path": [
+      "/-1908456619080106469", "/-197324649765684034", "/-2853615218950177105", "/-4211573473649317317",
+      "/-5940016097726851742", "/1552225149023215852", "/1762028014675857103", "/3064220985202884123",
+      "/340302572243488463", "/682711982946181674", "/7775290120291716815", "/9136435399779002474"
+    ],
+    "count": 12,
+    "reason": "정답지는 ControlTrack 이 켜는 이 파티클들을 control_windows 에만 싣고 구간 표에는 넣지 않았다. 구간이 없으면 플레이어는 늘 켜 둔다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_b61a43d0e4515d75418684249e23bf42.bundle FX_LobbyCH0095_1 ParticleSystem path_id 1762028014675857103 (CH0095_home); ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_b61a43d0e4515d75418684249e23bf42.bundle FX_LobbyCH0095_3 ParticleSystem path_id 340302572243488463 (CH0095_home); ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_b61a43d0e4515d75418684249e23bf42.bundle FX_LobbyCH0095_2 ParticleSystem path_id 7775290120291716815 (CH0095_home)"
+  },
+  {
+    "file": "activation_windows.json",
+    "key": "ch0198_home",
+    "path": [
+      "/-5478350832869916773", "/-8801805256509702245", "/5068118982241402779", "/6660644527735881627",
+      "/7208359134184193947", "/8312173070024163227"
+    ],
+    "count": 6,
+    "reason": "녹화된 m_IsActive 가 내내 0 이라 게임에서 보이지 않는 파티클이다. 정답지에는 빠져 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_77171007a04046fd0dbb21a35d738cbd.bundle boke_1 ParticleSystem path_id -5478350832869916773 (CH0198_home); ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_77171007a04046fd0dbb21a35d738cbd.bundle dust_3 ParticleSystem path_id -8801805256509702245 (CH0198_home)"
+  },
+  {
+    "file": "activation_windows.json",
+    "key": [
+      "ch0082_home", "ch0092_home", "ch0113_home", "ch0137_home", "ch0139_home", "ch0141_home", "ch0152_home",
+      "ch0172_home", "ch0175_home", "ch0178_home", "ch0179_home", "ch0217_home", "ch0221_home", "ch0222_home",
+      "ch0225_home", "ch0250_home", "ch0257_home", "ch0259_home", "ch0266_home", "ch0273_home", "ch0285_home",
+      "ch0287_home", "ch0288_home", "ch0291_home", "ch0292_home", "ch0294_home", "ch0302_home", "ch0320_home",
+      "ch0325_home", "ch0328_home", "ch0337_home", "ch0346_home", "ch0348_home", "ch0355_home", "ch0369_home",
+      "ch0380_home", "ch9999_home", "izuna_home", "kirara_home", "marina_home", "momiji_home", "saya_home",
+      "shigure_home", "shiroko_ridingsuit_home"
+    ],
+    "path": "/*[0-9][0-9][0-9][0-9][0-9][0-9]",
+    "only": "ours",
+    "count": 98,
+    "reason": "재질이 없어 그려지지 않는 파티클이라 정답지는 입자 표와 구간 표에 모두 싣지 않았다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_16063c0ceb2b51310d927684519032fe.bundle FX_B_sea_intro_1 ParticleSystem path_id -4746824015732626494 (CH0082_home) m_Materials[0]=null; ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_8ae484d7ffba8a3386ca233729edc049.bundle FX_LobbyCH0092_02 ParticleSystem path_id 1235230922237100596 (CH0092_home) m_Materials[0]=null; ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_8ae484d7ffba8a3386ca233729edc049.bundle FX_LobbyCH0092_03 ParticleSystem path_id 5847147020490326580 (CH0092_home) m_Materials[0]=null"
+  },
+  {
+    "file": "activation_windows.json",
+    "key": [
+      "ch0188_home", "ch0198_home", "wakamo_home"
+    ],
+    "path": [
+      "/-3429900642424734530", "/-94776290426896869", "/6487628599720394651"
+    ],
+    "count": 3,
+    "reason": "재질이 없어 그려지지 않는 파티클이라 정답지는 입자 표와 구간 표에 모두 싣지 않았다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_7dcc7d7bea1f0948f7ec95f2b1eb2d6b.bundle intro_1 ParticleSystem path_id -94776290426896869 (CH0188_home) m_Materials[0]=null; ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_77171007a04046fd0dbb21a35d738cbd.bundle BG_FX_1 ParticleSystem path_id 6487628599720394651 (CH0198_home) m_Materials[0]=null; ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_f0458be82e7e3d56c53db16844747948.bundle FX_Wakamo_Scene_0 ParticleSystem path_id -3429900642424734530 (Wakamo_home) m_Materials[0]=null"
+  },
+  {
+    "file": "activation_windows.json",
+    "key": [
+      "akane_home", "atsuko_home", "ch0139_home", "ch0177_home", "ch0184_home", "ch0188_home", "ch0191_home",
+      "ch0200_home", "ch0267_home", "ch0294_home", "ch0345_home", "ibuki_home", "mutsuki_home", "shigure_home",
+      "shiroko_ridingsuit_home"
+    ],
+    "path": [
+      "/-1116719763538040565*", "/-1240078208070943159*", "/-1271228239023101685*", "/-1317710525105257271",
+      "/-1856124445078553015*", "/-1964404144020903669*", "/-2487458059625813749*", "/-2571235231608268542*",
+      "/-2597764399423652279*", "/-2891637791963972023*", "/-3125216167739091746", "/-3465099411948164853*",
+      "/-3526757815116595639*", "/-3778207960330109141", "/-4058261470143867682", "/-4196741382201515555*",
+      "/-4402936134129211125*", "/-4460640229186693922", "/-4878567917411227381*", "/-5150282197948984098",
+      "/-5234170596603516661*", "/-5282601596658008549*", "/-5447813256971474677*", "/-563744782826105020",
+      "/-5662973718100498165*", "/-6526722688590534389*", "/-67230137134186709", "/-6736966650940326327*",
+      "/-6842869146260832695*", "/-7048741202432387874", "/-7276969988819943863*", "/-7510929973202610978",
+      "/-7797920326996449013*", "/-7807554506958844978*", "/-8283692142924650229*", "/-8456739609044178677*",
+      "/-8628241959695603445*", "/-8844364017166024917", "/-9114890752051566325*", "/1245526568605329675*",
+      "/1817369200531417355*", "/2023810839372398379", "/2360593696147435697*", "/2547023965333367051*",
+      "/2714591874038376715*", "/3117593481432124366*", "/36035902941861086", "/3780027963293926036*",
+      "/3798688514336041227*", "/3846669747035836452*", "/3870591465206196491*", "/4081026190621872164*",
+      "/4202999406397434123*", "/4499465204053846283*", "/4536503435996768523*", "/4635606486250454601*",
+      "/4647296126737852683*", "/4730033711599790347*", "/50371929642730132*", "/5174096027048611876*",
+      "/5865868794403363074*", "/6550627902409506377*", "/6607682768859965707*", "/670475962451066441*",
+      "/6792206695644139556*", "/6920811988798941451*", "/7001376149707265246", "/7036998614964119819*",
+      "/725657387924677093", "/7326007016412766685*", "/7352255700764753481*", "/7657344688326715659*",
+      "/7895283644904581387*", "/812016936272894942*", "/8151476338493789406", "/8234192464249950244*",
+      "/866859820196702475*", "/889723244407564555*", "/8904067700588790985", "/903078896668322059*"
+    ],
+    "count": 125,
+    "reason": "정답지는 켜고 끄는 오브젝트를 이름으로 찾아, 이름이 같은 다른 오브젝트의 구간을 적용했다. 우리는 트랙에 묶인 노드부터의 경로와 참조로 찾는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2026-07-01_assets_all_45c6944bf04713bc7d2c7444c1367b20.bundle boke_5 ParticleSystem path_id -1116719763538040565 (CH0345_home) 이름이 겹치는 노드 'boke_5'; ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_60d639936a9fbc42360e5224e33863b0.bundle starline_1 ParticleSystem path_id -1240078208070943159 (CH0294_home) 이름이 겹치는 노드 'starline_slow_2'; ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_3201fec64c7b1349a3d7153c33b72a63.bundle F_boke_11 ParticleSystem path_id -3125216167739091746 (CH0200_home) 이름이 겹치는 노드 'FX_0_0_k_1'"
+  },
+  {
+    "file": "activation_windows.json",
+    "key": [
+      "ch0167_home", "ch0204_home", "ch0239_home", "hanae_home", "utaha_home", "zunko_home"
+    ],
+    "path": [
+      "/-1123126102924698134", "/-159184265430096041", "/-3778891511496785381", "/-5107510164447797782",
+      "/-6890295170988681800", "/-7377382679685119461", "/-9147226814695978846", "/1837253700817475000",
+      "/6509876455286458530", "/8317720751211372223", "/8800424189253239323"
+    ],
+    "count": 11,
+    "reason": "자신이나 중간 조상이 프리팹에서 꺼져 있고 아무 트랙도 켜지 않아 게임에서 보이지 않는다. 정답지는 켜지는 조상의 구간을 그대로 주었다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_93f0b96f8396ac42b7f46574c3e8db59.bundle dust_3 ParticleSystem path_id -3778891511496785381 (CH0167_home); ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_93f0b96f8396ac42b7f46574c3e8db59.bundle F_boke_9 ParticleSystem path_id -7377382679685119461 (CH0167_home); ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_93f0b96f8396ac42b7f46574c3e8db59.bundle F_boke_55 ParticleSystem path_id 8800424189253239323 (CH0167_home)"
+  },
+  {
+    "file": "activation_windows.json",
+    "key": [
+      "ch0145_home", "ch0172_home", "ch0179_home", "ch0287_home", "ch0292_home", "ch0302_home", "ch0337_home"
+    ],
+    "path": "/*/[1-9]",
+    "only": "ours",
+    "count": 39,
+    "reason": "ControlTrack 의 postPlayback 이 Revert 라 타임라인이 끝나면 프리팹의 처음 상태(켜짐)로 돌아온다. 정답지에는 그 뒤 구간이 없다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_347f65bd133cad177c83f6ee64744bb0.bundle dust_1 ParticleSystem path_id 8659407980424041651 (CH0145_home) 구간 23.5초부터; ui-uilobbyelement-_mxload-prefabs-2026-03-24_assets_all_9f608579e9975c5bd7b89bca9f65ac8f.bundle Oil_04 ParticleSystem path_id 975040602043979018 (CH0172_home) 구간 31.016667초부터; ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf05e7fc25694a752efa3632333ea809.bundle boke_F_5 ParticleSystem path_id -1606621143219847708 (CH0179_home) 구간 23.333333초부터"
+  },
+  {
+    "file": "activation_windows.json",
+    "key": "ch0325_home",
+    "path": [
+      "/-2680065099007781366*", "/-5852503171105614326*", "/-6444574602657786358*", "/-8620337801955961334*",
+      "/-9048538081017522678*", "/2059698899856528906*", "/2455461026694305290*", "/3620393034172732938*",
+      "/5257642122519123466*", "/5561643680389273098*", "/6360856395631105546*", "/7711659759092831754*"
+    ],
+    "count": 12,
+    "reason": "FX_ALL 의 ControlPlayableAsset 은 postPlayback=Revert 이고 프리팹에서 켜져 있어 타임라인이 끝난 뒤에도 보인다. 정답지는 끝나면 꺼진 것으로 적었다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-09-26_assets_all_5fa1719a83366d092c190c327de266b6.bundle boke_F_3 ParticleSystem path_id -2680065099007781366 (CH0325_home)"
+  },
+  {
+    "file": "activation_windows.json",
+    "key": "ch0242_home",
+    "path": [
+      "/-3846039167389977592", "/-5817050077174615032", "/1862814768092623880", "/222390290605224968",
+      "/3896962237923734536", "/4541264568314901512", "/8059063923383088136", "/8675558655687930888"
+    ],
+    "count": 8,
+    "reason": "녹화된 m_IsActive 의 경로가 트랙에 묶인 노드 아래에 없어 게임에서 아무것도 켜지 않는다. 정답지는 이름만 보고 이었다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_1924157ca433c0359bcded233e7c77fe.bundle boke_4 ParticleSystem path_id -3846039167389977592 (CH0242_home)"
+  },
+  {
+    "file": "activation_windows.json",
+    "key": "nonomi_home",
+    "path": [
+      "/-3426040129307811604*", "/-5357387078215081748*", "/-6032811606286868244*", "/-7066000852636344084*",
+      "/736063889737244908*"
+    ],
+    "count": 10,
+    "reason": "정답지는 부모의 구간만 적었다. 자신의 녹화된 m_IsActive 와 겹치는 동안만 보인다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_1c13321fe1cae6c10bd7052c9886a8f1.bundle boke_2 ParticleSystem path_id -3426040129307811604 (Nonomi_home)"
+  },
+  {
+    "file": "activation_windows.json",
+    "key": "saya_casual_home",
+    "path": [
+      "/401794877880809163*", "/5925397091914102475*"
+    ],
+    "count": 3,
+    "reason": "한 오브젝트를 켜는 ControlTrack 클립이 둘이다. 정답지는 하나만 쓰거나 이어진 구간을 나눠 적었다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_abffda84a8ab5ea40bafd9d5190e0e5d.bundle FX_Sweat ParticleSystem path_id 401794877880809163 (Saya_casual_home)"
+  },
+  {
+    "file": "activation_windows.json",
+    "key": "ch0144_home",
+    "path": "",
+    "missing": true,
+    "reason": "정답지의 네 파티클은 지금 프리팹에 없다. 있는 파티클 중 타임라인이 켜고 끄는 것은 없다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_12b64f164b297a0d77267ccc411b04a7.bundle ParticleSystem 11개 중 정답지의 path_id -2014273581463311815 등이 없다"
+  },
+  {
+    "file": "activation_windows.json",
+    "key": "ch0159_home",
+    "path": "",
+    "missing": true,
+    "reason": "정답지 값이 빈 객체다. 타임라인이 켜고 끄는 파티클이 없어 우리는 항목을 만들지 않는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_084d9c4d0a8ab12a267278237d4f9b1a.bundle PlayableDirector path_id -1923566179210281939"
+  },
+  {
+    "file": "activation_windows.json",
+    "key": "ch0238_home",
+    "path": "",
+    "missing": true,
+    "reason": "정답지 값이 빈 객체다. 타임라인이 켜고 끄는 파티클이 없어 우리는 항목을 만들지 않는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_846ea15b1fd21f97799caf0d82618d44.bundle PlayableDirector path_id 7556618421812435225"
+  },
+  {
+    "file": "activation_windows.json",
+    "key": "hibiki_home",
+    "path": "",
+    "missing": true,
+    "reason": "구간을 준 트랙이 PlayableDirector 의 어떤 오브젝트에도 묶여 있지 않아 게임에서 아무것도 켜고 끄지 않는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_5696ba8026295a2dda6108cb15ecec82.bundle PlayableDirector path_id 4142394198279219619 m_SceneBindings"
+  },
+  {
+    "file": "flash_curves.json",
+    "key": "ako_home_teen",
+    "path": "",
+    "missing": true,
+    "reason": "글로벌판(teen, gl)에만 있는 로비다",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 ako_home_teen 키도 번들 그룹도 없다"
+  },
+  {
+    "file": "flash_curves.json",
+    "key": "azusa_home",
+    "path": "",
+    "missing": true,
+    "reason": "정답지에 플래시가 없다는 메모만 있다. 우리는 플래시가 없는 로비의 항목을 만들지 않는다",
+    "evidence": "정답지 _note: no flash rig in Recorded (no sprite/volume bindings with data); assets-_mx-spinelobbies-azusa_home-_mxdependency-timelines-2025-07-02_assets_all_23e13950b5bf5740e86d2c815e491019.bundle 에 색과 볼륨 세기 곡선이 없다"
+  },
+  {
+    "file": "flash_curves.json",
+    "key": "ch0070_home_gl",
+    "path": "",
+    "missing": true,
+    "reason": "글로벌판(teen, gl)에만 있는 로비다",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 ch0070_home_gl 키도 번들 그룹도 없다"
+  },
+  {
+    "file": "flash_curves.json",
+    "key": "ch0295_home_gl",
+    "path": "",
+    "missing": true,
+    "reason": "글로벌판(teen, gl)에만 있는 로비다",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 ch0295_home_gl 키도 번들 그룹도 없다"
+  },
+  {
+    "file": "flash_curves.json",
+    "key": "izumi_swimsuit_home_teen",
+    "path": "",
+    "missing": true,
+    "reason": "글로벌판(teen, gl)에만 있는 로비다",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 izumi_swimsuit_home_teen 키도 번들 그룹도 없다"
+  },
+  {
+    "file": "flash_curves.json",
+    "key": [
+      "ch0252_home", "ch0320_home", "ch0321_home", "ch0322_home", "ch0327_home", "ch0328_home", "ch0339_home",
+      "ch0340_home", "ch0368_home", "ch0369_home", "ch0379_home", "ch0380_home"
+    ],
+    "path": "/params",
+    "only": "ours",
+    "count": 12,
+    "reason": "정답지는 곡선만 싣고 볼륨 프로필 값을 빠뜨렸다. 없으면 플레이어는 기본값을 쓴다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2026-09-30_assets_all_1303b785e1a3f3505bb762f436fa44e3.bundle PPV Volume path_id -4193491541428638603; PPV_C Volume path_id 5607154859709459573; PPV_D Volume path_id 6032930903530892405 (CH0252_home); ui-uilobbyelement-_mxload-prefabs-2026-08-28_assets_all_2980ffe5ecce2e9391c8073a39c7544e.bundle PPV Volume path_id -1172098989859899041; PPV_C Volume path_id 7946768864703904095; PPV_D Volume path_id -1936031648689653409 (CH0320_home); ui-uilobbyelement-_mxload-prefabs-2026-08-28_assets_all_3dedd2ff98f48c9bc73b1c1fd1ba79ef.bundle PPV Volume path_id 1963986269046120843; PPV_C Volume path_id 8030622710408749451; PPV_D Volume path_id 459312445514981771 (CH0321_home)"
+  },
+  {
+    "file": "flash_curves.json",
+    "key": "akari_home",
+    "path": "/body_start",
+    "reason": "손으로 적은 값이다. 플레이어는 lobby_timelines 에서 본체 시작을 못 찾을 때만 쓴다",
+    "evidence": "assets-_mx-spinelobbies-akari_home-_mxdependency-timelines-2025-07-02_assets_all_68700c69bec8c2034e155e1593d0dffc.bundle; lobby_timelines 의 본체 첫 클립 [{'spineTrack': 0, 'start': 3.0, 'duration': 10.333, 'anim': 'Start_Idle_01', 'skeleton': 'Akari_home'}]"
+  },
+  {
+    "file": "flash_curves.json",
+    "key": "ch0080_home",
+    "path": "/params/dof",
+    "reason": "지금 프리팹에는 흐림 볼륨(_D)이 없다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_97d5dff14df4b81f52ddf9aa1b0721c2.bundle PPV Volume path_id -5063992365458195130; PPV_C Volume path_id 2090382090576198982"
+  },
+  {
+    "file": "flash_curves.json",
+    "key": "chise_home",
+    "path": "/params/color",
+    "reason": "볼륨의 sharedProfile 이 비어 있어 게임에서 화면을 바꾸지 않는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_42577ed6335d57e550cf64775a692f26.bundle PPV Volume path_id 7395038026284892856; PPV_D Volume path_id -7235171003730656584; PPV_C Volume path_id 8017557889921811128, sharedProfile m_PathID 0"
+  },
+  {
+    "file": "flash_curves.json",
+    "key": "chise_home",
+    "path": "/params/dof",
+    "reason": "볼륨의 sharedProfile 이 비어 있어 게임에서 화면을 바꾸지 않는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_42577ed6335d57e550cf64775a692f26.bundle PPV Volume path_id 7395038026284892856; PPV_D Volume path_id -7235171003730656584; PPV_C Volume path_id 8017557889921811128, sharedProfile m_PathID 0"
+  },
+  {
+    "file": "flash_curves.json",
+    "key": "hoshino_home",
+    "path": "/_note",
+    "reason": "정답지는 'Recorded' 트랙만 보고 플래시가 없다고 적었다. 플래시는 'Animation Track (2)' 에 있다",
+    "evidence": "assets-_mx-spinelobbies-hoshino_home-_mxdependency-timelines-2025-07-02_assets_all_5ef9bbf6bf6c4b89ee6f5856da76154c.bundle AnimationTrack 'Animation Track (2)' path_id 8188311782568470413; ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_fe005b7ee2903b4379185f2be2104270.bundle PPV Volume path_id 7012709877949711871; PPV_C Volume path_id -8604057419914295809; PPV_D Volume path_id 4065012402458707455"
+  },
+  {
+    "file": "flash_curves.json",
+    "key": "hoshino_home",
+    "path": "/dof",
+    "reason": "정답지는 'Recorded' 트랙만 보고 플래시가 없다고 적었다. 플래시는 'Animation Track (2)' 에 있다",
+    "evidence": "assets-_mx-spinelobbies-hoshino_home-_mxdependency-timelines-2025-07-02_assets_all_5ef9bbf6bf6c4b89ee6f5856da76154c.bundle AnimationTrack 'Animation Track (2)' path_id 8188311782568470413; ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_fe005b7ee2903b4379185f2be2104270.bundle PPV Volume path_id 7012709877949711871; PPV_C Volume path_id -8604057419914295809; PPV_D Volume path_id 4065012402458707455"
+  },
+  {
+    "file": "flash_curves.json",
+    "key": "hoshino_home",
+    "path": "/exposure",
+    "reason": "정답지는 'Recorded' 트랙만 보고 플래시가 없다고 적었다. 플래시는 'Animation Track (2)' 에 있다",
+    "evidence": "assets-_mx-spinelobbies-hoshino_home-_mxdependency-timelines-2025-07-02_assets_all_5ef9bbf6bf6c4b89ee6f5856da76154c.bundle AnimationTrack 'Animation Track (2)' path_id 8188311782568470413; ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_fe005b7ee2903b4379185f2be2104270.bundle PPV Volume path_id 7012709877949711871; PPV_C Volume path_id -8604057419914295809; PPV_D Volume path_id 4065012402458707455"
+  },
+  {
+    "file": "flash_curves.json",
+    "key": "hoshino_home",
+    "path": "/sprite",
+    "reason": "정답지는 'Recorded' 트랙만 보고 플래시가 없다고 적었다. 플래시는 'Animation Track (2)' 에 있다",
+    "evidence": "assets-_mx-spinelobbies-hoshino_home-_mxdependency-timelines-2025-07-02_assets_all_5ef9bbf6bf6c4b89ee6f5856da76154c.bundle AnimationTrack 'Animation Track (2)' path_id 8188311782568470413; ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_fe005b7ee2903b4379185f2be2104270.bundle PPV Volume path_id 7012709877949711871; PPV_C Volume path_id -8604057419914295809; PPV_D Volume path_id 4065012402458707455"
+  },
+  {
+    "file": "flash_curves.json",
+    "key": "karin_home",
+    "path": "/exposure",
+    "reason": "세기 곡선의 경로가 트랙에 묶인 노드 아래에 없어 게임에서 볼륨을 움직이지 않는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_a8a2dc1addb28bfff2003ac7d3180376.bundle PPV Volume path_id 2202140029637721775; PPV_C Volume path_id -3269833957547868497; 곡선 경로 PPV/PPV_C, 묶인 노드 Karin_BG"
+  },
+  {
+    "file": "flash_curves.json",
+    "key": "saya_home",
+    "path": "/tint",
+    "reason": "플래시 스프라이트의 초록이 0.9198 에서 1 로 변한다. 정답지는 흰색으로 보고 뺐다",
+    "evidence": "assets-_mx-spinelobbies-saya_home-_mxdependency-timelines-2025-07-02_assets_all_65034725c6d3551f144c80cd06f31517.bundle m_Color.g 첫 키 0.9198, 0.8333초 1.0; ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_2e2e9c36eab501f49d4267b7878439b5.bundle"
+  },
+  {
+    "file": "flash_curves.json",
+    "key": "saya_home",
+    "path": "/tintG",
+    "reason": "플래시 스프라이트의 초록이 0.9198 에서 1 로 변한다. 정답지는 흰색으로 보고 뺐다",
+    "evidence": "assets-_mx-spinelobbies-saya_home-_mxdependency-timelines-2025-07-02_assets_all_65034725c6d3551f144c80cd06f31517.bundle m_Color.g 첫 키 0.9198, 0.8333초 1.0; ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_2e2e9c36eab501f49d4267b7878439b5.bundle"
   }
 ]

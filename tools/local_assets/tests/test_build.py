@@ -643,6 +643,11 @@ class MergeTest(unittest.TestCase):
                          {"lobbies": {"a": {"p.png": 5}, "b": {}},
                           "_meta": {"water_queues": {"a": {"queue": 7}}}})
 
+    def test_sound_keys_become_one_list_in_lobby_order(self):
+        merged = build.merge({"B": {"lobby_soundkeys.json": {"b": [{"n": 2}, {"n": 3}]}},
+                              "A": {"lobby_soundkeys.json": {"a": [{"n": 1}]}}})
+        self.assertEqual(merged["lobby_soundkeys.json"], {"clips": [{"n": 1}, {"n": 2}, {"n": 3}]})
+
     def test_layout_uses_the_wrappers_compare_unwraps(self):
         self.assertLessEqual({path[0] for path in build.LAYOUT.values() if path} - {"_meta"},
                              set(compare.WRAPPERS))

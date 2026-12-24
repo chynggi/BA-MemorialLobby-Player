@@ -65,14 +65,14 @@ def apply(matrix: Matrix, point) -> tuple[float, float, float]:
 class Prefab:
     def __init__(self, lobby: Lobby, src: Sources, ref: BundleRef):
         self.lobby, self.ref = lobby, ref
-        self._bundles = Opened(src)
+        self.bundles = Opened(src)
         self._by_id: dict[int, Node] = {}       # Transform·GameObject·컴포넌트 path_id → 노드
         self._components: dict[str, list[Component]] | None = None
         self._pending: list[tuple[Node, list[int]]] = []    # (노드, 컴포넌트 path_id) 계층 순서
         self.root = self._build()
 
     def _build(self) -> Node:
-        objects = self._bundles.objects(self.ref)
+        objects = self.bundles.objects(self.ref)
         transforms = {i: o.read_typetree() for i, o in objects.items()
                       if o.type.name in ("Transform", "RectTransform")}
         roots = [i for i, t in transforms.items() if not t["m_Father"]["m_PathID"]
@@ -101,7 +101,7 @@ class Prefab:
         return root
 
     def _name(self, transform: dict) -> str:
-        objects = self._bundles.objects(self.ref)
+        objects = self.bundles.objects(self.ref)
         return objects[transform["m_GameObject"]["m_PathID"]].read_typetree()["m_Name"]
 
     def _fail(self, node: Node, what: str):
@@ -110,7 +110,7 @@ class Prefab:
     def _strict(self, ref, obj, node: Node, pptr: dict):
         if not pptr["m_PathID"]:
             return None
-        if target := self._bundles.follow(ref, obj, pptr):
+        if target := self.bundles.follow(ref, obj, pptr):
             return target
         file_id = pptr["m_FileID"]
         external = obj.assets_file.externals[file_id - 1].path if file_id else "(같은 파일)"
@@ -132,7 +132,7 @@ class Prefab:
     def components(self, cls: str) -> list[Component]:
         """클래스 이름이 cls 인 컴포넌트를 계층 순서로."""
         if self._components is None:
-            objects = self._bundles.objects(self.ref)
+            objects = self.bundles.objects(self.ref)
             found: dict[str, list[Component]] = {}
             names: dict[tuple, str] = {}        # (file_id, path_id) → 클래스 이름
             for node, ids in self._pending:

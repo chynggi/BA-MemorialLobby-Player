@@ -133,6 +133,23 @@ class PatternTest(unittest.TestCase):
         self.assertEqual(self.compare(self.entry("*", ["/x", "/none"], 2)), (2, 0, 2, 0))
         self.assertEqual(self.compare(self.entry("*", ["/y"], 2)), (0, 2, 2, 1))
 
+    def test_only_limits_a_pattern_to_values_one_side_has(self):
+        ref, got = {"a": {"1": 1, "2": 1}}, {"a": {"1": 2, "3": 1}}      # 1 은 값이 다르고, 2 와 3 은 한쪽에만 있다
+        compare = lambda *known: compare_tables("f.json", ref, got, list(known))["details"]
+        left = lambda *known: [d.path for _, d in compare(*known)]
+        self.assertEqual(left(self.entry("a", "/[0-9]", 1, only="ours")), ["/1", "/2"])
+        self.assertEqual(left(self.entry("a", "/[0-9]", 1, only="reference")), ["/1", "/3"])
+        with self.assertRaises(ValueError):
+            check_known([self.entry("a", "/x", 1, only="theirs")])
+
+    def test_platform_hash_of_a_bundle_name_is_not_compared_but_the_name_and_date_are(self):
+        table = lambda name: {"a_home": {"-1": [{"bundle": name}]}}
+        reference = table("x-timelines-2025-07-02_assets_all_2080869699.bundle")
+        for name, expected in (("x-timelines-2025-07-02", 0), ("y-timelines-2025-07-02", 1), ("x-timelines-2025-08-02", 1)):
+            with self.subTest(name):
+                got = table(f"{name}_assets_all_{'0a' * 16}.bundle")
+                self.assertEqual(compare_tables("control_windows.json", reference, got, [])["unresolved"], expected)
+
     def test_line_breaks_of_introductions_are_not_compared_but_text_is(self):
         def unresolved(file, path, ref, got, lang="jp"):
             nest = lambda value: {"1": {path: {lang: value}}}
@@ -213,6 +230,20 @@ class FileTest(unittest.TestCase):
                 code, lines = self.run_main("f.json")
                 self.assertEqual(code, 0)
                 self.assertIn("unresolved=0 new=1 missing=0", lines[0])
+
+    def test_sound_key_list_is_keyed_by_lobby_and_clip(self):
+        row = lambda lobby, clip, track=1: {"lobby": lobby, "spine_clip": clip, "track": track}
+        self.write(self.ref, "lobby_soundkeys.json", {"_meta": {}, "clips": [row("b", "B-2"), row("a", "A-1"), row("b", "B-1")]})
+        self.write(self.got, "lobby_soundkeys.json", {"clips": [row("b", "B-1"), row("b", "B-2", 5), row("c", "C-1")]})
+        code, lines = self.run_main("lobby_soundkeys.json")
+        self.assertIn("same=1 known=0 unresolved=1 new=1 missing=1", lines[0])
+        self.assertIn("b /B-2/track", lines[1])
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):       # 조각은 이미 로비별 목록이다
+            code = main(["--module", "fake", "--only", "a"], self.ref, self.got, [],
+                        lambda module, keys: lambda key, folder: {"lobby_soundkeys.json": {"a": [row("a", "A-1")]}})
+        self.assertEqual((code, out.getvalue().split()[1:]),
+                         (0, ["same=1", "known=0", "unresolved=0", "new=0", "missing=0"]))
 
     def test_nested_wrapper_name_is_left_alone(self):
         self.write(self.ref, "f.json", {"A": {"events": {"x": 1}}})
