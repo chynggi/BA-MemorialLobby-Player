@@ -76,6 +76,10 @@ def fake_extract(lobby, src, out):
     return fragment | ({"_warnings": {"kr_voice_missing": warning}} if warning else {})
 
 
+def fake_noise(lobby, src, out):
+    return {"spine_noise.json": {lobby.key: {"page": {"noise_tex": "FX_None.png"}}}}
+
+
 class InlinePool(Executor):
     """작업을 제출한 자리에서 바로 돌린다. 중단 지점을 하나씩 훑는 시험에서 프로세스 시작 시간을 없앤다."""
 
@@ -651,6 +655,143 @@ class MergeTest(unittest.TestCase):
         self.assertEqual([(w["lobby"], w["code"]) for w in warnings], [("B", "key_conflict")])
 
 
+class SharedStepTest(BuildTest.__base__):
+    """공용 리소스 단계: 실행마다 한 번, 로비와 같은 보장(증분·임시 쓰기·소유 기록·실패 시 유지)."""
+
+    write_zip, order, calls, run_build = (BuildTest.write_zip, BuildTest.order, BuildTest.calls,
+                                          BuildTest.run_build)
+    paths = staticmethod(BuildTest.paths)
+
+    def setUp(self):
+        BuildTest.setUp(self)
+        self.map = self.tmp / "shared_map.json"
+        self.map.write_text("{}", encoding="utf-8")
+        patch = mock.patch.object(build.shared, "SHARED_MAP", self.map)
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.shared_calls = 0
+        self.shared_order = {"body": "v1"}
+
+    def fake_shared(self, src, out):
+        self.shared_calls += 1
+        media = src.media("media/m.bin")
+        body = self.shared_order["body"] + (media.read_text() if media else "")
+        for name in ("ui/" + self.shared_order.get("first", "a.png"), "ui/b.png"):
+            (out / name).parent.mkdir(parents=True, exist_ok=True)
+            (out / name).write_text(body, encoding="utf-8")
+        if self.shared_order.get("fail"):
+            raise ValueError("공용 실패")
+        warn = self.shared_order.get("warn")
+        return [{"lobby": "", "code": "shared_missing", "detail": warn}] if warn else []
+
+    def build_shared(self, only=None, **options):
+        return self.run_build(only, shared_step=self.fake_shared, **options)
+
+    def outputs(self):
+        return [(self.assets / "ui" / name).read_text(encoding="utf-8") for name in ("a.png", "b.png")]
+
+    def test_shared_step_runs_again_only_when_its_inputs_change(self):
+        first = self.build_shared()
+        self.assertEqual((first.shared, first.exit_code, self.outputs()), ("converted", 0, ["v1", "v1"]))
+        self.assertIn("공용 변환", first.summary())
+        second = self.build_shared()
+        self.assertEqual((second.shared, self.shared_calls), ("unchanged", 1))
+
+        def rerun(label, **options):
+            count = self.shared_calls
+            self.assertEqual(self.build_shared(**options).shared, "converted", label)
+            self.assertEqual(self.build_shared().shared, "unchanged", label)
+            self.assertEqual(self.shared_calls, count + 1, label)
+
+        with mock.patch.object(build, "CONVERTER_VERSION", build.CONVERTER_VERSION + 1):
+            rerun("변환기 버전")
+        self.build_shared()
+        self.assertEqual(self.build_shared(force=True).shared, "converted")
+        (self.assets / "ui" / "a.png").unlink()
+        rerun("지운 출력")
+        self.map.write_text('{"x": 1}', encoding="utf-8")
+        rerun("대응표")
+        (self.raw / "media").mkdir()
+        (self.raw / "media" / "m.bin").write_text("+m", encoding="utf-8")
+        rerun("원본")
+        self.assertEqual(self.outputs(), ["v1+m", "v1+m"])
+        self.write_zip("FullPatch_009.zip",
+                       {bundle("c_home", "textassets", "7"): unityfs("CAB-text-c_home")})
+        GROUPS["c_home"] = "C_home"
+        self.addCleanup(GROUPS.pop, "c_home")
+        self.order("C_home", body="v1")
+        rerun("새 로비")
+
+    def test_shared_step_runs_with_only(self):
+        report = self.build_shared(["A_home"])
+        self.assertEqual((report.converted, report.shared), (["A_home"], "converted"))
+
+    def test_a_name_that_only_changes_case_is_still_the_converters_file(self):
+        """게임 업데이트로 텍스처 이름의 대소문자가 바뀌어도 내가 쓴 파일이다."""
+        self.build_shared()
+        self.shared_order = {"body": "v2", "first": "A.png"}
+        report = self.build_shared(force=True)
+        self.assertEqual((report.shared, report.errors, self.outputs()), ("converted", [], ["v2", "v2"]))
+
+    def test_failure_keeps_the_earlier_output(self):
+        self.build_shared()
+        self.shared_order = {"body": "v2", "fail": True}
+        report = self.build_shared(force=True)
+        self.assertEqual((report.shared, report.exit_code, self.outputs()), ("failed", 1, ["v1", "v1"]))
+        self.assertIn("공용 실패", report.errors[0])
+        self.assertEqual(report.converted, ["A_home", "B_home"])
+        self.shared_order = {"body": "v2"}
+        self.assertEqual(self.build_shared(force=True).shared, "converted")
+        self.assertEqual(self.outputs(), ["v2", "v2"])
+
+    def test_power_loss_while_replacing_shared_files_is_recovered(self):
+        self.build_shared()
+        self.shared_order = {"body": "v2"}
+
+        def power_loss(pairs, _commit, _committed=None):
+            tmp, dst = pairs[0]
+            if dst.parent.name != "ui":
+                return real(pairs, _commit, _committed)
+            os.replace(dst, build.old_path(dst))
+            os.replace(tmp, dst)
+            raise SystemExit("꺼짐")
+
+        real = build.replace_trees
+        with mock.patch.object(build, "replace_trees", power_loss), self.assertRaises(SystemExit):
+            self.build_shared(force=True)
+        self.assertEqual(self.outputs(), ["v2", "v1"])
+        build.Output(self.assets)
+        self.assertEqual(self.outputs(), ["v1", "v1"])
+        self.assertEqual(self.build_shared().shared, "converted")
+        self.assertEqual(self.outputs(), ["v2", "v2"])
+        self.assertEqual(list(self.assets.rglob("*.old")), [])
+
+    def test_shared_warnings_stay_while_it_is_unchanged(self):
+        self.shared_order["warn"] = "ui/none.png"
+        for expected in ("converted", "unchanged"):
+            report = self.build_shared()
+            self.assertEqual((report.shared, report.exit_code), (expected, 0))
+            self.assertIn({"lobby": "", "code": "shared_missing", "detail": "ui/none.png"}, report.warnings)
+
+    def test_foreign_file_in_a_tracked_folder_is_not_overwritten_or_told_to_delete_the_folder(self):
+        (self.assets / "ui").mkdir(parents=True)
+        (self.assets / "ui" / "a.png").write_text("mine", encoding="utf-8")
+        report = self.build_shared()
+        self.assertEqual((report.shared, report.exit_code), ("failed", 1))
+        self.assertEqual((self.assets / "ui" / "a.png").read_text(encoding="utf-8"), "mine")
+        self.assertFalse((self.assets / "ui" / "b.png").exists())
+        self.assertIn("a.png", report.errors[0])
+        self.assertIn("git", report.errors[0])
+        self.assertNotIn("폴더를 지운 뒤", report.errors[0])
+
+    def test_noise_texture_that_is_not_in_the_shared_output_is_reported(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            report = build.run(self.config, ["A_home"], [fake_noise], jobs=1, shared_step=self.fake_shared)
+        self.assertEqual(report.converted, ["A_home"])
+        self.assertIn(("shared_missing", "spine_noise/FX_None.png"),
+                      [(w["code"], w["detail"]) for w in report.warnings])
+
+
 class CuratedTest(unittest.TestCase):
     def write(self, entries) -> Path:
         temp = tempfile.TemporaryDirectory()
@@ -678,8 +819,7 @@ class CuratedTest(unittest.TestCase):
         self.assertEqual(merged["lobby_idle_cov.json"],
                          {"CH0070_home": 1.0, "CH0230_home": 2.32, "CH0284_home": 0.89,
                           "Hanako_home": 1.59, "Koharu_home": 0.16, "Yuuka_home": 0.14})
-        self.assertEqual((merged["lobby_camera_config.json"]["MaxScale"],
-                          merged["lobby_camera_config.json"]["Weight"]), (4.0, 0.5))
+        self.assertNotIn("lobby_camera_config.json", merged)     # 게임 데이터라 공용 단계가 뽑는다
         self.assertEqual(sorted(merged["lobby_bodytouch.json"]),
                          ["LobbyNonomi_multi", "LobbySerika_multi"])
 

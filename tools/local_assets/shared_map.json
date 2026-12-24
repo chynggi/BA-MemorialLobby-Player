@@ -1,0 +1,1060 @@
+{
+ "clickfx/FX_TEX_Bulletline_08.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Bulletline_08",
+  "bundle_prefix": "assets-_mx-characters-ch9998-_mxdependency-textures-",
+  "resize": [
+   128,
+   128
+  ]
+ },
+ "clickfx/FX_TEX_Bulletline_10_Clamp.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Bulletline_10_Clamp",
+  "bundle_prefix": "effect-ui-charactergrowthfx-_mxload-textures-"
+ },
+ "clickfx/FX_TEX_Circle_01.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Circle_01",
+  "bundle_prefix": "assets-_mx-characters-ch0251-_mxdependency-textures-",
+  "resize": [
+   128,
+   128
+  ]
+ },
+ "clickfx/FX_TEX_Circle_Glow_01_Clamp_1.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Circle_Glow_01_Clamp",
+  "bundle_prefix": "prologdepengroup-assets-_mx-effectsfreezed-texture-_mxprolog-",
+  "source": "gl"
+ },
+ "clickfx/FX_TEX_Circle_Glow_02.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Circle_Glow_02",
+  "bundle_prefix": "prologdepengroup-assets-_mx-effectsfreezed-texture-_mxprolog-",
+  "source": "gl"
+ },
+ "clickfx/FX_TEX_Circle_Ring_10.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Circle_Ring_10",
+  "bundle_prefix": "assets-_mx-npcs-wakamo_swimsuit_original-_mxdependency-textures-",
+  "resize": [
+   128,
+   128
+  ]
+ },
+ "clickfx/FX_TEX_Flare_01_MK0_Temp.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Flare_01_MK0_Temp",
+  "bundle_prefix": "assets-_mx-npcs-kaitenfx_mk0-_mxdependency-textures-",
+  "resize": [
+   128,
+   128
+  ]
+ },
+ "clickfx/FX_TEX_Flare_10.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Flare_10",
+  "bundle_prefix": "prologdepengroup-assets-_mx-effectsfreezed-texture-_mxprolog-",
+  "source": "gl"
+ },
+ "clickfx/FX_TEX_Flare_18.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Flare_18",
+  "bundle_prefix": "prologdepengroup-assets-_mx-effectsfreezed-texture-_mxprolog-",
+  "source": "gl"
+ },
+ "clickfx/FX_TEX_Flare_20.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Flare_20",
+  "bundle_prefix": "assets-_mx-effectsfreezed-texture-_mxdependency-textures-"
+ },
+ "clickfx/FX_TEX_Flare_26.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Flare_26",
+  "bundle_prefix": "prologdepengroup-assets-_mx-effectsfreezed-texture-_mxprolog-",
+  "source": "gl"
+ },
+ "clickfx/FX_TEX_Flare_36.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Flare_36",
+  "bundle_prefix": "assets-_mx-characters-_mxcommon-_mxdependency-textures-",
+  "resize": [
+   256,
+   128
+  ]
+ },
+ "clickfx/FX_TEX_Glow_13.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Glow_13",
+  "bundle_prefix": "assets-_mx-characters-ch0178-_mxdependency-textures-",
+  "resize": [
+   64,
+   64
+  ]
+ },
+ "clickfx/FX_TEX_Glow_Trail_01.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Glow_Trail_01",
+  "bundle_prefix": "assets-_mx-spinelobbies-_mxcommon-_mxdependency-textures-",
+  "resize": [
+   256,
+   128
+  ]
+ },
+ "clickfx/FX_TEX_Gra_L_01_clamp.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Gra_L_01_Clamp",
+  "bundle_prefix": "assets-_mx-characters-ch0340-_mxdependency-textures-"
+ },
+ "clickfx/FX_TEX_Gra_L_05.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Gra_L_05",
+  "bundle_prefix": "assets-_mx-effectsfreezed-texture-text-_mxdependency-textures-"
+ },
+ "clickfx/FX_TEX_Gra_L_Line_03h.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Gra_L_Line_03h",
+  "bundle_prefix": "assets-_mx-npcs-en0011_original_01-_mxdependency-textures-",
+  "resize": [
+   128,
+   128
+  ]
+ },
+ "clickfx/FX_TEX_Gra_L_Line_10_VClamp_02.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Gra_L_Line_10_VClamp_02",
+  "bundle_prefix": "assets-_mx-npcs-en0005_original-_mxdependency-textures-",
+  "resize": [
+   256,
+   128
+  ]
+ },
+ "clickfx/FX_TEX_Gra_W_02c.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Gra_W_02c",
+  "bundle_prefix": "assets-_mx-minigame-shooting-_mxdependency-textures-",
+  "resize": [
+   128,
+   128
+  ]
+ },
+ "clickfx/FX_TEX_Gra_W_06_clamp.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Gra_W_06_clamp",
+  "bundle_prefix": "prologdepengroup-assets-_mx-effectsfreezed-texture-_mxprolog-",
+  "source": "gl"
+ },
+ "clickfx/FX_TEX_Gra_W_10.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Gra_W_10",
+  "bundle_prefix": "assets-_mx-effectsfreezed-texture-_mxdependency-textures-"
+ },
+ "clickfx/FX_TEX_Grad_Ring3.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Grad_Ring3",
+  "bundle_prefix": "assets-_mx-effectsfreezed-texture-_mxdependency-textures-"
+ },
+ "clickfx/FX_TEX_Hit_01.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Hit_01",
+  "bundle_prefix": "assets-_mx-etceffects-uifx-uitopconfrontationgauge-_mxdependency-textures-",
+  "resize": [
+   256,
+   256
+  ]
+ },
+ "clickfx/FX_TEX_Hit_07i.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Hit_07i",
+  "bundle_prefix": "assets-_mx-npcs-en0008_original_01-_mxdependency-textures-",
+  "resize": [
+   256,
+   128
+  ]
+ },
+ "clickfx/FX_TEX_Lightning_Line_19.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Lightning_Line_19",
+  "bundle_prefix": "assets-_mx-characters-ch9998-_mxdependency-textures-"
+ },
+ "clickfx/FX_TEX_Lightning_RGB_01.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Lightning_RGB_01",
+  "bundle_prefix": "assets-_mx-effectsfreezed-texture-_mxdependency-textures-"
+ },
+ "clickfx/FX_TEX_Noise_01_Crystallize.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Noise_01_Crystallize",
+  "bundle_prefix": "assets-_mx-npcs-en0008_original_01-_mxdependency-textures-"
+ },
+ "clickfx/FX_TEX_Noise_06.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Noise_06",
+  "bundle_prefix": "prologdepengroup-assets-_mx-effectsfreezed-texture-_mxprolog-",
+  "source": "gl"
+ },
+ "clickfx/FX_TEX_Noise_10.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Noise_10",
+  "bundle_prefix": "prologdepengroup-assets-_mx-effectsfreezed-texture-_mxprolog-",
+  "source": "gl"
+ },
+ "clickfx/FX_TEX_Scroll_Wave_10h.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Scroll_Wave_10h",
+  "bundle_prefix": "assets-_mx-characters-ch0258-_mxdependency-textures-",
+  "resize": [
+   128,
+   128
+  ]
+ },
+ "clickfx/FX_TEX_Shock_Wave_10_Mask.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Shock_Wave_10_Mask",
+  "bundle_prefix": "prologdepengroup-assets-_mx-effectsfreezed-texture-_mxprolog-",
+  "source": "gl"
+ },
+ "clickfx/FX_TEX_Shock_Wave_14.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Shock_Wave_14",
+  "bundle_prefix": "assets-_mx-effectsfreezed-texture-_mxdependency-textures-",
+  "resize": [
+   256,
+   256
+  ]
+ },
+ "clickfx/FX_TEX_Stretch_Line_01a_Clamp.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Stretch_Line_01a_Clamp",
+  "bundle_prefix": "assets-_mx-characters-ch0211-_mxdependency-textures-"
+ },
+ "clickfx/FX_TEX_Trail_03.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Trail_03",
+  "bundle_prefix": "assets-_mx-effectsfreezed-texture-_mxdependency-textures-",
+  "resize": [
+   256,
+   256
+  ]
+ },
+ "clickfx/FX_TEX_Triangle_02_1.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Triangle_02_1",
+  "bundle_prefix": "assets-_mx-effectsfreezed-texture-_mxdependency-textures-"
+ },
+ "data/lobby_camera_config.json": {
+  "type": "typetree",
+  "name": "LobbyCameraConfigPP",
+  "bundle_prefix": "assets-_mx-spinelobbies-_mxcommon-_mxdependency-assets-"
+ },
+ "fonts/BA-NotoSans-Regular.ttf": {
+  "type": "Font",
+  "name": "NotoSans-Regular",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-_mxcommon-_mxprolog-",
+  "source": "gl"
+ },
+ "fonts/BA-NotoSansTC-Medium.otf": {
+  "type": "Font",
+  "name": "NotoSansTC-Medium",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-_mxcommon-_mxprolog-",
+  "source": "gl"
+ },
+ "intro/pv-a.ogg": {
+  "type": "media",
+  "name": "media/Prologue/Audio/Videos/pv-a.ogg"
+ },
+ "intro/title_h264.mp4": {
+  "type": "video",
+  "apk": "UnityDataAssetPack.apk",
+  "member": "assets/Video/title.mp4"
+ },
+ "loading/pv-a.ogg": {
+  "type": "media",
+  "name": "media/Prologue/Audio/Videos/pv-a.ogg"
+ },
+ "loading/spinner.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Common_Login_Loading",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "loading/title_h264.mp4": {
+  "type": "video",
+  "apk": "UnityDataAssetPack.apk",
+  "member": "assets/Video/title.mp4"
+ },
+ "loading/title_logo_jp.png": {
+  "type": "Texture2D",
+  "name": "Title_Logo",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-00_images-imagefont-_mxprolog-"
+ },
+ "loading/title_logo_kr.png": {
+  "type": "Texture2D",
+  "name": "Title_Logo_kr",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-00_images-imagefont-_mxprolog-",
+  "source": "gl"
+ },
+ "loading/title_logo_tw.png": {
+  "type": "Texture2D",
+  "name": "Title_Logo_tw",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-00_images-imagefont-_mxprolog-",
+  "source": "gl"
+ },
+ "spine_noise/FX_TEX_Noise_01_MK0_Temp.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Noise_01_MK0_Temp",
+  "bundle_prefix": "assets-_mx-npcs-kaitenfx_mk0-_mxdependency-textures-"
+ },
+ "spine_noise/FX_TEX_Noise_04_CH326.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Noise_04_CH326",
+  "bundle_prefix": "assets-_mx-spinelobbies-ch0326_home-_mxdependency-textures-"
+ },
+ "spine_noise/FX_TEX_Noise_CH0319.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_Noise_CH0319",
+  "bundle_prefix": "assets-_mx-spinelobbies-ch0319_home-_mxdependency-textures-"
+ },
+ "spine_noise/FX_TEX_SmokeNoise_04g.png": {
+  "type": "Texture2D",
+  "name": "FX_TEX_SmokeNoise_04g",
+  "bundle_prefix": "assets-_mx-scenes-raid-en0009-_mxdependency-textures-",
+  "resize": [
+   256,
+   256
+  ]
+ },
+ "spine_noise/tex_spine_scan_lines.png": {
+  "type": "Texture2D",
+  "name": "tex_spine_scan_lines",
+  "bundle_prefix": "assets-_mx-shaders-_mxdependency-textures-"
+ },
+ "ui/Common_Balloon_Type2.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Common_Balloon_Type2",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/Lobby_balloon.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Lobby_balloon",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/Lobby_balloon2.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Lobby_balloon2",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/PCIcon_MousePoint.png": {
+  "type": "Texture2D",
+  "name": "PCIcon_MousePoint",
+  "bundle_prefix": "assets-_mx-uis-_mxcommon-_mxdependency-textures-",
+  "source": "gl"
+ },
+ "ui/angle_deco.png": {
+  "type": "Texture2D",
+  "name": "Image_AngleBtn_Deco",
+  "bundle_prefix": "uis-00_images-_mxload-",
+  "source": "gl"
+ },
+ "ui/btn_circle.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Common_Btn_Circle_W",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/btn_primary.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Common_Btn_Normal_B_S_Pt",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/btn_white.png": {
+  "type": "sprite",
+  "atlas": "Combat",
+  "name": "Common_Btn_BG",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/btn_white_tint.png": {
+  "type": "sprite",
+  "atlas": "Combat",
+  "name": "Common_Btn_BG",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-",
+  "tint": [
+   141,
+   228,
+   255
+  ]
+ },
+ "ui/dotline.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Common_Dotline",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/frame_story.png": {
+  "type": "Texture2D",
+  "name": "Img_Frame_Story",
+  "bundle_prefix": "uis-00_images-_mxload-textures-",
+  "source": "gl"
+ },
+ "ui/grad.png": {
+  "type": "Texture2D",
+  "name": "Common_Gradient",
+  "bundle_prefix": "uis-00_images-_mxload-",
+  "source": "gl"
+ },
+ "ui/icon_back.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Common_Icon_Back",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/icon_check.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Common_Icon_Check_B",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/icon_close.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Common_Icon_Close",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/icon_download.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Common_Icon_All_Download",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/icon_full.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Common_Option_Sound_Full",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/icon_info.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Common_Icon_Info",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/icon_memorylobby.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Common_Icon_MemoryLobby",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/icon_menu.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Common_Icon_Menu_Small",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/icon_mute.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Common_Option_Sound_Mute",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/icon_option.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Common_Icon_Option",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/icon_skip.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Common_Skip_Icon",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/line_10px.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Common_line_10px",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/line_dot.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Common_Line_Dot",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/line_raius10.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Common_Line_Raius10px",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/loading_a.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Loading_a",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/loading_arona.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Loading_Arona",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/loading_d.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Loading_d",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/loading_dot.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Loading_dot",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/loading_g.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Loading_g",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/loading_halo.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Loading_Halo",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/loading_halo_2.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Loading_Halo_2",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/loading_i.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Loading_i",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/loading_l.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Loading_l",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/loading_n.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Loading_n",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/loading_n1.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Loading_n1",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/loading_o.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Loading_o",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/loading_tip_en_11.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_11_en",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/loading_tip_en_12.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_12_en",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/loading_tip_en_13.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_13_en",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/loading_tip_en_14.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_14_en",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/loading_tip_en_15.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_15_en",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/loading_tip_en_16.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_16_en",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/loading_tip_en_17.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_17_en",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/loading_tip_en_18.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_18_en",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/loading_tip_en_19.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_19_en",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/loading_tip_en_20.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_20_en",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/loading_tip_en_21.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_21_en",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/loading_tip_en_26.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_26_en",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/loading_tip_en_48.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_48_En",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/loading_tip_en_57.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_57_En",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/loading_tip_jp_11.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_11_jp",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "resize": [
+   1024,
+   512
+  ]
+ },
+ "ui/loading_tip_jp_12.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_12_jp",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "resize": [
+   1024,
+   512
+  ]
+ },
+ "ui/loading_tip_jp_13.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_13_jp",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "resize": [
+   1024,
+   512
+  ]
+ },
+ "ui/loading_tip_jp_14.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_14_jp",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "resize": [
+   1024,
+   512
+  ]
+ },
+ "ui/loading_tip_jp_15.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_15_jp",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "resize": [
+   1024,
+   512
+  ]
+ },
+ "ui/loading_tip_jp_16.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_16_jp",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "resize": [
+   1024,
+   512
+  ]
+ },
+ "ui/loading_tip_jp_17.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_17_jp",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "resize": [
+   1024,
+   512
+  ]
+ },
+ "ui/loading_tip_jp_18.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_18_jp",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "resize": [
+   1024,
+   512
+  ]
+ },
+ "ui/loading_tip_jp_19.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_19_jp",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "resize": [
+   1024,
+   512
+  ]
+ },
+ "ui/loading_tip_jp_20.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_20_jp",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "resize": [
+   1024,
+   512
+  ]
+ },
+ "ui/loading_tip_jp_21.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_21_jp",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "resize": [
+   1024,
+   512
+  ]
+ },
+ "ui/loading_tip_jp_57.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_57_jp",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "resize": [
+   1024,
+   512
+  ]
+ },
+ "ui/loading_tip_kr_11.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_11_kr",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "resize": [
+   1024,
+   512
+  ]
+ },
+ "ui/loading_tip_kr_12.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_12_kr",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "resize": [
+   1024,
+   512
+  ]
+ },
+ "ui/loading_tip_kr_13.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_13_kr",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "resize": [
+   1024,
+   512
+  ]
+ },
+ "ui/loading_tip_kr_14.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_14_kr",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/loading_tip_kr_15.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_15_kr",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "resize": [
+   1024,
+   512
+  ]
+ },
+ "ui/loading_tip_kr_16.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_16_kr",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "resize": [
+   1024,
+   512
+  ]
+ },
+ "ui/loading_tip_kr_17.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_17_kr",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "resize": [
+   1024,
+   512
+  ]
+ },
+ "ui/loading_tip_kr_18.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_18_kr",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "resize": [
+   1024,
+   512
+  ]
+ },
+ "ui/loading_tip_kr_19.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_19_kr",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "resize": [
+   1024,
+   512
+  ]
+ },
+ "ui/loading_tip_kr_20.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_20_kr",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/loading_tip_kr_21.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_21_kr",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/loading_tip_kr_57.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_57_kr",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/loading_tip_tw_11.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_11_tw",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/loading_tip_tw_12.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_12_tw",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/loading_tip_tw_13.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_13_tw",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/loading_tip_tw_14.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_14_tw",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/loading_tip_tw_15.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_15_tw",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/loading_tip_tw_16.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_16_tw",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/loading_tip_tw_17.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_17_tw",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/loading_tip_tw_18.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_18_tw",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/loading_tip_tw_19.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_19_tw",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/loading_tip_tw_20.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_20_tw",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/loading_tip_tw_21.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_21_tw",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/loading_tip_tw_48.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_48_Tw",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/loading_tip_tw_57.webp": {
+  "type": "Texture2D",
+  "name": "LoadingImage_57_Tw",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/loading_w.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Loading_w",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/menu_bg.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Common_Top_Menu_Bg",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/outline_w_bg.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Common_Outline_W_Bg",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/popup_bg.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Common_Popup_Bg",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/radio_bg.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Common_Btn_Radio_BG",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/radio_on.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Common_Btn_Radio_On",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/raius10.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Common_Bg_Raius10px",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/raius10_btn.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Common_Bg_Raius10px",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-",
+  "tint": [
+   141,
+   228,
+   255
+  ]
+ },
+ "ui/raius10_sel.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Common_Bg_Raius10px",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-",
+  "tint": [
+   209,
+   237,
+   255
+  ]
+ },
+ "ui/raius20.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Common_Bg_Raius20px",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/raius5.png": {
+  "type": "sprite",
+  "atlas": "Combat",
+  "name": "Common_Bg_Raius5px",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/slide_bg.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Common_Sound_SlideBg",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/square_bg.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Common_Square_Bg",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/tab_btn.png": {
+  "type": "sprite",
+  "atlas": "Combat",
+  "name": "Common_Tab_Normal_Btn",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/tex_dots.png": {
+  "type": "Texture2D",
+  "name": "Common_Bg_Texture_Type01",
+  "bundle_prefix": "uis-00_images-_mxload-",
+  "source": "gl"
+ },
+ "ui/title_bg.png": {
+  "type": "sprite",
+  "atlas": "Common",
+  "name": "Common_Bg_Raius10px_TitleBg",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+ },
+ "ui/ui_button_back.ogg": {
+  "type": "AudioClip",
+  "name": "UI_Button_Back",
+  "bundle_prefix": "audio-sfx_ui-_mxload-audio-"
+ },
+ "ui/ui_button_touch.ogg": {
+  "type": "AudioClip",
+  "name": "UI_Button_Touch",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-audio-sfx_ui-_mxprolog-",
+  "source": "gl"
+ },
+ "ui/ui_loading.ogg": {
+  "type": "AudioClip",
+  "name": "UI_Loading",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-audio-sfx_ui-_mxprolog-",
+  "source": "gl"
+ }
+}

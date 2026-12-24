@@ -6,6 +6,9 @@
 로비마다 작업 프로세스가 assets/.build/tmp/<키>/ 에 파일을 쓰고 조각을 돌려주면,
 부모 프로세스가 결과를 제자리에 바꿔 넣고 조각을 모아 assets/data/*.json 과 *.csv 를 만든다.
 
+모든 로비가 함께 쓰는 리소스(shared.py)는 로비 다음에 부모 프로세스가 한 번 만든다. --only 와 무관하고,
+대응표·로비 목록·쓴 원본·CONVERTER_VERSION·ffmpeg 유무가 그대로면 건너뛴다. 실패하면 이전 결과가 남는다.
+
 조각은 {이름: {키: 값}} 이고 이름은 LAYOUT 에 있어야 한다. .csv 조각의 값은 {열: 문자열} 인 한 행이다.
 경고는 {"_warnings": {코드: 설명}} 으로 돌려준다(실패가 아니다).
 
@@ -13,6 +16,7 @@ assets/.build/
   state.json       owned: 변환기가 쓴 파일 전부. 여기 없는 파일은 지우거나 덮어쓰지 않는다.
                    지우면 이전 결과 가운데 내용이 달라질 파일은 남의 파일로 보여 덮어쓰지 않는다.
                    lobbies: {키: {hash, used, files, swap}}. hash 가 비면 교체가 끝나지 않은 것이다.
+                   shared: 공용 리소스의 같은 기록과 warnings.
   fragments/       로비별 조각. 변환하지 않은 로비도 여기서 읽어 합친다.
   tmp/             쓰는 중인 파일 (시작할 때 비운다)
   lock             실행 중인 변환이 잡고 있는 파일. 파일이 남아 있어도 다음 실행을 막지 않는다.
@@ -39,13 +43,14 @@ from datetime import datetime
 from pathlib import Path
 
 import interaction
+import shared
 import spine
 import tables
 from sources import Config, Lobby, Sources, load_config, replace_file
 
 HERE = Path(__file__).resolve().parent
 CURATED = HERE / "curated.json"
-CONVERTER_VERSION = 3       # 추출 규칙을 바꾸거나 추출기를 더하면 올린다: 모든 로비를 다시 변환한다
+CONVERTER_VERSION = 4       # 추출 규칙을 바꾸거나 추출기를 더하면 올린다: 모든 로비를 다시 변환한다
 JOBS = 4
 WARNINGS = "_warnings"
 RUN_FILES = {".local.json", "local_report.json"}    # 실행마다 새로 쓰는 변환기 전용 이름. 늘 내 파일로 본다
@@ -66,7 +71,6 @@ LAYOUT: dict[str, tuple[str, ...]] = {
     "lobby_balloon_padding.json": (),
     "lobby_transforms.json": (),
     "lobby_aspect_scale.json": (),
-    "lobby_camera_config.json": (),
     "lobby_idle_cov.json": (),
     "lobby_render_mode_override.json": (),
     "lobby_subtitle.json": (),
@@ -81,6 +85,9 @@ LAYOUT: dict[str, tuple[str, ...]] = {
     "lobby_voice_schedule.json": ("lobbies",),
     "title_voices.json": (),
 }
+
+
+TRACKED_FOLDERS = ("ui", "clickfx")     # git 이 관리하는 파일이 함께 있는 출력 폴더
 
 
 # ─── 병합 ───
@@ -227,11 +234,13 @@ class Output:
         self.tmp, self.fragments = self.work / "tmp", self.work / "fragments"
         self.state = self.work / "state.json"
         self.lobbies: dict[str, dict] = {}
+        self.shared: dict = {}
         self.owned: set[str] = set()
         if self.state.exists():
             try:
                 saved = json.loads(self.state.read_text(encoding="utf-8"))
                 self.lobbies, self.owned = saved["lobbies"], set(saved["owned"])
+                self.shared = saved.get("shared", {})
             except (ValueError, KeyError) as e:
                 print(f"[경고] 상태 파일을 읽을 수 없어 전부 다시 변환합니다: {self.state} ({e})",
                       file=sys.stderr)
@@ -243,7 +252,7 @@ class Output:
 
     def _recover(self) -> None:
         """지난 실행이 교체 도중 꺼졌으면 .old 를 되살리고, 교체를 마쳤으면 .old 를 지운다."""
-        for entry in self.lobbies.values():
+        for entry in (*self.lobbies.values(), self.shared):
             for rel in entry.get("swap", ()):
                 dst = self.assets / rel
                 if not old_path(dst).exists():
@@ -281,12 +290,18 @@ class Output:
         return temp
 
     def save_state(self) -> None:
-        replace_file(self._temp_json({"owned": sorted(self.owned), "lobbies": self.lobbies}),
-                     self.state)
+        replace_file(self._temp_json({"owned": sorted(self.owned), "lobbies": self.lobbies,
+                                      "shared": self.shared}), self.state)
 
     def _refuse_foreign(self, temp: Path, dst: Path) -> None:
         rel = dst.relative_to(self.assets)
-        if dst.exists() and rel.as_posix() not in self.owned and not _same(temp, dst):
+        if dst.exists() and rel.as_posix() not in self.owned and not _same(temp, dst) \
+                and rel.as_posix().lower() not in map(str.lower, self.owned):   # NTFS 는 대소문자가 같다
+            if rel.parts[0] in TRACKED_FOLDERS:
+                raise FileExistsError(
+                    f"변환기가 만든 기록이 없는 파일이라 덮어쓰지 않았습니다: {dst}\n"
+                    f"       {self.assets / rel.parts[0]} 에는 git 이 관리하는 파일이 있으니 폴더를 지우지 마세요. "
+                    "git 이 관리하지 않는 파일만 다른 곳으로 옮긴 뒤 다시 실행하세요.")
             raise FileExistsError(
                 f"변환기가 만든 기록이 없는 파일이라 덮어쓰지 않았습니다: {dst}\n"
                 "       직접 넣은 파일이면 다른 곳으로 옮기세요. "
@@ -324,6 +339,48 @@ class Output:
             except PermissionError:
                 errors.append(_locked_message("바꾸지 못했습니다(이전 내용 유지)", [str(dst)]))
         return errors
+
+    # ─── 공용 리소스 ───
+
+    def shared_is_current(self, fingerprint: str) -> bool:
+        return self.shared.get("hash") == fingerprint \
+            and all((self.assets / rel).exists() for rel in self.shared["files"])
+
+    def install_shared(self, tree: Path, warnings: list[dict], used: list, fingerprint: str) -> None:
+        """tree 의 파일을 하나씩 바꿔 넣는다. 도중에 실패하면 전부 이전 내용으로 되돌린다.
+
+        ui/ 와 clickfx/ 에는 git 이 관리하는 파일이 있어 폴더째 바꾸지 않는다.
+        """
+        files = {p.relative_to(tree).as_posix(): p for p in sorted(tree.rglob("*")) if p.is_file()}
+        for rel, temp in files.items():
+            self._refuse_foreign(temp, self.assets / rel)
+        swap = [rel for rel, temp in files.items() if not _same(temp, self.assets / rel)]
+        for rel in swap:
+            if (old := old_path(self.assets / rel)).exists():
+                raise FileExistsError(f"정리되지 않은 이전 파일이 있습니다: {old}")
+            _sync(files[rel])
+
+        pending = {"used": used, "files": [], "warnings": [], **self.shared, "hash": "", "swap": swap}
+        self.owned |= files.keys()
+        self.shared = pending
+        self.save_state()
+
+        def commit():
+            self.shared = {"hash": fingerprint, "used": used, "files": list(files), "swap": swap,
+                           "warnings": warnings}
+            self.save_state()
+
+        def committed() -> bool:
+            return bool(json.loads(self.state.read_text(encoding="utf-8"))["shared"]["hash"])
+
+        try:
+            replace_trees([(files[rel], self.assets / rel) for rel in swap], commit, committed)
+        except BaseException:
+            if not committed():
+                self.shared = pending
+            raise
+        if not any(old_path(self.assets / rel).exists() for rel in swap):
+            self.shared["swap"] = []
 
     # ─── 로비 ───
 
@@ -437,6 +494,7 @@ class Report:
     warnings: list[dict] = field(default_factory=list)
     details: dict[str, str] = field(default_factory=dict)       # 실패한 로비 → 이유·traceback
     seconds: dict[str, float] = field(default_factory=dict)     # 변환한 로비 → 걸린 시간
+    shared: str = ""                                            # converted · unchanged · failed
 
     @property
     def exit_code(self) -> int:
@@ -448,8 +506,9 @@ class Report:
         print(f"[실패] {key}: {detail.rstrip()}", file=sys.stderr)
 
     def summary(self) -> str:
+        shared_text = {"converted": " · 공용 변환", "unchanged": " · 공용 그대로", "failed": " · 공용 실패"}
         return (f"변환 {len(self.converted)} · 그대로 {len(self.unchanged)} · 실패 {len(self.failed)} · "
-                f"오류 {len(self.errors)} · 경고 {len(self.warnings)}")
+                f"오류 {len(self.errors)} · 경고 {len(self.warnings)}" + shared_text.get(self.shared, ""))
 
 
 def raw_version(raw_dir: Path) -> str | None:
@@ -536,14 +595,66 @@ def _install(out: Output, src: Sources, lobby: Lobby, tree: Path, result: dict, 
         report.seconds[lobby.key] = round(result["seconds"], 2)
 
 
+def _shared_fingerprint(src: Sources, used) -> str:
+    """변환기 버전, 대응표, ffmpeg 유무, 로비 목록(아이콘), 쓴 원본."""
+    value = [CONVERTER_VERSION, shared.SHARED_MAP.read_text(encoding="utf-8"), bool(shutil.which(src.ffmpeg)),
+             [astuple(lobby) for lobby in src.lobbies()], src.fingerprint({*map(tuple, used)})]
+    return hashlib.sha256(json.dumps(value).encode()).hexdigest()
+
+
+def _shared(out: Output, src: Sources, step, force: bool, report: Report) -> None:
+    """공용 리소스 단계 step(src, 임시 폴더) -> 경고. 실패하면 이전 결과를 두고 오류로 남긴다."""
+    start, tree = time.perf_counter(), out.tmp / "_shared"
+    try:
+        used = out.shared.get("used", [])
+        if not force and out.shared_is_current(_shared_fingerprint(src, used)):
+            report.shared = "unchanged"
+            return
+        print("공용 리소스를 만드는 중...", flush=True)
+        tree.mkdir(parents=True)
+        src.used.clear()
+        warnings = step(src, tree)
+        used = sorted(src.used)
+        out.install_shared(tree, warnings, used, _shared_fingerprint(src, used))
+    except PermissionError as e:
+        locked = _locked_files(out.assets / rel for rel in out.shared.get("swap", ())
+                               if (out.assets / rel).exists())
+        report.errors.append("공용 리소스: " + "\n".join(
+            [_locked_message("바꾸지 못했습니다(이전 결과 유지)", locked or [f"{e.filename} → {e.filename2}"]),
+             *getattr(e, "__notes__", ())]))
+        report.shared = "failed"
+    except (ValueError, OSError) as e:
+        report.errors.append("\n".join([f"공용 리소스: {e}", *getattr(e, "__notes__", ())]))
+        report.shared = "failed"
+    except Exception:
+        report.errors.append(f"공용 리소스: {traceback.format_exc()}")
+        report.shared = "failed"
+    else:
+        report.shared = "converted"
+        report.seconds["_shared"] = round(time.perf_counter() - start, 2)
+    finally:
+        remove(tree)
+
+
+def _missing_noise(assets: Path, files: dict) -> list[dict]:
+    """spine_noise.json 이 가리키는데 공용 출력에 없는 텍스처."""
+    names = {page["noise_tex"] for pages in files.get("spine_noise.json", {}).values()
+             for page in pages.values() if isinstance(page, dict) and "noise_tex" in page}
+    return [{"lobby": "", "code": "shared_missing", "detail": f"spine_noise/{name}"}
+            for name in sorted(names) if not (assets / "spine_noise" / name).is_file()]
+
+
 def run(cfg: Config, lobbies: list[str] | None = None, extractors=EXTRACTORS, jobs: int = JOBS,
-        force: bool = False) -> Report:
-    """lobbies(키 목록, None 이면 전부)를 변환하고 모든 로비의 조각을 합친다."""
+        force: bool = False, shared_step=None) -> Report:
+    """lobbies(키 목록, None 이면 전부)를 변환하고 모든 로비의 조각을 합친다.
+
+    shared_step 을 주면 공용 리소스도 만든다(명령줄은 shared.extract_shared).
+    """
     with only_build(cfg.assets / ".build"):
-        return _run(cfg, lobbies, extractors, jobs, force)
+        return _run(cfg, lobbies, extractors, jobs, force, shared_step)
 
 
-def _run(cfg: Config, lobbies: list[str] | None, extractors, jobs: int, force: bool) -> Report:
+def _run(cfg: Config, lobbies: list[str] | None, extractors, jobs: int, force: bool, shared_step) -> Report:
     report = Report()
     version = raw_version(cfg.raw_dir)
     try:                        # 끝에 가서야 틀린 것을 알지 않도록 먼저 확인한다
@@ -572,6 +683,8 @@ def _run(cfg: Config, lobbies: list[str] | None, extractors, jobs: int, force: b
                 raise
     for keys in (report.converted, report.failed):
         keys.sort()
+    if shared_step:
+        _shared(out, src, shared_step, force, report)
     _finish(cfg, out, report, version)
     return report
 
@@ -588,6 +701,9 @@ def _finish(cfg: Config, out: Output, report: Report, version: str | None) -> No
                                 "detail": "글로벌판 원본(gl_raw_dir)을 지정하지 않아 한국어 음성이 없습니다"})
     files = merge(fragments, report.warnings)
     apply_curated(files)
+    report.warnings += out.shared.get("warnings", [])
+    if report.shared:
+        report.warnings += _missing_noise(out.assets, files)
     stamp = {"rawVersion": version,
              "convertedAt": datetime.now().astimezone().isoformat(timespec="seconds")}
     report.errors += out.publish({f"data/{name}": value for name, value in files.items()})
@@ -596,7 +712,7 @@ def _finish(cfg: Config, out: Output, report: Report, version: str | None) -> No
     report.errors += out.publish({"local_report.json": {
         **stamp, "exitCode": report.exit_code, "converted": report.converted, "unchanged": report.unchanged,
         "failed": report.details, "errors": report.errors, "warnings": report.warnings,
-        "seconds": report.seconds}})
+        "seconds": report.seconds, "shared": report.shared}})
 
 
 def main(argv: list[str]) -> int:
@@ -608,7 +724,8 @@ def main(argv: list[str]) -> int:
     args = parser.parse_args(argv)
     only = [key.strip() for key in args.only.split(",") if key.strip()] if args.only is not None else None
     try:
-        report = run(load_config(argv, HERE / "local.json"), only, force=args.force)
+        report = run(load_config(argv, HERE / "local.json"), only, force=args.force,
+                     shared_step=shared.extract_shared)
     except KeyboardInterrupt:
         print("중단했습니다. 끝난 로비는 남아 있고, 다시 실행하면 이어서 변환합니다.", file=sys.stderr)
         return 1

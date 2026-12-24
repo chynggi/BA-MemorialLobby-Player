@@ -277,7 +277,8 @@ class Sources:
     used 에는 조회한 원본이 (종류, 이름)으로 쌓인다. build.py 가 로비마다 비우고 읽어,
     fingerprint() 로 "같은 조회가 지금도 같은 원본에 닿는지" 를 확인한다.
       member 연 번들 · cab PPtr 이 가리킨 CAB · group 로비 그룹 · prefab 프리팹 이름
-      prefix find_asset 이 뒤진 번들 이름의 앞부분 · table 테이블 파일 · media 음성·BGM 파일이나 폴더
+      prefix find_asset 이 뒤진 번들 이름의 앞부분(glprefix 는 글로벌판) · table 테이블 파일
+      media 음성·BGM 파일이나 폴더 · package 안드로이드 패키지(xapk)
     """
 
     def __init__(self, config: Config):
@@ -289,7 +290,7 @@ class Sources:
         self.errors: list[ReadError] = []    # 읽지 못한 zip·번들 (다음 실행에서 다시 읽는다)
         self.used: set[tuple[str, str]] = set()
         self._hashes: dict[str, str | None] = {}     # 테이블 이름 → 내용 해시
-        self._names: dict[str, dict] = {}    # 번들별 {(타입, 이름): path_id}
+        self._names: dict[BundleRef, dict] = {}     # 번들별 {(타입, 소문자 이름): path_id}
         self._build_index()
 
     def __getstate__(self):
@@ -448,6 +449,8 @@ class Sources:
         return self._ref(self._prefabs[prefab.lower()][1])
 
     def load(self, ref: BundleRef):
+        if not ref.zip:                 # 글로벌판은 번들이 zip 이 아니라 파일 그대로다
+            return _load_bytes((self.gl_raw / "bundles" / ref.member).read_bytes())
         self.used.add(("member", ref.member))
         with zipfile.ZipFile(self.raw / "bundles" / ref.zip) as zf:
             return _load_bytes(zf.read(ref.member))
@@ -464,19 +467,43 @@ class Sources:
         member = self._cabs.get(cab)
         return (self._ref(member), path_id) if member else None
 
-    def find_asset(self, type_name: str, name: str, bundle_prefix: str) -> tuple[BundleRef, int] | None:
-        """이름이 bundle_prefix 로 시작하는 번들에서 새 패치부터 에셋을 찾는다."""
-        self.used.add(("prefix", bundle_prefix))
-        members = [m for m in self._zip_of if m.startswith(bundle_prefix)]
-        for member in sorted(members, key=self._order, reverse=True):
-            names = self._names.get(member)
+    def find_asset(self, type_name: str, name: str, bundle_prefix: str,
+                   lang: str = "jp") -> tuple[BundleRef, int] | None:
+        """이름이 bundle_prefix 로 시작하는 번들에서 새 것부터 에셋을 찾는다. 에셋 이름의 대소문자는 가리지 않는다.
+
+        lang 이 "gl" 이면 글로벌판 원본에서 찾는다.
+        """
+        if lang == "jp":
+            self.used.add(("prefix", bundle_prefix))
+            members = [m for m in self._zip_of if m.startswith(bundle_prefix)]
+            refs = [self._ref(m) for m in sorted(members, key=self._order, reverse=True)]
+        else:
+            self.used.add(("glprefix", bundle_prefix))
+            refs = [BundleRef("", m) for m in reversed(self._gl_members(bundle_prefix))]
+        for ref in refs:
+            names = self._names.get(ref)
             if names is None:
-                names = self._names[member] = {}
-                for obj in self.load(self._ref(member)).objects:
-                    names.setdefault((obj.type.name, obj.peek_name()), obj.path_id)
-            if (type_name, name) in names:
-                return self._ref(member), names[(type_name, name)]
+                names = self._names[ref] = {}
+                for obj in self.load(ref).objects:
+                    names.setdefault((obj.type.name, (obj.peek_name() or "").lower()), obj.path_id)
+            if (type_name, name.lower()) in names:
+                return ref, names[(type_name, name.lower())]
         return None
+
+    def _gl_members(self, prefix: str) -> list[str]:
+        """앞부분 바로 뒤가 날짜라서 이름순이 곧 날짜순이다."""
+        folder = self.gl_raw / "bundles" if self.gl_raw else None
+        return sorted(p.name for p in folder.glob(prefix + "*")) if folder else []
+
+    def package(self) -> Path | None:
+        """다운로더가 받아 둔 안드로이드 패키지 가운데 가장 새 버전. 없으면 None."""
+        self.used.add(("package", ""))
+        return self._package()
+
+    def _package(self) -> Path | None:
+        found = self.raw.parent.glob(".state/runtime/*/Package/*.xapk")
+        return max(found, default=None,
+                   key=lambda p: ([int(n) for n in re.findall(r"\d+", p.parent.parent.name)], p.name))
 
     def table(self, name: str) -> Path:
         """테이블 파일의 경로. 내용을 여러 로비가 나눠 쓰더라도 로비마다 불러야 변경을 알아챈다."""
@@ -524,6 +551,11 @@ class Sources:
             return self._prefabs.get(name)
         if kind == "prefix":
             return sorted(m for m in self._zip_of if m.startswith(name))
+        if kind == "glprefix":
+            return self._gl_members(name)
+        if kind == "package":
+            path = self._package()
+            return path and [path.name, path.stat().st_size, path.stat().st_mtime_ns]
         if kind == "media":
             path = self._media_path(name)
             if not path:

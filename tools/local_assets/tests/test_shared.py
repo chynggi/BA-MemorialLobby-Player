@@ -1,0 +1,331 @@
+"""shared.py(공용 리소스) 테스트. 번들은 머리말만 진짜이고, 안의 객체는 CAB 이름으로 흉내 낸다."""
+import contextlib
+import io
+import json
+import struct
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[3]
+HERE = ROOT / "tools" / "local_assets"
+sys.path.insert(0, str(HERE))
+
+import shared  # noqa: E402
+from sources import Config, Sources  # noqa: E402
+
+
+def unityfs(cab: str) -> bytes:
+    info = bytes(16) + struct.pack(">ii", 0, 1) + struct.pack(">qqI", 0, 0, 4) + cab.encode() + b"\0"
+    head = b"UnityFS\0" + struct.pack(">I", 8) + b"5.x.x\0" + b"6000.3.27f2\0"
+    head += struct.pack(">qIII", 0, len(info), len(info), 0x40)
+    return head + bytes(-len(head) % 16) + info
+
+
+def member(prefix: str, digit: str, date: str = "2025-07-02") -> str:
+    return f"{prefix}{date}_assets_all_{digit * 32}.bundle"
+
+
+def image(size=(4, 4), color=(255, 255, 255, 255)):
+    return Image.new("RGBA", size, color)
+
+
+class FakeObject:
+    def __init__(self, type_name: str, name: str, path_id: int, data=None, tree=None):
+        self.type = SimpleNamespace(name=type_name)
+        self.name, self.path_id, self.data, self.tree = name, path_id, data, tree
+        self.assets_file = SimpleNamespace(externals=[])
+
+    def peek_name(self):
+        return self.name
+
+    def read(self):
+        return self.data
+
+    def read_typetree(self):
+        return self.tree
+
+
+def texture(name: str, path_id: int, **kwargs) -> FakeObject:
+    return FakeObject("Texture2D", name, path_id, SimpleNamespace(m_Name=name, image=image(**kwargs)))
+
+
+def atlas(name: str, sprites: dict) -> list[FakeObject]:
+    """텍스처 1, 재질 2, UIAtlas 3."""
+    page = Image.new("RGBA", (8, 8), (0, 0, 0, 0))
+    page.paste(image((3, 2), (200, 100, 50, 255)), (4, 1))
+    pptr = lambda path_id: {"m_FileID": 0, "m_PathID": path_id}
+    material = {"m_SavedProperties": {"m_TexEnvs": [("_MainTex", {"m_Texture": pptr(1)})]}}
+    rects = [{"name": n, "x": r[0], "y": r[1], "width": r[2], "height": r[3]} for n, r in sprites.items()]
+    return [FakeObject("Texture2D", name, 1, SimpleNamespace(m_Name=name, image=page)),
+            FakeObject("Material", name, 2, tree=material),
+            FakeObject("MonoBehaviour", "", 3, tree={"material": pptr(2), "mSprites": rects})]
+
+
+PORTRAITS = "uis-01_common-01_character-_mxload-textures-"
+COLLECTIONS = "uis-01_common-14_charactercollect-_mxload-textures-"
+ATLAS = "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
+TEX = "uis-00_images-_mxload-textures-"
+FONT = "assets-_mx-uis-_mxcommon-_mxdependency-fonts-"
+CAMERA = "assets-_mx-spinelobbies-_mxcommon-_mxdependency-assets-"
+
+
+class SharedTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+        self.raw, self.out = self.tmp / "raw", self.tmp / "out"
+        (self.raw / "bundles").mkdir(parents=True)
+        self.config = Config(self.raw, None, self.tmp, "ffmpeg", self.tmp / "build" / "index.json")
+        self.contents: dict[str, list] = {}     # CAB 이름 → 객체
+        self.map = self.tmp / "shared_map.json"
+        self.ffmpeg_calls = []
+        for patch in (mock.patch.object(shared, "SHARED_MAP", self.map),
+                      mock.patch.object(shared, "_run_ffmpeg", self.fake_ffmpeg),
+                      mock.patch.object(shared.shutil, "which", return_value="ffmpeg"),
+                      mock.patch("sources._load_bytes", self.load_bytes)):
+            patch.start()
+            self.addCleanup(patch.stop)
+        for name in ("MemoryLobbyExcel", "CharacterExcel", "CostumeExcel"):
+            self.table(name, [])
+
+    def fake_ffmpeg(self, ffmpeg, source, args, target):
+        self.ffmpeg_calls.append(target.name)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(b"ffmpeg:" + Path(source).read_bytes()[:8])
+
+    def load_bytes(self, data: bytes):
+        cab = data.split(b"CAB-")[1].split(b"\0")[0].decode()
+        return SimpleNamespace(objects=self.contents[cab])
+
+    def add(self, zip_name: str, name: str, objects: list, raw: Path | None = None):
+        cab = f"{len(self.contents):03d}"
+        self.contents[cab] = objects
+        with zipfile.ZipFile((raw or self.raw / "bundles") / zip_name, "w") as zf:
+            zf.writestr(name, unityfs("CAB-" + cab))
+
+    def table(self, name: str, rows: list[dict]):
+        (self.tmp / f"{name}.jsonl").write_text("\n".join(map(json.dumps, rows)), encoding="utf-8")
+
+    def lobby(self, key: str, digit: str):
+        name = member(f"assets-_mx-spinelobbies-{key.lower()}-_mxdependency-textures-", digit)
+        self.add(f"FullPatch_9{digit}0.zip", name, [])
+
+    def extract(self, entries: dict) -> list[dict]:
+        self.map.write_text(json.dumps(entries), encoding="utf-8")
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.src = Sources(self.config)
+            return shared.extract_shared(self.src, self.out)
+
+    def pixel(self, rel: str, at=(0, 0)):
+        with Image.open(self.out / rel) as im:
+            return im.size, im.convert("RGBA").getpixel(at)
+
+    # ─── 대응표 ───
+
+    def test_every_output_of_the_map_is_written(self):
+        self.add("FullPatch_000.zip", member(TEX, "1"), [texture("Deco", 7)])
+        self.add("FullPatch_001.zip", member(ATLAS, "2"), atlas("Common", {"Btn": (4, 1, 3, 2)}))
+        self.add("FullPatch_002.zip", member(FONT, "3"),
+                 [FakeObject("Font", "NotoSans", 1, SimpleNamespace(m_FontData=[0, 1, 2]))])
+        clip = SimpleNamespace(samples={"a.wav": b"RIFFsound"})
+        self.add("FullPatch_003.zip", member("audio-sfx_ui-", "4"), [FakeObject("AudioClip", "Touch", 1, clip)])
+        tree = {"m_Name": "LobbyCameraConfigPP", "m_Script": {}, "m_Enabled": 1, "MaxScale": 4.0, "Weight": 0.5}
+        self.add("FullPatch_004.zip", member(CAMERA, "5"),
+                 [FakeObject("MonoBehaviour", "LobbyCameraConfigPP", 1, tree=tree)])
+        video = self.raw / "media" / "v.ogg"
+        video.parent.mkdir()
+        video.write_bytes(b"ogg")
+        warnings = self.extract({
+            "ui/deco.png": {"type": "Texture2D", "name": "Deco", "bundle_prefix": TEX,
+                            "resize": [2, 3], "tint": [141, 228, 255]},
+            "ui/btn.png": {"type": "sprite", "atlas": "Common", "name": "Btn", "bundle_prefix": ATLAS},
+            "fonts/n.ttf": {"type": "Font", "name": "NotoSans", "bundle_prefix": FONT},
+            "ui/touch.ogg": {"type": "AudioClip", "name": "Touch", "bundle_prefix": "audio-sfx_ui-"},
+            "intro/v.ogg": {"type": "media", "name": "media/v.ogg"},
+            "data/camera.json": {"type": "typetree", "name": "LobbyCameraConfigPP",
+                                 "bundle_prefix": CAMERA}})
+        self.assertEqual(warnings, [])
+        self.assertEqual(json.loads((self.out / "data/camera.json").read_text(encoding="utf-8")),
+                         {"MaxScale": 4.0, "Weight": 0.5})
+        self.assertEqual(self.pixel("ui/deco.png"), ((2, 3), (141, 228, 255, 255)))
+        self.assertEqual(self.pixel("ui/btn.png"), ((3, 2), (200, 100, 50, 255)))
+        self.assertEqual((self.out / "fonts/n.ttf").read_bytes(), bytes([0, 1, 2]))
+        self.assertEqual((self.out / "ui/touch.ogg").read_bytes(), b"ffmpeg:RIFFsoun")
+        self.assertEqual((self.out / "intro/v.ogg").read_bytes(), b"ogg")
+
+    def test_entry_without_a_source_is_a_warning_not_a_failure(self):
+        self.add("FullPatch_000.zip", member(TEX, "1"), [texture("Deco", 7)])
+        warnings = self.extract({
+            "ui/none.png": {"type": "Texture2D", "name": "None", "bundle_prefix": TEX},
+            "ui/nosprite.png": {"type": "sprite", "atlas": "Common", "name": "B", "bundle_prefix": ATLAS},
+            "ui/gl.png": {"type": "Texture2D", "name": "Deco", "bundle_prefix": TEX, "source": "gl"},
+            "intro/none.ogg": {"type": "media", "name": "media/none.ogg"},
+            "ui/deco.png": {"type": "Texture2D", "name": "Deco", "bundle_prefix": TEX}})
+        self.assertEqual([(w["code"], w["detail"]) for w in warnings],
+                         [("shared_missing", rel) for rel in
+                          ("ui/none.png", "ui/nosprite.png", "ui/gl.png", "intro/none.ogg")])
+        self.assertTrue((self.out / "ui/deco.png").is_file())
+        self.assertFalse((self.out / "ui/none.png").exists())
+
+    def test_new_bundle_with_another_hash_is_found_by_prefix_and_name(self):
+        self.add("FullPatch_000.zip", member(TEX, "1"), [texture("Deco", 7, color=(10, 10, 10, 255))])
+        self.add("UpdatePatch_v2_000.zip", member(TEX, "f", "2026-12-20"),
+                 [texture("deco", 99, color=(20, 20, 20, 255))])
+        self.extract({"ui/deco.png": {"type": "Texture2D", "name": "Deco", "bundle_prefix": TEX}})
+        self.assertEqual(self.pixel("ui/deco.png")[1], (20, 20, 20, 255))
+
+    def test_texture_from_the_global_raw(self):
+        gl = self.tmp / "gl" / "bundles"
+        gl.mkdir(parents=True)
+        self.config = Config(self.raw, self.tmp / "gl", self.tmp, "ffmpeg", self.config.cache)
+        for digit, date, shade in (("1", "2024-11-18", 1), ("2", "2026-04-06", 2)):
+            cab = f"g{digit}"
+            self.contents[cab] = [texture("Logo", 5, color=(shade, 0, 0, 255))]
+            (gl / member(TEX, digit, date)).write_bytes(unityfs("CAB-" + cab))
+        self.extract({"ui/logo.png": {"type": "Texture2D", "name": "Logo", "bundle_prefix": TEX,
+                                      "source": "gl"}})
+        self.assertEqual(self.pixel("ui/logo.png")[1], (2, 0, 0, 255))
+
+    # ─── 손상 ───
+
+    def broken_zip(self):
+        (self.raw / "bundles" / "FullPatch_500.zip").write_bytes(b"not a zip")
+
+    def test_missing_asset_while_a_zip_is_unreadable_is_damage(self):
+        self.add("FullPatch_000.zip", member(TEX, "1"), [])
+        self.broken_zip()
+        with self.assertRaisesRegex(ValueError, "FullPatch_500.zip"):
+            self.extract({"ui/deco.png": {"type": "Texture2D", "name": "Deco", "bundle_prefix": TEX}})
+
+    def test_unreadable_new_bundle_under_a_used_prefix_is_damage(self):
+        self.add("FullPatch_000.zip", member(TEX, "1"), [texture("Deco", 7)])
+        with zipfile.ZipFile(self.raw / "bundles" / "UpdatePatch_v1_000.zip", "w") as zf:
+            zf.writestr(member(TEX, "2", "2026-12-20"), b"broken")
+        with self.assertRaisesRegex(ValueError, "UpdatePatch_v1_000.zip"):
+            self.extract({"ui/deco.png": {"type": "Texture2D", "name": "Deco", "bundle_prefix": TEX}})
+
+    def test_a_fallback_portrait_while_a_zip_is_unreadable_is_damage(self):
+        """앞선 후보가 읽지 못한 zip 에 있을 수 있으니, 다음 후보로 이전 아이콘을 덮지 않는다."""
+        self.lobby("CH0035_home", "1")
+        self.add("FullPatch_000.zip", member(PORTRAITS, "a"), [texture("NPC_Portrait_NP0035", 1)])
+        self.broken_zip()
+        with self.assertRaisesRegex(ValueError, "FullPatch_500.zip"):
+            self.extract({})
+
+    # ─── ffmpeg ───
+
+    def test_without_ffmpeg_only_what_needs_it_is_skipped(self):
+        self.add("FullPatch_000.zip", member(TEX, "1"), [texture("Deco", 7)])
+        self.lobby("Airi_home", "1")
+        (self.raw / "media").mkdir()
+        (self.raw / "media" / "v.ogg").write_bytes(b"ogg")
+        with mock.patch.object(shared.shutil, "which", return_value=None):
+            warnings = self.extract({
+                "ui/deco.png": {"type": "Texture2D", "name": "Deco", "bundle_prefix": TEX},
+                "ui/touch.ogg": {"type": "AudioClip", "name": "Touch", "bundle_prefix": TEX},
+                "intro/v.ogg": {"type": "media", "name": "media/v.ogg"},
+                "intro/t.mp4": {"type": "video", "member": "assets/Video/title.mp4", "apk": "a.apk"}})
+        self.assertEqual([w["code"] for w in warnings], ["ffmpeg_missing", "icon_missing"])
+        for text in ("ui/touch.ogg", "intro/t.mp4"):
+            self.assertIn(text, warnings[0]["detail"])
+        self.assertEqual(sorted(p.relative_to(self.out).as_posix() for p in self.out.rglob("*") if p.is_file()),
+                         ["intro/v.ogg", "ui/deco.png"])
+        self.assertEqual(self.ffmpeg_calls, [])
+
+    # ─── 오프닝 영상 ───
+
+    def package(self, video: bytes):
+        package = self.tmp / ".state" / "runtime" / "1.76.488433" / "Package"
+        package.mkdir(parents=True, exist_ok=True)
+        inner = io.BytesIO()
+        with zipfile.ZipFile(inner, "w") as zf:
+            zf.writestr("assets/Video/title.mp4", video)
+        with zipfile.ZipFile(package / "game.xapk", "w") as zf:
+            zf.writestr("a.apk", inner.getvalue())
+
+    def test_video_is_converted_only_when_its_source_changes(self):
+        video = {"type": "video", "member": "assets/Video/title.mp4", "apk": "a.apk"}
+        entries = {"loading/t.mp4": video, "intro/t.mp4": video}
+        self.package(b"hevc one")
+        self.assertEqual(self.extract(entries), [])
+        self.assertEqual(self.extract(entries), [])
+        self.assertEqual(len(self.ffmpeg_calls), 1)
+        self.assertEqual((self.out / "intro/t.mp4").read_bytes(), b"ffmpeg:hevc one")
+        self.package(b"hevc two")
+        self.extract(entries)
+        self.assertEqual(len(self.ffmpeg_calls), 2)
+        self.assertEqual((self.out / "loading/t.mp4").read_bytes(), b"ffmpeg:hevc two")
+
+    def test_missing_package_is_a_warning(self):
+        warnings = self.extract({"intro/t.mp4": {"type": "video", "member": "m", "apk": "a.apk"}})
+        self.assertEqual([(w["code"], w["detail"]) for w in warnings], [("shared_missing", "intro/t.mp4")])
+
+    # ─── 학생 아이콘 ───
+
+    def test_icons_follow_the_costume_table_and_the_player_keys(self):
+        for i, key in enumerate(("Aru_home", "Aru_newyear_home", "CH0358_home", "NewGirl_home", "CH0035_home",
+                                 "Ghost_home"), 1):
+            self.lobby(key, str(i))
+        self.table("MemoryLobbyExcel", [{"PrefabName": "LobbyAru", "CharacterId": 1},
+                                        {"PrefabName": "LobbyAru_newyear", "CharacterId": 2}])
+        self.table("CharacterExcel", [{"Id": 1, "CostumeGroupId": 10}, {"Id": 2, "CostumeGroupId": 20}])
+        self.table("CostumeExcel", [
+            {"CostumeGroupId": 10, "IsDefault": True, "TextureDir": "UIs/x/Student_Portrait_Aru",
+             "CollectionTexturePath": "UIs/y/Student_Portrait_Aru_Collection"},
+            {"CostumeGroupId": 20, "IsDefault": True, "TextureDir": "UIs/x/Student_Portrait_CH0240",
+             "CollectionTexturePath": "UIs/y/Student_Portrait_CH0240_Collection"}])
+        # 세로로 긴 초상은 가운데 정사각형을 쓴다: 위아래 끝의 파란 줄은 잘려 나간다
+        tall = Image.new("RGBA", (120, 140), (0, 0, 255, 255))
+        tall.paste(image((120, 120), (200, 0, 0, 255)), (0, 10))
+        collections = [FakeObject("Texture2D", n, i, SimpleNamespace(m_Name=n, image=tall)) for i, n in
+                       enumerate(("Student_Portrait_Aru_Collection", "Student_Portrait_CH0240_Collection",
+                                  "Student_Portrait_Ch0358_Collection"), 1)]
+        self.add("FullPatch_001.zip", member(COLLECTIONS, "b"), collections)
+        names = ["Student_Portrait_Aru", "Student_Portrait_Newgirl_Small", "NPC_Portrait_NP0035"]
+        self.add("FullPatch_000.zip", member(PORTRAITS, "a"),
+                 [texture(n, i, size=(8, 4)) for i, n in enumerate(names, 1)])
+        warnings = self.extract({})
+        self.assertEqual([(w["lobby"], w["code"]) for w in warnings], [("ghost_home", "icon_missing")])
+        index = json.loads((self.out / "students" / "icon_index.json").read_text(encoding="utf-8"))
+        self.assertEqual(index, {"aru": "Aru.webp", "aru_newyear": "CH0240.webp", "ch0358": "CH0358.webp",
+                                 "newgirl": "Newgirl_Small.webp", "ch0035": "NP0035.webp"})
+        for file in index.values():
+            self.assertEqual(self.pixel("students/" + file)[0], (120, 120), file)
+        red, green, blue, alpha = self.pixel("students/Aru.webp", (60, 1))[1]
+        self.assertTrue(red > 150 and blue < 80 and alpha == 255, (red, blue, alpha))
+        # 가로로 긴 작은 초상(대신 쓰는 것)은 자르지 않고 투명 여백을 둔다
+        self.assertEqual(self.pixel("students/NP0035.webp", (60, 1))[1][3], 0)
+
+
+class MatchTest(unittest.TestCase):
+    def test_bigger_source_of_the_same_shape_is_recorded_with_a_resize(self):
+        entry = {"type": "Texture2D", "name": "A"}
+        self.assertEqual(shared._match(entry, image((8, 4)), image((8, 4))), (0.0, entry))
+        self.assertEqual(shared._match(entry, image((16, 8)), image((8, 4))), (0.0, entry | {"resize": [8, 4]}))
+        self.assertEqual(shared._match(entry, image((8, 8)), image((8, 4))), (None, entry))
+        self.assertEqual(shared._match(entry, image((4, 2)), image((8, 4))), (None, entry))
+
+
+class SharedMapTest(unittest.TestCase):
+    def test_real_map_holds_names_only_and_no_tracked_file(self):
+        entries = json.loads((HERE / "shared_map.json").read_text(encoding="utf-8"))
+        tracked = {"ui/ui_i18n.json", "ui/ui_sprites_meta.json", "clickfx/clickFx.js", "clickfx/clickFx.css"}
+        self.assertEqual(tracked & entries.keys(), set())
+        for rel in ("ui/btn_circle.png", "ui/loading_arona.png", "loading/spinner.png", "intro/pv-a.ogg",
+                    "intro/title_h264.mp4", "spine_noise/tex_spine_scan_lines.png",
+                    "data/lobby_camera_config.json"):
+            self.assertIn(rel, entries)
+        for rel, entry in entries.items():
+            self.assertNotRegex(json.dumps(entry), r"_[0-9a-f]{32}|\.reference", rel)
+
+
+if __name__ == "__main__":
+    unittest.main()
