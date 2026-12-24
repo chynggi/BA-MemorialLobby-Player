@@ -3711,5 +3711,223 @@
     "missing": true,
     "reason": "정답지를 만든 도구의 대상 목록이다",
     "evidence": "renderer/app.js loadExtraMeshGeom 은 meshes 만 읽는다"
+  },
+  {
+    "file": "lobby_timeline_audio.json",
+    "key": "kayoko_home",
+    "path": [
+      "/cues/2/*",
+      "/cues/3/*",
+      "/cues/4/*",
+      "/cues/5"
+    ],
+    "reason": "음소거된 트랙의 큐 하나를 만들지 않아 뒤의 큐가 한 칸씩 당겨졌다. 게임에서도 소리가 나지 않고 플레이어도 음량 0 으로 재생한다",
+    "evidence": "assets-_mx-spinelobbies-kayoko_home-_mxdependency-timelines-2025-07-02_assets_all_377bb4fc9fb7ae652ac1232b4ae4a965.bundle MonoBehaviour(PlayableTrack) Sound path_id 5781615975844938204 m_Muted 1",
+    "count": 36
+  },
+  {
+    "file": "lobby_timeline_audio.json",
+    "key": [
+      "[!k]*",
+      "k[!a]*",
+      "ka[!y]*"
+    ],
+    "path": [
+      "/cues/*/clip/bundle",
+      "/cues/*/clips/*/bundle"
+    ],
+    "reason": "같은 효과음 SFX_Chime_FX_00 이 새 번들로 옮겨졌다. 클립 이름과 나머지 값은 같다",
+    "evidence": "prologdepengroup-assets-_mx-addressableasset-audio-_mxprolog-2026-08-09_assets_all_df1e10fc1ae2c0eb79954ac1c0ba7ec9.bundle AudioClip SFX_Chime_FX_00 path_id -4344412048184453493 길이 3.2054",
+    "count": 314
+  },
+  {
+    "file": "lobby_timeline_audio.json",
+    "key": [
+      "reizyo_home",
+      "shimiko_home",
+      "yuuka_home"
+    ],
+    "path": [
+      "/cues/*/clip/name",
+      "/cues/*/clips/*/name"
+    ],
+    "reason": "이름이 같고 내용이 다른 두 소리를 나누려고 우리만 path_id 를 붙인다. 정답지의 큐는 둘 다 같은 이름이라 한쪽 소리만 재생한다",
+    "evidence": "assets-_mx-characters-_mxcommon-_mxdependency-audio-2025-07-02_assets_all_102b2185980c4e7ff97359cceced5204.bundle AudioClip SFX_JSD_Slide_02_5996b580 path_id -2247321814854879872 길이 0.5613; prologgroup-assets-_mx-addressableasset-audio-sfx_common-_mxprolog-2025-07-02_assets_all_d164e47db9ad969490eafed3ac5f19c7.bundle AudioClip SFX_JSD_Slide_02_64cf9eb7 path_id -8533252021412716873 길이 0.4975",
+    "count": 12
+  },
+  {
+    "file": "lobby_timeline_audio.json",
+    "key": [
+      "[!k]*",
+      "k[!a]*",
+      "ka[!y]*"
+    ],
+    "path": "/cues/*/stereo_pan",
+    "reason": "정답지의 나중에 더한 로비에는 이 칸이 없다",
+    "evidence": "assets-_mx-spinelobbies-*-timelines TimeLineAudioController 의 AudioData.StereoPan",
+    "count": 61,
+    "only": "ours"
+  },
+  {
+    "file": "lobby_timeline_audio.json",
+    "key": [
+      "[!k]*",
+      "k[!a]*",
+      "ka[!y]*"
+    ],
+    "path": [
+      "/cues/*/clip/length_s",
+      "/cues/*/clips/*/length_s"
+    ],
+    "reason": "정답지를 만들 때 찾지 못한 소리(external_cab)라 길이가 비어 있다",
+    "evidence": "prologdepengroup-assets-_mx-addressableasset-audio-_mxprolog-2026-08-09_assets_all_df1e10fc1ae2c0eb79954ac1c0ba7ec9.bundle AudioClip SFX_Chime_FX_00 path_id -4344412048184453493 길이 3.2054 등 AudioClip.m_Length",
+    "count": 26
+  },
+  {
+    "file": "lobby_timeline_audio.json",
+    "key": [
+      "[!k]*",
+      "k[!a]*",
+      "ka[!y]*"
+    ],
+    "path": [
+      "/cues/*/clip/external_cab",
+      "/cues/*/clips/*/external_cab"
+    ],
+    "reason": "정답지를 만들 때 찾지 못한 소리의 표시다. 우리는 모두 찾았다",
+    "evidence": "lobby_timeline_audio.json 의 clip.resolved 가 모두 true",
+    "count": 26,
+    "only": "reference"
+  },
+  {
+    "file": "lobby_sfx_manifest.json",
+    "key": [
+      "*"
+    ],
+    "path": [
+      "/sha16",
+      "/sources"
+    ],
+    "reason": "정답지를 만든 도구의 기록이다. 플레이어는 이름만 읽는다(renderer/app.js playSfxClip)",
+    "evidence": "로비마다 따로 변환하므로 어느 로비의 무엇이 썼는지는 만들지 않는다",
+    "count": 1112,
+    "only": "reference"
+  },
+  {
+    "file": "lobby_sfx_manifest.json",
+    "key": "SFX_Chime_FX_00",
+    "path": "/bundle",
+    "reason": "같은 효과음이 새 번들로 옮겨졌다",
+    "evidence": "prologdepengroup-assets-_mx-addressableasset-audio-_mxprolog-2026-08-09_assets_all_df1e10fc1ae2c0eb79954ac1c0ba7ec9.bundle AudioClip SFX_Chime_FX_00 path_id -4344412048184453493 길이 3.2054"
+  },
+  {
+    "file": "lobby_sfx_manifest.json",
+    "key": [
+      "SFX_JSD_Slide_02",
+      "SFX_JSD_Slide_02_325a6fdd"
+    ],
+    "path": "",
+    "reason": "이름이 같고 내용이 다른 두 소리다. 우리는 둘 다 path_id 를 붙인 이름으로 만든다",
+    "evidence": "assets-_mx-characters-_mxcommon-_mxdependency-audio-2025-07-02_assets_all_102b2185980c4e7ff97359cceced5204.bundle AudioClip SFX_JSD_Slide_02_5996b580 path_id -2247321814854879872 길이 0.5613; prologgroup-assets-_mx-addressableasset-audio-sfx_common-_mxprolog-2025-07-02_assets_all_d164e47db9ad969490eafed3ac5f19c7.bundle AudioClip SFX_JSD_Slide_02_64cf9eb7 path_id -8533252021412716873 길이 0.4975",
+    "count": 2,
+    "missing": true
+  },
+  {
+    "file": "lobby_ambient.json",
+    "key": [
+      "AmbientAudioEvent_",
+      "AmbientAudioEvent_Beach_Night",
+      "AmbientAudioEvent_Computer",
+      "AmbientAudioEvent_ComputerRoom_L",
+      "AmbientAudioEvent_Dust",
+      "AmbientAudioEvent_Love",
+      "AmbientAudioEvent_Rattle",
+      "AmbientAudioEvent_SandStorm",
+      "AmbientAudioEvent_Shining",
+      "AmbientAudioEvent_Space",
+      "AmbientAudioEvent_Stream",
+      "AmbientAudioEvent_Urban_River",
+      "AmbientAudioEvent_Wind_High"
+    ],
+    "path": "",
+    "reason": "어느 로비도 쓰지 않는 환경음 이벤트다. 우리는 로비가 가리키는 것만 만든다",
+    "evidence": "정답지의 lobbies 와 JP 로비 290개의 SpineCharacter.ambientEvent 어디에도 없다",
+    "count": 13,
+    "missing": true
+  },
+  {
+    "file": "lobby_sfx_manifest.json",
+    "key": [
+      "BG_Space_Sound_L",
+      "UI_FX_BG_ComputerRoom_L",
+      "UI_FX_BG_Dust_L",
+      "UI_FX_BG_SandStorm_L",
+      "UI_FX_BG_Shining_L",
+      "UI_FX_BG_Stream_L",
+      "UI_FX_BG_Urban_River_L"
+    ],
+    "path": "",
+    "reason": "어느 로비도 쓰지 않는 환경음 이벤트의 소리다",
+    "evidence": "JP 로비 290개의 타임라인, ambientEvent, SoundKeys 어디에도 없다",
+    "count": 7,
+    "missing": true
+  },
+  {
+    "file": "lobby_ambient.json",
+    "key": [
+      "ch0320_home",
+      "ch0321_home",
+      "ch0322_home",
+      "ch0328_home",
+      "ch0368_home",
+      "ch0369_home",
+      "ch0379_home",
+      "ch0380_home"
+    ],
+    "path": "",
+    "reason": "정답지만 로비 키를 소문자로 적었다. 우리는 원래 대소문자의 키로 같은 값을 만들고 플레이어는 둘 다 찾는다(startLobbyAmbient)",
+    "evidence": "CH0320_home, CH0321_home, CH0322_home, CH0328_home, CH0368_home, CH0369_home, CH0379_home, CH0380_home 의 값이 정답지와 같다",
+    "count": 8,
+    "missing": true
+  },
+  {
+    "file": "lobby_ambient.json",
+    "key": "ch0252_home",
+    "path": "",
+    "reason": "환경음이 없는 로비라 빈 목록을 적지 않는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2026-09-30_assets_all_1303b785e1a3f3505bb762f436fa44e3.bundle SpineCharacter path_id -6291195152264827787 ambientEvent 가 비어 있다",
+    "missing": true
+  },
+  {
+    "file": "lobby_ambient.json",
+    "key": "unmatched",
+    "path": "",
+    "reason": "정답지를 만든 도구의 기록(빈 목록)이다",
+    "evidence": "renderer/app.js 는 읽지 않는다",
+    "missing": true
+  },
+  {
+    "file": "lobby_ambient.json",
+    "key": [
+      "AmbientAudioEvent_Alley_Evening_L",
+      "AmbientAudioEvent_Field_Day_Warm"
+    ],
+    "path": "/clip/resolved",
+    "reason": "정답지의 나중에 더한 이벤트에는 이 칸이 없다",
+    "evidence": "두 이벤트의 clip 을 모두 찾았다",
+    "count": 2,
+    "only": "ours"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": [
+      "CH999?_home",
+      "Momoi_home"
+    ],
+    "path": "/krMissing",
+    "reason": "우리만 만드는 칸이다. 한국어 파일이 없는 대사를 플레이어가 처음부터 일본어로 재생한다",
+    "evidence": "gl/android/raw/media/Audio/VOC_KR 에 KR_CH9996~9999.zip 이 없고, KR_Momoi.zip 에 momoi_memoriallobby_1.ogg 가 없다",
+    "count": 5,
+    "only": "ours"
   }
 ]

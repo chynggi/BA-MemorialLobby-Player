@@ -16,6 +16,8 @@ from unity import load_prefab
 FLAGS = ("Loop", "UseDefaultIntroMix", "UseDefaultOutroMix", "BlockInteractionOnPlay")
 NUMBERS = ("Track", "PlayMode", "FinishMode", "IntroMix", "OutroMix", "OutroStartOffset", "RandomTimingIntroDelayMode",
            "IntroDelayDuration", "RandomDelayMin", "RandomDelayMax", "AddRandomLoopMin", "AddRandomLoopMax")
+# 내용이 다른데 이름이 같은 AudioClip. 파일과 큐가 이름으로 이어지므로 path_id 를 붙여 나눈다
+CLASHING = {"SFX_JSD_Slide_02"}
 POOLS = {"idle": "idleClipPool", "baseRandom": "idleBaseRandomClipPool", "all": "spineClipPool"}
 
 
@@ -67,8 +69,16 @@ def pools(prefab) -> dict[str, list[str]] | None:
                    if (target := prefab.follow(body, pptr))] for name, field in POOLS.items()}
 
 
-def sound_keys(bundles, clips: list[Clip]) -> list[dict]:
-    """소리가 붙은 클립. 이벤트 하나에 AudioClip 은 하나다."""
+def audio_clip(ref, obj) -> dict:
+    """AudioClip 의 설명. name 이 assets/sfx/<name>.ogg 의 이름이다."""
+    name = obj.peek_name()
+    return {"name": f"{name}_{obj.path_id & 0xffffffff:08x}" if name in CLASHING else name,
+            "length_s": round(obj.read_typetree()["m_Length"], 4), "bundle": ref.member, "pid": obj.path_id,
+            "resolved": True}
+
+
+def sound_keys(bundles, clips: list[Clip], sounds: list | None = None) -> list[dict]:
+    """소리가 붙은 클립. 이벤트 하나에 AudioClip 은 하나다. sounds 를 주면 그 AudioClip 의 (번들, 객체)를 담는다."""
     rows = []
     for clip in sorted(clips, key=lambda c: c.tree["m_Name"]):
         owner, keys = clip.tree["m_Name"], []
@@ -78,13 +88,14 @@ def sound_keys(bundles, clips: list[Clip]) -> list[dict]:
             tree = event[1].read_typetree()
             data = tree["AudioData"]
             (pptr,) = data["AudioClips"]
-            ref, audio = bundles.require(*event, pptr, owner)
+            audio = bundles.require(*event, pptr, owner)
+            if sounds is not None:
+                sounds.append(audio)
             keys.append({"time": round(key["Time"], 4), "event_kind": bundles.class_name(*event),
                          "event_name": tree["m_Name"], "command": None, "group_id": data["GroupId"],
                          "volume": round(data["Volume"], 4), "pitch": round(data["Pitch"], 4),
                          "delay": round(data["Delay"], 4),
-                         "clip": {"name": audio.peek_name(), "length_s": round(audio.read_typetree()["m_Length"], 4),
-                                  "bundle": ref.member, "pid": audio.path_id, "resolved": True}})
+                         "clip": audio_clip(*audio)})
         if keys:
             rows.append({"lobby": bundles.lobby.key.lower(), "spine_clip": owner, "clip_name": clip.tree["ClipName"],
                          "track": clip.tree["Track"], "loop": clip.tree["Loop"], "play_mode": clip.tree["PlayMode"],

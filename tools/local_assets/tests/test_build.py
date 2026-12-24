@@ -72,7 +72,7 @@ def fake_extract(lobby, src, out):
     fragment = {"lobby_index.json": {lobby.key: {"body": order["body"]}},
                 "spine_page_family.json": {lobby.key.lower(): {"body": order["body"]}},
                 "lobby_bgm_mapping.csv": {lobby.key: {"prefab": lobby.key, "name": order["body"] + ', "x"'}}}
-    warning = tables._copy_kr(src, out, order["kr"], None) if "kr" in order else "없음" if order.get("warn") else None
+    warning = tables._copy_kr(src, out, order["kr"], None)[1] if "kr" in order else "없음" if order.get("warn") else None
     return fragment | ({"_warnings": {"kr_voice_missing": warning}} if warning else {})
 
 

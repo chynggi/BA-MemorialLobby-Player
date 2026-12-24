@@ -1945,8 +1945,10 @@ let voiceLang = (() => {
   try { return localStorage.getItem('ba_voiceLang') === 'kr' ? 'kr' : 'jp'; }
   catch { return 'jp'; }
 })();
+// 目前大廳沒有 KR 檔的語音（本機轉檔寫在 schedule.krMissing）：直接用 JP，不必先等 404。
+let krMissing = new Set();
 function voiceUrl(folder, name) {
-  const f = (voiceLang === 'kr') ? folder.replace(/^JP_/, 'KR_') : folder;
+  const f = (voiceLang === 'kr' && !krMissing.has(name)) ? folder.replace(/^JP_/, 'KR_') : folder;
   return assetUrl(`assets/voice/${f}/${name}.${audioExt}`);
 }
 // 音訊格式選擇（iOS WebKit 不播 ogg）：ogg 優先（現有行為不變），
@@ -7058,7 +7060,12 @@ async function mixVoicePcm(timeline, duration) {
   for (const e of timeline) {
     if (e.start >= duration || !currentLobbyVoiceFolder) continue;
     try {
-      const buf = await fetchRetry(voiceUrl(currentLobbyVoiceFolder, e.voiceId.toLowerCase())).then(r => r.arrayBuffer());
+      const name = e.voiceId.toLowerCase();
+      const load = (url) => fetchRetry(url).then(r => r.arrayBuffer());
+      const buf = await load(voiceUrl(currentLobbyVoiceFolder, name)).catch((err) => {
+        if (voiceLang !== 'kr') throw err;
+        return load(withAudioExt(assetUrl(`assets/voice/${currentLobbyVoiceFolder}/${name}.ogg`)));   // KR 缺檔 → JP
+      });
       const ab = await offline.decodeAudioData(buf);
       const src = offline.createBufferSource();
       src.buffer = ab;
@@ -10001,6 +10008,7 @@ async function loadLobby(name) {
     currentLobbyVoiceFolder = sch?.voiceFolder || null;
     voiceSkip.clear();
     for (const m of sch?.missingMedia || []) voiceSkip.add(m);
+    krMissing = new Set(sch?.krMissing || []);
     validVoices = new Set((VOICE_INDEX[sch?.characterId] || []).map(f => f.toLowerCase().replace(/\.ogg$/, '')));
     spine.state.addListener({
       event: onAnimationEvent,

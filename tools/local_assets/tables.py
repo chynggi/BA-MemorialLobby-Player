@@ -164,16 +164,18 @@ def _write(folder: Path, files: dict[str, bytes]) -> None:
         (folder / name).write_bytes(data)
 
 
-def _copy_kr(src, out: Path, voice: str, jp) -> str | None:
-    """한국어 음성을 복사한다. 없는 것이 있으면 그 이름을 돌려준다. 원본 자체가 없으면 build.py 가 알린다."""
+def _copy_kr(src, out: Path, voice: str, jp) -> tuple[list[str], str | None]:
+    """한국어 음성을 복사한다. (일본어로만 있는 파일, 경고). 원본 자체가 없다는 경고는 build.py 가 한다."""
     files = src.voices(f"KR_{voice}.zip", "kr", "memoriallobby")
     if files is None:
         if not src.gl_raw:
-            return None
+            return list(jp or ()), None
         japanese = src.media(f"media/Audio/VOC_JP/JP_{voice}.zip", "kr")     # 콜라보 캐릭터
-        return f"KR_{voice}.zip 없음: " + ("일본어 음성만 제공" if japanese else "아직 글로벌 서버 데이터에 없음")
+        reason = "일본어 음성만 제공" if japanese else "아직 글로벌 서버 데이터에 없음"
+        return list(jp or ()), f"KR_{voice}.zip 없음: {reason}"
     _write(out / "voice" / f"KR_{voice}", files)
-    return ", ".join(sorted(set(jp or ()) - files.keys())) or None
+    missing = sorted(set(jp or ()) - files.keys())
+    return missing, ", ".join(missing) or None
 
 
 def _copy_titles(src, out: Path, voice: str) -> list[str]:
@@ -212,8 +214,9 @@ def extract(lobby, src, out: Path) -> dict[str, dict]:
     titles = _copy_titles(src, out, voice) if voiced else []
     if voiced and files is None:
         warnings["jp_voice_missing"] = f"JP_{voice}.zip 없음"
-    if voiced and (missing := _copy_kr(src, out, voice, files)):
-        warnings["kr_voice_missing"] = missing
+    kr_missing, detail = _copy_kr(src, out, voice, files) if voiced else ([], None)
+    if detail:
+        warnings["kr_voice_missing"] = detail
 
     # 표
     tables = _Tables(src)
@@ -285,6 +288,8 @@ def extract(lobby, src, out: Path) -> dict[str, dict]:
             "skel": f"{lobby.key}/{index_path(skel).removeprefix('./')}", "characterId": voice,
             "voiceFolder": f"JP_{voice}" if voiced else None, "voiceFolderExists": files is not None,
             "voiceAnimations": sum("voice" in a for a in schedule.values()),
-            "missingMedia": sorted(set(spoken) - set(files or ())), "animations": schedule}},
+            "missingMedia": sorted(set(spoken) - set(files or ())), "animations": schedule,
+            # 플레이어가 없는 한국어 파일을 먼저 찾느라 대사가 늦어지지 않게 한다
+            **({"krMissing": [name.removesuffix(".ogg") for name in kr_missing]} if kr_missing else {})}},
         **({"_warnings": warnings} if warnings else {}),
     }

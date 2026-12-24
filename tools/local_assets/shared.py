@@ -14,6 +14,7 @@ extract_shared(src, out) 는 shared_map.json 의 {출력 경로: 원본 이름} 
   {"type": "video", "apk", "member"}                       패키지(xapk) 안의 영상 → H.264
   {"type": "media", "name"}                                raw 폴더의 파일 그대로
   {"type": "typetree", "name", "bundle_prefix"}            MonoBehaviour 의 필드를 JSON 으로
+  {"type": "mixer", "name", "bundle_prefix"}               AudioMixer 의 BGM 음량(music_bus)
   {"type": "apkfont", "apk", "name"}                       패키지 안의 글꼴(Font 이름으로 찾는다)
 """
 import argparse
@@ -49,9 +50,11 @@ MIX_PARTIAL = "clip_mix_partial"            # INTRO_MIX 를 만들 때 읽지 �
 ICON_SIZE = (120, 120)
 VIDEO_ARGS = ["-an", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
               "-movflags", "+faststart"]
-AUDIO_ARGS = ["-c:a", "libvorbis", "-q:a", "5"]
+# bitexact: 같은 소리를 여러 로비가 변환해도 파일이 같다(ogg 의 일련번호가 난수가 아니다)
+AUDIO_ARGS = ["-c:a", "libvorbis", "-q:a", "5", "-fflags", "+bitexact", "-flags:a", "+bitexact"]
 NEEDS_FFMPEG = ("video", "AudioClip")
 APK_FONT_SIZE = range(3 << 20, (30 << 20) + 1)      # 일본어 글꼴이 든 파일의 크기. 이 밖은 열지 않는다
+SNAPSHOTS = ("DefaultMix", "LobbySpine")             # renderer/app.js bgmActiveGain 이 고르는 것
 LENGTH_TOLERANCE = 0.01                             # 소리 길이(초)
 
 
@@ -61,6 +64,24 @@ def _run_ffmpeg(ffmpeg: str, source: Path, args: list[str], target: Path) -> Non
                             capture_output=True, text=True, encoding="utf-8", errors="replace")
     if result.returncode:
         raise ValueError(f"ffmpeg 변환 실패 {target.name}: {result.stderr.strip()[-500:]}")
+
+
+def write_audio(ffmpeg: str, clip, target: Path) -> None:
+    """AudioClip 객체 → ogg."""
+    with tempfile.TemporaryDirectory() as temp:
+        source = Path(temp) / "clip.wav"
+        source.write_bytes(next(iter(clip.read().samples.values())))
+        _run_ffmpeg(ffmpeg, source, AUDIO_ARGS, target)
+
+
+def music_bus(mixer: dict) -> dict:
+    """AudioMixer → 로비 BGM 이 지나는 Music Bus 의 스냅샷별 음량(dB). 이름은 0 으로 끝나는 문자열의 나열이다."""
+    constant = mixer["m_MixerConstant"]
+    names = lambda key: bytes(constant[key]).decode("utf-8").split("\0")
+    index = constant["groups"][names("groupNameBuffer").index("Music Bus")]["volumeIndex"]
+    volumes = {name: snapshot["values"][index]
+               for name, snapshot in zip(names("snapshotNameBuffer"), constant["snapshots"])}
+    return {"music_bus": {"volume_index": index, "snapshots_db": {n: volumes[n] for n in SNAPSHOTS}}}
 
 
 # ─── 원본 읽기 ───
@@ -203,6 +224,11 @@ def _write(assets: _Assets, entry: dict, target: Path, ffmpeg: str | None) -> bo
         fields = {k: v for k, v in found[1].read_typetree().items() if not k.startswith("m_")}
         target.write_text(json.dumps(fields, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         return True
+    if kind == "mixer":
+        found = assets.object("AudioMixerController", entry)
+        if found:
+            target.write_text(json.dumps(music_bus(found[1].read_typetree())), encoding="utf-8")
+        return bool(found)
     if kind in ("Texture2D", "sprite"):
         image = assets.image(entry)
         if image is None:
@@ -212,14 +238,10 @@ def _write(assets: _Assets, entry: dict, target: Path, ffmpeg: str | None) -> bo
     found = assets.object(kind, entry)
     if not found:
         return False
-    data = found[1].read()
     if kind == "Font":
-        target.write_bytes(bytes(data.m_FontData or b""))
+        target.write_bytes(bytes(found[1].read().m_FontData or b""))
     else:
-        with tempfile.TemporaryDirectory() as temp:
-            source = Path(temp) / "clip.wav"
-            source.write_bytes(next(iter(data.samples.values())))
-            _run_ffmpeg(ffmpeg, source, AUDIO_ARGS, target)
+        write_audio(ffmpeg, found[1], target)
     return True
 
 
@@ -347,9 +369,12 @@ BGM = {"type": "media", "name": "media/Prologue/Audio/Videos/pv-a.ogg"}
 # 게임의 로비 카메라 설정. 플레이어는 data/lobby_camera_config.json 을 읽는다
 CAMERA = {"type": "typetree", "name": "LobbyCameraConfigPP",
           "bundle_prefix": "assets-_mx-spinelobbies-_mxcommon-_mxdependency-assets-"}
+MIXER = {"type": "mixer", "name": "MasterMixer",
+         "bundle_prefix": "prologgroup-assets-_mx-addressableasset-audio-audiomixer-_mxprolog-"}
 # 정답지와 견주지 않고 그대로 넣는 것. 오프닝은 index.html 이 loading/ 을, main.js 의 intro-media 가 intro/ 를 읽는다
 FIXED = {"loading/title_h264.mp4": VIDEO, "intro/title_h264.mp4": VIDEO,
-         "loading/pv-a.ogg": BGM, "intro/pv-a.ogg": BGM, "data/lobby_camera_config.json": CAMERA}
+         "loading/pv-a.ogg": BGM, "intro/pv-a.ogg": BGM, "data/lobby_camera_config.json": CAMERA,
+         "data/lobby_bgm_mixer.json": MIXER}
 # 한국어 인게임 글꼴(경기천년제목)은 글로벌판의 것, 일본어 인게임 글꼴(신고)은 JP 패키지의 것이다
 _KR_FONT = {"type": "Font", "bundle_prefix": "prologdepengroup-assets-_mx-uis-_mxcommon-_mxprolog-",
             "source": "gl"}

@@ -69,7 +69,8 @@ COSMETIC = (
     ("students_data.csv", r"/name_kr", "", r"\([^()]*\)$"),                       # 우리만 붙이는 의상 표기
     # 번들 이름 끝의 해시는 안드로이드판(정답지)과 PC 판이 다르다
     ("control_windows.json", r".*/(prefab_)?bundle", r"_\d+\.bundle$", r"_[0-9a-f]{32}\.bundle$"),
-    ("lobby_soundkeys.json", r".*/bundle", r"_\d+\.bundle$", r"_[0-9a-f]{32}\.bundle$"),
+    *((name, r".*/bundle", r"_\d+\.bundle$", r"_[0-9a-f]{32}\.bundle$") for name in (
+        "lobby_soundkeys.json", "lobby_timeline_audio.json", "lobby_ambient.json", "lobby_sfx_manifest.json")),
 )
 ABSENT = "<없음>"                # 한쪽에만 있는 값의 자리 표시
 ONLY = {"ours": "ref", "reference": "got"}          # 패턴의 only → 비어 있어야 하는 쪽

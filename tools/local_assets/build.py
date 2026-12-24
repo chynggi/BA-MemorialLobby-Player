@@ -43,6 +43,7 @@ from dataclasses import astuple, dataclass, field
 from datetime import datetime
 from pathlib import Path
 
+import audio
 import clips
 import compare
 import interaction
@@ -57,13 +58,13 @@ from sources import Config, Lobby, Sources, load_config, replace_file
 
 HERE = Path(__file__).resolve().parent
 CURATED = HERE / "curated.json"
-CONVERTER_VERSION = 10      # 추출 규칙을 바꾸거나 추출기를 더하면 올린다: 모든 로비를 다시 변환한다
+CONVERTER_VERSION = 11      # 추출 규칙을 바꾸거나 추출기를 더하면 올린다: 모든 로비를 다시 변환한다
 JOBS = 4
 WARNINGS = "_warnings"
 MIX_KEPT = "clip_mix_kept"  # 읽지 못한 로비가 있어 이전 clip_intro_mix.json 을 그대로 둔 경고
 RUN_FILES = {".local.json", "local_report.json"}    # 실행마다 새로 쓰는 변환기 전용 이름. 늘 내 파일로 본다
 EXTRACTORS = (spine.extract, spine.water_queue, interaction.extract, tables.extract, clips.extract, timeline.extract,
-              post.extract, particles.extract, mesh.extract)
+              post.extract, particles.extract, mesh.extract, audio.extract)
 
 # 조각 이름 → 그 항목들이 놓일 바깥 경로. 한 파일에 항목 묶음이 둘이면 "파일:묶음" 으로 나눈다.
 LAYOUT: dict[str, tuple[str, ...]] = {
@@ -113,6 +114,10 @@ LAYOUT: dict[str, tuple[str, ...]] = {
     "lobby_extra_mesh.json": ("lobbies",),
     "lobby_extra_mesh_geom.json": ("meshes",),
     "lobby_extra_mesh_mats.json": ("lobbies",),
+    "lobby_timeline_audio.json": ("lobbies",),
+    "lobby_ambient.json": ("lobbies",),
+    "lobby_ambient.json:events": ("events",),
+    "lobby_sfx_manifest.json": (),
 }
 
 
@@ -556,9 +561,9 @@ def raw_version(raw_dir: Path) -> str | None:
 
 
 def _fingerprint(src: Sources, lobby: Lobby, used) -> str:
-    """변환기 버전, 로비, 로비가 쓴 원본. 아직 안 쓴 번들이라도 로비 그룹에 새로 생기면 달라진다."""
+    """변환기 버전, ffmpeg 유무, 로비, 로비가 쓴 원본. 아직 안 쓴 번들이라도 로비 그룹에 새로 생기면 달라진다."""
     group = ("group", lobby.group)
-    value = [CONVERTER_VERSION, astuple(lobby), src.fingerprint({group, *map(tuple, used)})]
+    value = [CONVERTER_VERSION, bool(shutil.which(src.ffmpeg)), astuple(lobby), src.fingerprint({group, *map(tuple, used)})]
     return hashlib.sha256(json.dumps(value).encode()).hexdigest()
 
 

@@ -255,12 +255,15 @@ class TablesTest(unittest.TestCase):
         fragment = self.extract()
         self.assertEqual(fragment["_warnings"], {"kr_voice_missing":
                                                  "KR_CH0999.zip 없음: 아직 글로벌 서버 데이터에 없음"})
+        self.assertEqual(fragment["lobby_voice_schedule.json"]["CH0999_home"]["krMissing"], list(VOICES))
         self.assertEqual([f for f in self.files() if f.startswith("voice/")],
                          [f"voice/JP_CH0999/{name}.ogg" for name in VOICES])
         before = self.src.fingerprint(used := sorted(self.src.used))
         self.write_zip(kr, VOICES[1:])                      # 나중에 받으면 다시 변환할 근거가 생긴다
         self.assertNotEqual(self.src.fingerprint(used), before)
-        self.assertEqual(self.extract()["_warnings"], {"kr_voice_missing": VOICES[0] + ".ogg"})
+        fragment = self.extract()
+        self.assertEqual(fragment["_warnings"], {"kr_voice_missing": VOICES[0] + ".ogg"})
+        self.assertEqual(fragment["lobby_voice_schedule.json"]["CH0999_home"]["krMissing"], list(VOICES[:1]))
 
     def test_character_with_japanese_voice_only_is_told_apart_from_an_unreleased_one(self):
         """콜라보 캐릭터는 글로벌 서버에도 일본어 음성만 있다."""

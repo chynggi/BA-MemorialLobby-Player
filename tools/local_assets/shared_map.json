@@ -246,6 +246,11 @@
   "name": "FX_TEX_Triangle_02_1",
   "bundle_prefix": "assets-_mx-effectsfreezed-texture-_mxdependency-textures-"
  },
+ "data/lobby_bgm_mixer.json": {
+  "type": "mixer",
+  "name": "MasterMixer",
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-audio-audiomixer-_mxprolog-"
+ },
  "data/lobby_camera_config.json": {
   "type": "typetree",
   "name": "LobbyCameraConfigPP",
