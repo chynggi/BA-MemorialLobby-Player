@@ -15727,7 +15727,8 @@ function tickLobbyParticles(dt) {
         sepRotY = rotOLAt(d.rotationOLy, t, p.age, p.gradU);
       }
       let aMul = colAlphaAt(d.colorOverLifetime, t, p.gradU);
-      let rgb = colRgbAt(d.colorOverLifetime, t, p.gradU, p.rgb);
+      // 유니티는 시작 색과 수명 색을 채널별로 곱한다(alpha는 아래에서 baseAlpha와 곱한다).
+      let rgb = colRgbAt(d.colorOverLifetime, t, p.gradU, [1, 1, 1]).map((v, j) => v * p.rgb[j]);
       // ColorBySpeedModule（ch0318 Dust_01_B／_B_1）：速度→顏色梯度（range=[lo,hi]
       // 速度區間）。速度取本地單位/秒（與 ClampVelocity 同一幀），梯度 max 側為真值。
       if (d.colorBySpeed) {

@@ -417,7 +417,7 @@ export function particleView(sys, p) {
     sepY = rotationOverLifetime(d.rotationOLy, t, p.age, p.gradU);
   }
   const col = colorOverLifetime(d, t, p.gradU, sys.rng);
-  let rgb = col.rgb ? col.rgb : p.rgb;
+  let rgb = col.rgb ? col.rgb.map((v, j) => v * p.rgb[j]) : p.rgb;
   let a = col.a;
   const cb = colorBySpeed(d, p.speedNow);
   if (cb.rgbMul) rgb = [rgb[0] * cb.rgbMul[0], rgb[1] * cb.rgbMul[1], rgb[2] * cb.rgbMul[2]];
