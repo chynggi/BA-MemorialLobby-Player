@@ -522,12 +522,21 @@ class Sources:
         return self._hashes.get(name)
 
     def damage(self, lobby: Lobby, used) -> set[str]:
-        """읽지 못한 번들 가운데 이 로비의 것, 그리고 지난 변환이 쓴 것."""
+        """읽지 못한 번들 가운데 이 로비의 것과 used 가 닿은 것.
+
+        읽기 오류가 있는 동안에는 used 가운데 지금 없는 번들과 풀리지 않는 CAB 도 넣는다.
+        zip 을 처음 읽는 것이면 무엇을 잃었는지 몰라, 없어진 것이 손상 때문인지 가릴 수 없다.
+        """
         def touches(kind: str, name: str, lost: str) -> bool:
             return kind == "member" and lost == name or kind == "prefix" and lost.startswith(name)
-        return {lost for lost in self.lost
-                if (m := SPINE_MEMBER.search(lost)) and m["group"] == lobby.group
-                or any(touches(kind, name, lost) for kind, name in used)}
+        found = {lost for lost in self.lost
+                 if (m := SPINE_MEMBER.search(lost)) and m["group"] == lobby.group
+                 or any(touches(kind, name, lost) for kind, name in used)}
+        if self.errors:
+            # 'cab-' 가 아닌 이름은 엔진 내장 파일이라 번들에 없는 것이 정상이다
+            found |= {name for kind, name in used if kind == "member" and name not in self._zip_of
+                      or kind == "cab" and name.startswith("cab-") and name not in self._cabs}
+        return found
 
     def has_name(self, lobby: Lobby) -> bool:
         """textassets 에서 폴더 이름을 읽어 키의 대소문자를 아는지."""

@@ -11,6 +11,7 @@
 
 assets/.build/
   state.json       owned: 변환기가 쓴 파일 전부. 여기 없는 파일은 지우거나 덮어쓰지 않는다.
+                   지우면 이전 결과 가운데 내용이 달라질 파일은 남의 파일로 보여 덮어쓰지 않는다.
                    lobbies: {키: {hash, used, files, swap}}. hash 가 비면 교체가 끝나지 않은 것이다.
   fragments/       로비별 조각. 변환하지 않은 로비도 여기서 읽어 합친다.
   tmp/             쓰는 중인 파일 (시작할 때 비운다)
@@ -44,6 +45,7 @@ CURATED = HERE / "curated.json"
 CONVERTER_VERSION = 1       # 추출 규칙을 바꾸거나 추출기를 더하면 올린다: 모든 로비를 다시 변환한다
 JOBS = 4
 WARNINGS = "_warnings"
+RUN_FILES = {".local.json", "local_report.json"}    # 실행마다 새로 쓰는 변환기 전용 이름. 늘 내 파일로 본다
 EXTRACTORS = (spine.extract, spine.water_queue, interaction.extract)
 
 # 조각 이름 → 그 항목들이 놓일 바깥 경로. 한 파일에 항목 묶음이 둘이면 "파일:묶음" 으로 나눈다.
@@ -118,8 +120,11 @@ def remove(path: Path) -> None:
             path.unlink(missing_ok=True)
 
 
-def replace_trees(pairs: list[tuple[Path, Path]], commit) -> None:
+def replace_trees(pairs: list[tuple[Path, Path]], commit, committed=lambda: False) -> None:
     """(tmp, dst) 를 모두 바꾼 뒤 commit() 을 부른다. 도중에 실패하면 전부 되돌린다.
+
+    다만 committed() 가 참이면 기록이 이미 디스크에 있으므로 되돌리지 않는다. commit 이 기록을 남긴
+    직후에 끊겨도 기록과 파일이 어긋나지 않는다. 남은 .old 는 다음 시작 때 지운다.
 
     dst→dst.old, tmp→dst 순서이고, .old 는 commit 뒤에만 지운다. 그래서 commit 전에 꺼지면
     .old 가 온전한 이전 결과다.
@@ -132,6 +137,8 @@ def replace_trees(pairs: list[tuple[Path, Path]], commit) -> None:
             replace_file(tmp, dst)
         commit()
     except BaseException:
+        if committed():
+            raise
         for tmp, dst in reversed(pairs):
             if not tmp.exists() and dst.exists():
                 replace_file(dst, tmp)
@@ -178,15 +185,17 @@ class Output:
     def __init__(self, assets: Path):
         self.assets, self.work = assets, assets / ".build"
         self.tmp, self.fragments = self.work / "tmp", self.work / "fragments"
+        self.state = self.work / "state.json"
         self.lobbies: dict[str, dict] = {}
         self.owned: set[str] = set()
-        state = self.work / "state.json"
-        if state.exists():
+        if self.state.exists():
             try:
-                saved = json.loads(state.read_text(encoding="utf-8"))
+                saved = json.loads(self.state.read_text(encoding="utf-8"))
                 self.lobbies, self.owned = saved["lobbies"], set(saved["owned"])
             except (ValueError, KeyError) as e:
-                print(f"[경고] 상태 파일을 읽을 수 없어 전부 다시 변환합니다: {state} ({e})", file=sys.stderr)
+                print(f"[경고] 상태 파일을 읽을 수 없어 전부 다시 변환합니다: {self.state} ({e})",
+                      file=sys.stderr)
+        self.owned |= RUN_FILES
         self.tmp.mkdir(parents=True, exist_ok=True)
         self._recover()
         for leftover in self.tmp.iterdir():
@@ -219,13 +228,17 @@ class Output:
 
     def save_state(self) -> None:
         replace_file(self._temp_json({"owned": sorted(self.owned), "lobbies": self.lobbies}),
-                     self.work / "state.json")
+                     self.state)
 
     def _refuse_foreign(self, temp: Path, dst: Path) -> None:
-        if dst.exists() and dst.relative_to(self.assets).as_posix() not in self.owned \
-                and not _same(temp, dst):
-            raise FileExistsError(f"변환기가 만들지 않은 파일이라 덮어쓰지 않았습니다: {dst} "
-                                  "(옮기거나 지운 뒤 다시 실행하세요)")
+        rel = dst.relative_to(self.assets)
+        if dst.exists() and rel.as_posix() not in self.owned and not _same(temp, dst):
+            raise FileExistsError(
+                f"변환기가 만든 기록이 없는 파일이라 덮어쓰지 않았습니다: {dst}\n"
+                "       직접 넣은 파일이면 다른 곳으로 옮기세요. "
+                f"변환 기록({self.state})을 잃었다면 이전 변환 결과도 이렇게 보입니다. "
+                f"그때는 {self.assets / rel.parts[0]} 에 직접 넣은 파일이 없는지 보고 "
+                "그 폴더를 지운 뒤 다시 실행하세요.")
 
     def publish(self, values: dict[str, object]) -> list[str]:
         """{assets 기준 경로: JSON 값} 을 쓴다. 바꾸지 못한 파일의 오류를 돌려준다."""
@@ -302,11 +315,16 @@ class Output:
             self.lobbies[key] = {"hash": fingerprint, "used": used, "files": sorted(files), "swap": swap}
             self.save_state()
 
+        def committed() -> bool:        # 교체 전에 hash 를 비워 저장했으므로, 차 있으면 commit 이 끝났다
+            saved = json.loads(self.state.read_text(encoding="utf-8"))
+            return bool(saved["lobbies"][key]["hash"])
+
         try:
             replace_trees([*((tree / f, self.assets / f) for f in sorted(folders)),
-                           (self._temp_json(fragment), self.fragment_path(key))], commit)
+                           (self._temp_json(fragment), self.fragment_path(key))], commit, committed)
         except BaseException:
-            self.lobbies[key] = pending
+            if not committed():
+                self.lobbies[key] = pending
             raise
         if not any(old_path(self.assets / rel).exists() for rel in swap):
             self.lobbies[key]["swap"] = []      # 다음 저장 때 적힌다
@@ -391,7 +409,7 @@ def _fingerprint(src: Sources, lobby: Lobby, used) -> str:
 def _blocked(src: Sources, lobby: Lobby, used) -> str | None:
     """원본을 다 읽지 못해 이 로비를 변환하면 안 되는 이유."""
     if lost := src.damage(lobby, used):
-        zips = [str(e) for e in src.errors if lost & set(e.lost)]
+        zips = [str(e) for e in src.errors if lost & set(e.lost)] or map(str, src.errors)
         return "읽지 못한 원본이 있어 이전 결과를 유지합니다: " + "; ".join(zips)
     if not src.has_name(lobby):
         return "textassets 번들이 없어 로비 이름을 알 수 없습니다"
@@ -436,6 +454,8 @@ def _plan(src: Sources, out: Output, only: list[str] | None, force: bool, report
 def _install(out: Output, src: Sources, lobby: Lobby, tree: Path, result: dict, report: Report) -> None:
     if "error" in result:
         return report.fail(lobby.key, result["error"])
+    if reason := _blocked(src, lobby, result["used"]):      # 이번에 처음 한 조회까지 넣어 다시 본다
+        return report.fail(lobby.key, reason)
     try:
         out.install(lobby.key, tree, result["fragment"], result["used"],
                     _fingerprint(src, lobby, result["used"]))

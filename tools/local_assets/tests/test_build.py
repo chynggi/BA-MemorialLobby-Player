@@ -8,11 +8,13 @@ import io
 import json
 import os
 import shutil
+import signal
 import struct
 import sys
 import tempfile
 import unittest
 import zipfile
+from concurrent.futures import Executor, Future
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -48,8 +50,14 @@ def fake_extract(lobby, src, out):
     """원본 폴더의 <로비>.json 지시대로 파일을 쓰고 조각을 돌려준다."""
     order = json.loads((src.raw / f"{lobby.key}.json").read_text(encoding="utf-8"))
     os.close(tempfile.mkstemp(prefix=lobby.key + ".", dir=src.raw / "calls")[0])
-    src.resolve(BundleRef("", ""), SimpleNamespace(externals=[SimpleNamespace(path="x/CAB-shader")]),
-                {"m_FileID": 1, "m_PathID": 1})
+    for cab in ("CAB-shader", *order.get("cabs", ())):
+        src.resolve(BundleRef("", ""), SimpleNamespace(externals=[SimpleNamespace(path="x/" + cab)]),
+                    {"m_FileID": 1, "m_PathID": 1})
+    if "find" in order:
+        src.find_asset("Texture2D", "없음", order["find"])
+    for ref in src.bundles(lobby.group, "textures"):
+        with contextlib.suppress(Exception):    # 머리말뿐인 번들이라 열리지는 않지만, 연 기록은 남는다
+            src.load(ref)
     for name in (f"spine/{lobby.key}/page.png", f"scene/{lobby.key}/bg.png", "common/shared.png"):
         (out / name).parent.mkdir(parents=True, exist_ok=True)
         (out / name).write_text("shared" if "shared" in name else order["body"], encoding="utf-8")
@@ -58,6 +66,18 @@ def fake_extract(lobby, src, out):
     fragment = {"lobby_index.json": {lobby.key: {"body": order["body"]}},
                 "spine_page_family.json": {lobby.key.lower(): {"body": order["body"]}}}
     return fragment | ({"_warnings": {"kr_voice_missing": "없음"}} if order.get("warn") else {})
+
+
+class InlinePool(Executor):
+    """작업을 제출한 자리에서 바로 돌린다. 중단 지점을 하나씩 훑는 시험에서 프로세스 시작 시간을 없앤다."""
+
+    def __init__(self, _workers, initializer, initargs):
+        initializer(*initargs)
+
+    def submit(self, fn, *args):
+        future = Future()
+        future.set_result(fn(*args))
+        return future
 
 
 class BuildTest(unittest.TestCase):
@@ -195,6 +215,34 @@ class BuildTest(unittest.TestCase):
         self.assertEqual((report.unchanged, report.failed), (["A_home"], ["B_home"]))
         self.assertEqual(self.calls(), [])
 
+    def test_new_lookup_that_hits_damage_fails_after_conversion(self):
+        """지난 변환에는 없던 조회가 손상된 번들에 닿으면, 만든 결과를 버린다."""
+        self.run_build()
+        before = self.snapshot()
+        broken = SHADER_NEW.replace("shaders-", "effectsfreezed-")
+        self.write_zip("UpdatePatch_v1_000.zip", {broken: b"broken"})
+        for lookup in ({"cabs": ["CAB-extra"]}, {"find": "effectsfreezed-"}):
+            with self.subTest(lookup):
+                self.order("A_home", body="v2", **lookup)
+                report = self.run_build(force=True)
+                self.assertEqual((report.converted, report.failed, report.exit_code),
+                                 (["B_home"], ["A_home"], 1))
+                self.assertIn("UpdatePatch_v1_000.zip", report.details["A_home"])
+                self.assertEqual(self.snapshot(), before)
+
+    def test_damaged_zip_with_lost_index_does_not_rebuild_from_older_bundles(self):
+        self.write_zip("UpdatePatch_v1_000.zip",
+                       {bundle("b_home", "textures", "8"): unityfs("CAB-b2")})
+        self.run_build()
+        before = self.snapshot()
+        (self.assets / ".build" / "index.json").unlink()
+        (self.raw / "bundles" / "UpdatePatch_v1_000.zip").write_bytes(b"PK\x03\x04 half")
+        self.order("B_home", body="v2")
+        report = self.run_build()
+        self.assertEqual((report.unchanged, report.failed, report.exit_code), (["A_home"], ["B_home"], 1))
+        self.assertIn("UpdatePatch_v1_000.zip", report.details["B_home"])
+        self.assertEqual(self.snapshot(), before)
+
     def test_unattributed_corrupt_zip_is_named_and_exits_one(self):
         (self.raw / "bundles" / "UpdatePatch_v9_000.zip").write_bytes(b"PK\x03\x04 half")
         report = self.run_build()
@@ -248,37 +296,55 @@ class BuildTest(unittest.TestCase):
     # ─── 중단 ───
 
     def test_interrupt_leaves_old_files_readable(self):
+        """교체마다 그 직전과 직후에 끊어 보고, 평범한 다음 실행이 새 결과로 끝나는지 본다."""
         self.run_build()
-        before = self.snapshot()
         self.order("A_home", body="v2")
-        real, count, total = os.replace, 0, 0
+        self.write_zip("UpdatePatch_v1_000.zip",
+                       {bundle("a_home", "textures", "9", "2026-12-20"): unityfs("CAB-new")})
+        with contextlib.redirect_stderr(io.StringIO()):
+            build.Sources(self.config)                  # 색인은 미리 만들어 둔다
+        base = self.tmp / "base"
+        shutil.copytree(self.assets, base)
+        self.addCleanup(signal.signal, signal.SIGINT, signal.getsignal(signal.SIGINT))
+        pool = mock.patch.object(build, "ProcessPoolExecutor", InlinePool)
+        pool.start()
+        self.addCleanup(pool.stop)
+        real, count = os.replace, 0
 
-        def counting(src, dst):
+        def interrupting(src, dst):
             nonlocal count
             count += 1
-            if count == stop:
+            if (count, after) == (stop, False):
                 raise KeyboardInterrupt
-            return real(src, dst)
+            real(src, dst)
+            if (count, after) == (stop, True):
+                raise KeyboardInterrupt
 
-        # 교체마다 한 번씩 그 직전에 끊어 본다
-        for stop in range(1, 40):
-            count = 0
-            with mock.patch("os.replace", counting):
-                try:
-                    self.run_build(["A_home"], force=True)
+        for after in (False, True):
+            for stop in range(1, 60):
+                with self.subTest(after=after, stop=stop):
+                    shutil.rmtree(self.assets)
+                    shutil.copytree(base, self.assets)
+                    count = 0
+                    with mock.patch("os.replace", interrupting):
+                        try:
+                            self.run_build()
+                        except KeyboardInterrupt:
+                            pass
+                    for path in (self.assets / "data").glob("*.json"):
+                        json.loads(path.read_text(encoding="utf-8"))
+                    pages = {(self.assets / name).read_text() for name in
+                             ("spine/A_home/page.png", "scene/A_home/bg.png")}
+                    self.assertEqual(len(pages), 1)     # 반만 바뀐 로비가 없다
+                    self.assertEqual((self.assets / "spine/B_home/page.png").read_text(), "v1")
+                    self.assertEqual(self.run_build().exit_code, 0)
+                    self.assertEqual((self.assets / "spine/A_home/page.png").read_text(), "v2")
+                    self.assertEqual(self.table("lobby_index.json"),
+                                     {"A_home": {"body": "v2"}, "B_home": {"body": "v1"}})
+                    self.assertEqual(list(self.assets.rglob("*.old")), [])
+                if count < stop:                        # 더 끊을 교체가 없다
                     break
-                except KeyboardInterrupt:
-                    total += 1
-            for path in (self.assets / "data").glob("*.json"):
-                json.loads(path.read_text(encoding="utf-8"))
-            now = self.snapshot()
-            bodies = {now[f"{d}/A_home/{f}"] for d, f in (("spine", "page.png"), ("scene", "bg.png"))}
-            self.assertEqual(len(bodies), 1, stop)          # 반만 바뀐 로비가 없다
-            self.assertEqual(now["spine/B_home/page.png"], before["spine/B_home/page.png"])
-        self.assertGreater(total, 8)
-        self.assertEqual(self.table("lobby_index.json")["A_home"], {"body": "v2"})
-        self.assertEqual(self.run_build().converted, [])
-        self.assertEqual(list(self.assets.rglob("*.old")), [])
+            self.assertGreater(stop, 10)
 
     def test_power_loss_between_renames_is_recovered(self):
         """되돌릴 틈도 없이 꺼진 상태를 만들고, 다음 실행이 이전 결과를 되살리는지 본다."""
@@ -286,7 +352,7 @@ class BuildTest(unittest.TestCase):
         before = self.snapshot()
         self.order("A_home", body="v2")
 
-        def power_loss(pairs, commit):
+        def power_loss(pairs, _commit, _committed):
             (_, first), (_, second) = pairs[:2]
             os.replace(first, build.old_path(first))
             os.replace(pairs[0][0], first)
@@ -367,9 +433,35 @@ class BuildTest(unittest.TestCase):
 
     def test_lost_state_adopts_identical_files(self):
         self.run_build()
+        for name in (".local.json", "local_report.json"):       # 시각이 다른 지난 실행의 파일
+            path = self.assets / name
+            path.write_text(json.dumps({**json.loads(path.read_text(encoding="utf-8")),
+                                        "convertedAt": "2020-01-01T00:00:00+09:00"}), encoding="utf-8")
         shutil.rmtree(self.assets / ".build")
         report = self.run_build()
         self.assertEqual((report.converted, report.failed), (["A_home", "B_home"], []))
+        self.assertEqual((report.errors, report.exit_code), ([], 0))
+        for name in (".local.json", "local_report.json"):
+            self.assertNotIn("2020-01-01", (self.assets / name).read_text(encoding="utf-8"))
+
+    def test_lost_state_and_changed_source_explains_the_way_out(self):
+        self.run_build()
+        before = self.snapshot()
+        shutil.rmtree(self.assets / ".build")
+        self.order("A_home", body="v2")
+        for _ in range(2):
+            report = self.run_build()
+            self.assertEqual((report.failed, report.exit_code), (["A_home"], 1))
+            self.assertEqual(self.snapshot(), before)
+            for message in (report.details["A_home"], report.errors[0]):
+                self.assertIn("state.json", message)
+                self.assertIn("지운 뒤 다시 실행", message)
+            self.assertIn(str(self.assets / "data"), report.errors[0])
+        for folder in ("spine", "scene", "data"):               # 안내대로 한다
+            shutil.rmtree(self.assets / folder)
+        report = self.run_build()
+        self.assertEqual((report.converted, report.exit_code), (["A_home", "B_home"], 0))
+        self.assertEqual(self.table("lobby_index.json")["A_home"], {"body": "v2"})
 
 
 class ReplaceTreeTest(unittest.TestCase):

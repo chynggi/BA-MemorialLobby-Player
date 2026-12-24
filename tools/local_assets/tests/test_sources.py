@@ -171,6 +171,16 @@ class IndexTest(TempRawTest):
                 src = Sources(self.config)
             self.assertEqual(src.lost, {CH_TEXT_2})
 
+    def test_missing_inputs_count_as_damage_only_while_something_is_unreadable(self):
+        used = [("member", "gone.bundle"), ("cab", "cab-gone"), ("cab", "cab-old"),
+                ("cab", "unity default resources")]        # 엔진 내장 파일은 번들에 없는 것이 정상이다
+        src = Sources(self.config)
+        self.assertEqual(src.damage(src.lobbies()[0], used), set())
+        (self.raw / "bundles" / "UpdatePatch_v3_000.zip").write_bytes(b"PK\x03\x04 half")
+        with contextlib.redirect_stderr(io.StringIO()):
+            src = Sources(self.config)
+        self.assertEqual(src.damage(src.lobbies()[0], used), {"gone.bundle", "cab-gone"})
+
     def test_missing_library_is_not_a_damaged_bundle(self):
         with mock.patch("sources._cab_names", side_effect=ImportError("lz4")):
             with self.assertRaises(ImportError):
