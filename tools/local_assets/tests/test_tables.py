@@ -194,6 +194,14 @@ class TablesTest(unittest.TestCase):
             "bgm_filename": "Theme_07.ogg"}})
         self.assertNotIn("_warnings", fragment)
 
+    def test_known_costume_tags_reach_the_korean_name(self):
+        """compare.py 는 우리만 붙이는 표기를 세지 않으므로, 표기가 사라지는 것은 여기서 잡는다."""
+        for name, tag in (("아루(새해)", "(새해)"), ("세나(사복)", "(사복)"), ("호시노(무장)", "(무장)")):
+            with self.subTest(name=name):
+                self.write_tables(LocalizeEtcExcel=[TABLES["LocalizeEtcExcel"][0],
+                                                    {**TABLES["LocalizeEtcExcel"][1], "NameKr": name}])
+                self.assertEqual(self.extract()["students_data.csv"]["ch0999"]["name_kr"], "구 나인" + tag)
+
     def test_student_without_a_costume_has_no_tag(self):
         self.write_tables(LocalizeEtcExcel=[TABLES["LocalizeEtcExcel"][0], {"Key": 6, "NameJp": "ナイン", "NameKr": "나인"}])
         student = self.extract()["students_data.csv"]["ch0999"]

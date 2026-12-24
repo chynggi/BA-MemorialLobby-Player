@@ -134,13 +134,18 @@ class PatternTest(unittest.TestCase):
         self.assertEqual(self.compare(self.entry("*", ["/y"], 2)), (0, 2, 2, 1))
 
     def test_line_breaks_of_introductions_are_not_compared_but_text_is(self):
-        def unresolved(file, path, ref, got):
-            nest = lambda value: {"1": {path: {"kr": value}}}
+        def unresolved(file, path, ref, got, lang="jp"):
+            nest = lambda value: {"1": {path: {lang: value}}}
             return compare_tables(file, nest(ref), nest(got), [])["unresolved"]
         profiles = "char_profiles.json"
         self.assertEqual(unresolved(profiles, "introduction", "하나.\n\n\r둘 셋", "하나.\n\n둘\n 셋"), 0)
         self.assertEqual(unresolved(profiles, "introduction", "하나.\n\n\r둘 셋", "하나.\n\n둘셋"), 1)
         self.assertEqual(unresolved(profiles, "introduction", "하나.\n\n\r둘", "하나.\n\n넷"), 1)
+        # 한국어는 정답지에만 있는 \r 말고는 줄바꿈도 같아야 한다
+        for got, expected in (("하나.\n\n둘 셋", 0), ("하나.\n둘 셋", 1), ("하나.\n\n둘\n 셋", 1),
+                              ("하나.\n둘\n 셋", 1), ("하나.\n\n\r둘 셋\r", 1)):
+            with self.subTest(kr=got):
+                self.assertEqual(unresolved(profiles, "introduction", "하나.\n\n\r둘 셋", got, "kr"), expected)
         self.assertEqual(unresolved(profiles, "hobby", "하나\n", "하나"), 1)
         self.assertEqual(unresolved("f.json", "introduction", "하나\n", "하나"), 1)
 

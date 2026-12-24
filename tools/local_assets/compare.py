@@ -60,7 +60,8 @@ IGNORED_KEYS = {"_meta", "tw_en_kr", *IGNORED_LANGS, *(f"name_{lang}" for lang i
 CHINESE_COLUMNS = {"students_data.csv": ("/full_name", "/name", "/skin_name")}     # 이름은 언어 중립이지만 중국어 값
 # (파일, 경로 정규식, 정답지에서 지울 부분, 결과에서 지울 부분): 지운 뒤 같은 문자열은 차이로 세지 않는다
 COSMETIC = (
-    ("char_profiles.json", r"/introduction/(kr|jp)", r"[\r\n]", r"[\r\n]"),       # 줄바꿈 위치와 \r
+    ("char_profiles.json", r"/introduction/kr", r"\r", ""),                        # 글로벌판 표에만 있는 \r
+    ("char_profiles.json", r"/introduction/jp", r"[\r\n]", r"[\r\n]"),            # 정답지는 옛 줄바꿈 위치
     ("lobby_voice_schedule.json", r"/animations/.+/voice/\d+/name", r"^.*/", ""),  # 손으로 적은 이름의 앞 경로
     ("students_data.csv", r"/name_kr", "", r"\([^()]*\)$"),                       # 우리만 붙이는 의상 표기
 )
