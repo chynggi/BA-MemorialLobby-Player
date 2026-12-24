@@ -2477,6 +2477,13 @@
   },
   {
     "file": "char_profiles.json",
+    "key": "20000",
+    "path": "/introduction/jp",
+    "reason": "정답지에만 '発明している。' 뒤에 공백이 있다",
+    "evidence": "LocalizeCharProfileExcel CharacterId=20000 ProfileIntroductionJp 에는 그 자리에 공백이 없다"
+  },
+  {
+    "file": "char_profiles.json",
     "key": "*",
     "path": "/krCharacterVoice",
     "count": 272,
@@ -2484,20 +2491,15 @@
     "evidence": "LocalizeCharProfileExcel 296행 모두 CharacterVoiceKr 이 CharacterVoiceJp 와 같다"
   },
   {
-    "file": "char_profiles.json",
-    "key": "*",
-    "path": "/introduction/kr",
-    "count": 238,
-    "reason": "정답지(글로벌판 표)에만 \\r 이 있고 나머지는 같다",
-    "evidence": "LocalizeCharProfileExcel ProfileIntroductionKr 에는 \\r 이 없다"
-  },
-  {
-    "file": "char_profiles.json",
-    "key": "*",
-    "path": "/introduction/jp",
-    "count": 54,
-    "reason": "줄바꿈 위치만 다르다. 정답지는 옛 줄바꿈이다",
-    "evidence": "LocalizeCharProfileExcel ProfileIntroductionJp (1.75·1.76 표가 같다)"
+    "file": "lobby_voice_schedule.json",
+    "key": [
+      "CH0172_home", "CH0173_home", "CH0174_home", "CH0246_home", "CH0247_home", "CH0303_home", "CH0344_home",
+      "CH0345_home", "CH0346_home", "CH0347_home", "CH0348_home", "CH0355_home", "CH0356_home", "Erika_home"
+    ],
+    "path": "/skel",
+    "count": 14,
+    "reason": "정답지를 손으로 적어 skel 에 폴더가 없다",
+    "evidence": "정답지의 skel 에만 / 가 없다. 본체는 spinelobbies-<로비>-_mxdependency-textassets 번들에 있다"
   },
   {
     "file": "lobby_voice_schedule.json",
@@ -2505,9 +2507,39 @@
       "CH0172_home", "CH0173_home", "CH0174_home", "CH0246_home", "CH0247_home", "CH0303_home", "CH0344_home",
       "CH0345_home", "CH0346_home", "CH0347_home", "CH0348_home", "CH0355_home", "CH0356_home", "Erika_home"
     ],
-    "path": "/*",
-    "count": 580,
-    "reason": "정답지를 손으로 적었다: 음성 있는 애니메이션뿐이고 duration·timelines 가 0 이다. 음성 시각과 이름은 앞 경로 말고는 같다",
+    "path": [
+      "/animations/*/duration", "/animations/*/timelines"
+    ],
+    "count": 178,
+    "reason": "정답지를 손으로 적어 값이 모두 0 이다",
+    "evidence": "각 로비의 본체 skel (spinelobbies-<로비>-_mxdependency-textassets 번들)의 애니메이션 목록·길이·이벤트"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": [
+      "CH0172_home", "CH0173_home", "CH0174_home", "CH0246_home", "CH0247_home", "CH0303_home", "CH0344_home",
+      "CH0345_home", "CH0346_home", "CH0347_home", "CH0348_home", "CH0355_home", "CH0356_home", "Erika_home"
+    ],
+    "path": [
+      "/animations/Cloud_00_R", "/animations/Dev/Dev_EyeClose/Dev_EyeClose_Default",
+      "/animations/Dev/Dev_EyeClose/Dev_EyeClose_Default2",
+      "/animations/Dev/Dev_EyeClose/Dev_EyeClose_Default_S",
+      "/animations/Dev/Dev_EyeClose/Dev_EyeClose_Default_S2",
+      "/animations/Dev/Dev_EyeClose/Dev_EyeClose_Default_S3",
+      "/animations/Dev/Dev_EyeClose/Dev_EyeClose_Default_S4", "/animations/Dev/Dev_EyeClose/Eye_highlight",
+      "/animations/Dummy", "/animations/Ear_L_01_R", "/animations/Ear_L_02_R", "/animations/Ear_R_01_R",
+      "/animations/Eye_Close", "/animations/Eye_Close_01", "/animations/Idle_01", "/animations/Idle_01_R",
+      "/animations/Idle_01_R2", "/animations/Idle_Light_01_R", "/animations/Idle_Light_02_R",
+      "/animations/Idle_R_01", "/animations/LookEnd_01_A", "/animations/LookEnd_01_M", "/animations/Look_01_M",
+      "/animations/Look_02_M", "/animations/Pat2_01_M", "/animations/Pat2_02_M", "/animations/PatEnd2_01_M",
+      "/animations/PatEnd_01_A", "/animations/PatEnd_01_M", "/animations/Pat_01_M", "/animations/Pat_02_M",
+      "/animations/Smok_00_R", "/animations/Start_Idle_01", "/animations/Talk_01_A", "/animations/Talk_02_A",
+      "/animations/Talk_03_A", "/animations/Talk_04_A", "/animations/Talk_05_A", "/animations/Talk_06_A",
+      "/animations/Talk_07_A", "/animations/TouchEnd_01_M", "/animations/Touch_01_M", "/animations/Touch_02_M",
+      "/animations/Touch_End_01_M", "/animations/water_drop_01_R"
+    ],
+    "count": 263,
+    "reason": "정답지를 손으로 적어 음성 없는 애니메이션이 빠졌다",
     "evidence": "각 로비의 본체 skel (spinelobbies-<로비>-_mxdependency-textassets 번들)의 애니메이션 목록·길이·이벤트"
   },
   {
@@ -2515,17 +2547,53 @@
     "key": [
       "CH0060_home", "CH0184_home", "Fuuka_home", "Momoi_home", "Shigure_home", "Wakamo_home"
     ],
-    "path": "/*",
-    "count": 137,
+    "path": [
+      "/skel", "/voiceAnimations"
+    ],
+    "count": 12,
     "reason": "정답지가 본체가 아니라 배경 skel 을 읽었다",
     "evidence": "정답지의 skel 필드: CH0060_home/CH0060BG_home/CH0060BG_home.skel, CH0184_home/CH0184_00/CH0184_00.skel, Fuuka_home/Fuuka_Scene/Fuuka_Scene.skel, Momoi_home/Momoi_Scene/Momoi_Scene.skel, Shigure_home/Shigure_00/Shigure_00.skel, Wakamo_home/Wakamo_Scene_0/Wakamo_Scene_0.skel"
   },
   {
-    "file": "students_data.csv",
-    "key": "*",
-    "path": "/name_kr",
-    "count": 126,
-    "reason": "정답지의 한국어 이름에는 의상 표기가 없다. 일본어 이름처럼 붙인다(컨트롤러 Ruling N)",
-    "evidence": "LocalizeEtcExcel NameKr (예: 우라와 하나코(수영복) ← 하나코(수영복))"
+    "file": "lobby_voice_schedule.json",
+    "key": [
+      "CH0060_home", "CH0184_home", "Fuuka_home", "Momoi_home", "Wakamo_home"
+    ],
+    "path": [
+      "/animations/Idle_01/duration", "/animations/Idle_01/timelines", "/animations/Start_Idle_01/duration",
+      "/animations/Start_Idle_01/timelines"
+    ],
+    "count": 10,
+    "reason": "정답지가 본체가 아니라 배경 skel 을 읽었다: 같은 이름의 애니메이션이라도 길이와 타임라인이 다르다",
+    "evidence": "정답지의 skel 필드: CH0060_home/CH0060BG_home/CH0060BG_home.skel, CH0184_home/CH0184_00/CH0184_00.skel, Fuuka_home/Fuuka_Scene/Fuuka_Scene.skel, Momoi_home/Momoi_Scene/Momoi_Scene.skel, Shigure_home/Shigure_00/Shigure_00.skel, Wakamo_home/Wakamo_Scene_0/Wakamo_Scene_0.skel"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": [
+      "CH0060_home", "CH0184_home", "Fuuka_home", "Momoi_home", "Shigure_home", "Wakamo_home"
+    ],
+    "path": [
+      "/animations/Dummy", "/animations/Idle_01", "/animations/LookEnd_01_A", "/animations/LookEnd_01_M",
+      "/animations/Look_01_A", "/animations/Look_01_M", "/animations/PatEnd_01_A", "/animations/PatEnd_01_M",
+      "/animations/Pat_01_A", "/animations/Pat_01_M", "/animations/Set_full", "/animations/Start_Idle_01",
+      "/animations/Start_Idle_02", "/animations/Talk_01_A", "/animations/Talk_01_M", "/animations/Talk_02_A",
+      "/animations/Talk_02_M", "/animations/Talk_03_A", "/animations/Talk_03_M", "/animations/Talk_04_A",
+      "/animations/Talk_04_M", "/animations/Talk_05_A", "/animations/Talk_05_M", "/animations/Train_00_R"
+    ],
+    "count": 111,
+    "reason": "정답지가 본체가 아니라 배경 skel 을 읽었다: 본체에만 있는 애니메이션이다",
+    "evidence": "정답지의 skel 필드: CH0060_home/CH0060BG_home/CH0060BG_home.skel, CH0184_home/CH0184_00/CH0184_00.skel, Fuuka_home/Fuuka_Scene/Fuuka_Scene.skel, Momoi_home/Momoi_Scene/Momoi_Scene.skel, Shigure_home/Shigure_00/Shigure_00.skel, Wakamo_home/Wakamo_Scene_0/Wakamo_Scene_0.skel"
+  },
+  {
+    "file": "lobby_voice_schedule.json",
+    "key": [
+      "Fuuka_home", "Shigure_home"
+    ],
+    "path": [
+      "/animations/Start_Idle_00", "/animations/Start_Idle_1", "/animations/bub", "/animations/smok"
+    ],
+    "count": 4,
+    "reason": "정답지가 본체가 아니라 배경 skel 을 읽었다: 배경에만 있는 애니메이션이다",
+    "evidence": "정답지의 skel 필드: CH0060_home/CH0060BG_home/CH0060BG_home.skel, CH0184_home/CH0184_00/CH0184_00.skel, Fuuka_home/Fuuka_Scene/Fuuka_Scene.skel, Momoi_home/Momoi_Scene/Momoi_Scene.skel, Shigure_home/Shigure_00/Shigure_00.skel, Wakamo_home/Wakamo_Scene_0/Wakamo_Scene_0.skel"
   }
 ]

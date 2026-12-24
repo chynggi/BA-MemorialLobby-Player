@@ -526,7 +526,9 @@ class Sources:
             return sorted(m for m in self._zip_of if m.startswith(name))
         if kind == "media":
             path = self._media_path(name)
-            if not path or not path.exists():
+            if not path:
+                return "원본 폴더 없음"     # 폴더를 지정하면 파일이 없더라도 경고가 달라진다
+            if not path.exists():
                 return None
             return [[p.name, p.stat().st_size, p.stat().st_mtime_ns]
                     for p in (sorted(path.iterdir()) if path.is_dir() else [path])]

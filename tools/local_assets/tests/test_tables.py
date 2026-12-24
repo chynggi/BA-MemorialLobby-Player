@@ -186,6 +186,7 @@ class TablesTest(unittest.TestCase):
         profile = fragment["char_profiles.json"]["10999"]
         self.assertEqual((profile["introduction"], profile["statusMessage"], profile["characterVoice"]),
                          ({"jp": "紹介", "kr": "소개"}, {}, {"jp": "声優"}))
+        self.assertNotIn("krCharacterVoice", profile)       # 표의 값은 일본 성우다
         self.assertEqual(fragment["char_profiles.json:byAlias"],
                          {"ch0999": 10999, "nine_swimsuit": 10999, "nineswimsuit": 10999})
         self.assertEqual(fragment["lobby_bgm_mapping.csv"], {"lobbych0999": {

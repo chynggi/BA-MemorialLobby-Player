@@ -129,9 +129,37 @@ class PatternTest(unittest.TestCase):
         self.assertEqual(self.compare({**self.entry("*", "/x", 2), "file": "g.json"}), (0, 2, 2, 0))
         self.assertEqual(self.compare(self.entry("gone_*", "", 2)), (0, 2, 2, 1))
 
+    def test_path_may_be_a_list(self):
+        self.assertEqual(self.compare(self.entry("*", ["/x", "/none"], 2)), (2, 0, 2, 0))
+        self.assertEqual(self.compare(self.entry("*", ["/y"], 2)), (0, 2, 2, 1))
+
+    def test_line_breaks_of_introductions_are_not_compared_but_text_is(self):
+        def unresolved(file, path, ref, got):
+            nest = lambda value: {"1": {path: {"kr": value}}}
+            return compare_tables(file, nest(ref), nest(got), [])["unresolved"]
+        profiles = "char_profiles.json"
+        self.assertEqual(unresolved(profiles, "introduction", "하나.\n\n\r둘 셋", "하나.\n\n둘\n 셋"), 0)
+        self.assertEqual(unresolved(profiles, "introduction", "하나.\n\n\r둘 셋", "하나.\n\n둘셋"), 1)
+        self.assertEqual(unresolved(profiles, "introduction", "하나.\n\n\r둘", "하나.\n\n넷"), 1)
+        self.assertEqual(unresolved(profiles, "hobby", "하나\n", "하나"), 1)
+        self.assertEqual(unresolved("f.json", "introduction", "하나\n", "하나"), 1)
+
+    def test_voice_name_prefix_is_not_compared_but_the_name_and_time_are(self):
+        table = lambda name, t=1.0: {"A_home": {"animations": {"talk/Talk_01_M": {"voice": [{"name": name, "t": t}]}}}}
+        for name, t, expected in (("A_1", 1.0, 0), ("A_2", 1.0, 1), ("A_1", 1.5, 1), ("Other/A_1", 1.0, 1)):
+            with self.subTest(name=name, t=t):
+                self.assertEqual(compare_tables("lobby_voice_schedule.json", table("Sound/A_1"), table(name, t),
+                                                [])["unresolved"], expected)
+
+    def test_costume_tag_we_add_to_korean_names_is_not_compared_but_the_name_is(self):
+        row = lambda name: {"CH0001": {"name_kr": name}}
+        for got, expected in (("하나코(수영복)", 0), ("하나(수영복)", 1), ("", 1)):
+            with self.subTest(got=got):
+                self.assertEqual(compare_tables("students_data.csv", row("하나코"), row(got), [])["unresolved"], expected)
+
     def test_bad_patterns_are_refused(self):
         for bad in (self.entry("*", "*", 2), self.entry("*", "/*", 2), self.entry("*", "", 2, missing=True),
-                    self.entry("a", "/x", 0), self.entry("a", "/x", True), self.entry("a", "/x", 2, reason=""),
+                    self.entry("*", ["/x", "*"], 2), self.entry("a", "/*", 2), self.entry("a", "/x", 0), self.entry("a", "/x", True), self.entry("a", "/x", 2, reason=""),
                     {k: v for k, v in self.entry(["a"], "/x", 1).items() if k != "count"}):
             with self.subTest(bad), self.assertRaises(ValueError):
                 check_known([bad])

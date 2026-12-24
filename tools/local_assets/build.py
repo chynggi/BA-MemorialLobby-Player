@@ -592,8 +592,7 @@ def _finish(cfg: Config, out: Output, report: Report, version: str | None) -> No
              "convertedAt": datetime.now().astimezone().isoformat(timespec="seconds")}
     report.errors += out.publish({f"data/{name}": value for name, value in files.items()})
     report.errors += out.publish({".local.json": {"schema": 1, **stamp, "lobbies": list(fragments),
-                                                  "warnings": [{"lobby": w["lobby"], "code": w["code"]}
-                                                               for w in report.warnings]}})
+                                                  "warnings": report.warnings}})
     report.errors += out.publish({"local_report.json": {
         **stamp, "exitCode": report.exit_code, "converted": report.converted, "unchanged": report.unchanged,
         "failed": report.details, "errors": report.errors, "warnings": report.warnings,

@@ -244,6 +244,8 @@ class IndexTest(TempRawTest):
             prints.append(src.fingerprint(used))
         self.assertEqual(len(set(prints)), len(prints))
         self.assertEqual((src.media("media/a.ogg"), src.fingerprint(used)), (file, prints[-1]))
+        with_gl = Sources(Config(self.raw, self.tmp, self.tmp, "ffmpeg", self.config.cache))
+        self.assertNotEqual(with_gl.fingerprint(used), prints[-1])      # 원본이 없는 것과 파일이 없는 것은 다르다
 
 
 def real_config() -> Config | None:

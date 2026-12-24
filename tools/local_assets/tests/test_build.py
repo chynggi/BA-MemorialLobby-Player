@@ -28,6 +28,7 @@ sys.path.insert(0, str(HERE))
 
 import build  # noqa: E402
 import compare  # noqa: E402
+import tables  # noqa: E402
 from sources import BundleRef, Config  # noqa: E402
 
 GROUPS = {"a_home": "A_home", "b_home": "B_home"}
@@ -71,7 +72,8 @@ def fake_extract(lobby, src, out):
     fragment = {"lobby_index.json": {lobby.key: {"body": order["body"]}},
                 "spine_page_family.json": {lobby.key.lower(): {"body": order["body"]}},
                 "lobby_bgm_mapping.csv": {lobby.key: {"prefab": lobby.key, "name": order["body"] + ', "x"'}}}
-    return fragment | ({"_warnings": {"kr_voice_missing": "없음"}} if order.get("warn") else {})
+    warning = tables._copy_kr(src, out, order["kr"], None) if "kr" in order else "없음" if order.get("warn") else None
+    return fragment | ({"_warnings": {"kr_voice_missing": warning}} if warning else {})
 
 
 class InlinePool(Executor):
@@ -233,6 +235,21 @@ class BuildTest(unittest.TestCase):
         self.assertIn("gl_raw_dir", report.warnings[0]["detail"])
         self.assertEqual(report.exit_code, 0)
 
+    def test_setting_or_clearing_gl_raw_updates_warnings_without_force(self):
+        """글로벌판에 KR zip 이 없는 로비도, 글로벌판 원본을 켜고 끄면 경고가 바뀌어야 한다."""
+        self.order("A_home", body="v1", kr="CH0999")
+        on, off = self.config, replace(self.config, gl_raw_dir=None)
+        per_lobby = {"lobby": "A_home", "code": "kr_voice_missing",
+                     "detail": "KR_CH0999.zip 없음: 아직 글로벌 서버 데이터에 없음"}
+        for config, converted, lobbies in ((off, ["A_home", "B_home"], [""]), (on, ["A_home"], ["A_home"]),
+                                           (off, ["A_home"], [""]), (off, [], [""])):
+            with self.subTest(gl=bool(config.gl_raw_dir)):
+                self.config = config
+                report = self.run_build()
+                self.assertEqual((report.converted, [w["lobby"] for w in report.warnings]), (converted, lobbies))
+                if config is on:
+                    self.assertEqual(report.warnings, [per_lobby])
+
     def test_failed_lobby_keeps_previous_output(self):
         self.run_build()
         before = self.snapshot()
@@ -330,7 +347,8 @@ class BuildTest(unittest.TestCase):
             report = self.run_build()
             self.assertEqual(report.exit_code, 0)
             local = json.loads((self.assets / ".local.json").read_text(encoding="utf-8"))
-            self.assertEqual(local["warnings"], [{"lobby": "A_home", "code": "kr_voice_missing"}])
+            self.assertEqual(local["warnings"],
+                             [{"lobby": "A_home", "code": "kr_voice_missing", "detail": "없음"}])
             saved = json.loads((self.assets / "local_report.json").read_text(encoding="utf-8"))
             self.assertEqual(saved["warnings"],
                              [{"lobby": "A_home", "code": "kr_voice_missing", "detail": "없음"}])

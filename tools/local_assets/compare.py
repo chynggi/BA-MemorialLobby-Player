@@ -12,7 +12,8 @@
   missing     결과에 없는 항목 수
 known_diffs.json 항목은 {file, key, path, reason, evidence} 이며 reason·evidence 가 비면 오류다.
 정답지에만 있는 항목은 "path": "" 와 "missing": true 를 함께 적어야 면제된다(known 으로 센다).
-한 원인이 여러 차이를 만들면 "count" 를 더해 패턴으로 적는다. 이때 key(하나 또는 목록)와 path 는 glob 이다.
+한 원인이 여러 차이를 만들면 "count" 를 더해 패턴으로 적는다. 이때 key 와 path 는 glob 하나 또는 그 목록이다.
+글로브의 * 는 / 도 넘으므로, 그 아래 값까지 면제하지 않으려면 path 를 목록으로 적는다.
 맞는 차이의 수가 count 와 다르면 아무것도 면제하지 않고 실제 수를 출력하며 실패한다(--module 은 더 많을 때만).
 """
 import argparse
@@ -21,6 +22,7 @@ import fnmatch
 import importlib
 import json
 import math
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -56,6 +58,12 @@ WRAPPERS = ("lobbies", "halls", "profiles", "byAlias", "meshes", "events")
 IGNORED_LANGS = {"en", "tw", "cn"}      # 한국어와 일본어만 만든다
 IGNORED_KEYS = {"_meta", "tw_en_kr", *IGNORED_LANGS, *(f"name_{lang}" for lang in IGNORED_LANGS)}   # tw_en_kr: 글로벌판 출처
 CHINESE_COLUMNS = {"students_data.csv": ("/full_name", "/name", "/skin_name")}     # 이름은 언어 중립이지만 중국어 값
+# (파일, 경로 정규식, 정답지에서 지울 부분, 결과에서 지울 부분): 지운 뒤 같은 문자열은 차이로 세지 않는다
+COSMETIC = (
+    ("char_profiles.json", r"/introduction/(kr|jp)", r"[\r\n]", r"[\r\n]"),       # 줄바꿈 위치와 \r
+    ("lobby_voice_schedule.json", r"/animations/.+/voice/\d+/name", r"^.*/", ""),  # 손으로 적은 이름의 앞 경로
+    ("students_data.csv", r"/name_kr", "", r"\([^()]*\)$"),                       # 우리만 붙이는 의상 표기
+)
 ABSENT = "<없음>"                # 한쪽에만 있는 값의 자리 표시
 MAX_DETAILS = 10                 # 파일당 출력할 상세 줄 수
 
@@ -115,6 +123,12 @@ def diff(ref: Any, got: Any, tol: float = 1e-3, path: str = "") -> list[Diff]:
     return [] if equal else [Diff(path, ref, got)]
 
 
+def is_cosmetic(file: str, d: Diff) -> bool:
+    return isinstance(d.ref, str) and isinstance(d.got, str) and any(
+        file == name and re.fullmatch(path, d.path) and re.sub(ours, "", d.got) == re.sub(theirs, "", d.ref)
+        for name, path, theirs, ours in COSMETIC)
+
+
 # ─── 분류 ───
 
 def is_known(file: str, key: str, d: Diff, known: list[dict], missing: bool = False) -> bool:
@@ -128,16 +142,20 @@ def check_known(known: list[dict]) -> None:
         if not (entry.get("reason") and entry.get("evidence")):
             raise ValueError(f"known_diffs 항목에 reason 과 evidence 가 필요합니다: {entry}")
         if "count" not in entry:
-            if not isinstance(entry["key"], str):
-                raise ValueError(f"key 목록에는 count 가 필요합니다: {entry}")
+            if not (isinstance(entry["key"], str) and isinstance(entry["path"], str)):
+                raise ValueError(f"key·path 목록에는 count 가 필요합니다: {entry}")
         elif type(entry["count"]) is not int or entry["count"] < 1:
             raise ValueError(f"count 는 1 이상의 정수여야 합니다: {entry}")
-        elif "*" in _globs(entry) and entry["path"] in ("", "*", "/*"):
-            raise ValueError(f"파일 전체를 면제하는 패턴은 쓸 수 없습니다: {entry}")
+        elif {"*", "/*"} & set(_globs(entry["path"])) or "*" in _globs(entry["key"]) and "" in _globs(entry["path"]):
+            raise ValueError(f"항목 전체를 면제하는 패턴은 쓸 수 없습니다: {entry}")
 
 
-def _globs(pattern: dict) -> list[str]:
-    return [pattern["key"]] if isinstance(pattern["key"], str) else pattern["key"]
+def _globs(value: str | list[str]) -> list[str]:
+    return [value] if isinstance(value, str) else value
+
+
+def _match(text: str, globs: str | list[str]) -> bool:
+    return any(fnmatch.fnmatchcase(text, glob) for glob in _globs(globs))
 
 
 def apply_patterns(file: str, result: dict[str, Any], known: list[dict], partial: bool) -> None:
@@ -149,12 +167,12 @@ def apply_patterns(file: str, result: dict[str, Any], known: list[dict], partial
         missing = bool(entry.get("missing"))
         found = [(key, "") for key in result["missing"]] if missing else \
             [(key, d.path) for key, d in result["details"]]
-        hits = {(missing, key, path) for key, path in found if fnmatch.fnmatchcase(path, entry["path"])
-                and any(fnmatch.fnmatchcase(key, glob) for glob in _globs(entry))}
+        hits = {(missing, key, path) for key, path in found
+                if _match(path, entry["path"]) and _match(key, entry["key"])}
         if len(hits) == entry["count"] or partial and len(hits) < entry["count"]:
             claimed |= hits
         else:
-            result["miscounted"].append(f"패턴 key={entry['key']!r:.60} path={entry['path']!r} "
+            result["miscounted"].append(f"패턴 key={entry['key']!r:.60} path={entry['path']!r:.60} "
                                         f"count={entry['count']} 실제 {len(hits)}")
     result["details"] = [(key, d) for key, d in result["details"] if (False, key, d.path) not in claimed]
     result["missing"] = [key for key in result["missing"] if (True, key, "") not in claimed]
@@ -181,7 +199,8 @@ def compare_tables(file: str, ref: dict, got: dict, known: list[dict], partial: 
         "details": [], "miscounted": [],
     }
     for key in sorted(ref.keys() & got.keys()):
-        diffs = [d for d in diff(ref[key], got[key]) if d.path not in CHINESE_COLUMNS.get(file, ())]
+        diffs = [d for d in diff(ref[key], got[key])
+                 if d.path not in CHINESE_COLUMNS.get(file, ()) and not is_cosmetic(file, d)]
         if not diffs:
             result["same"] += 1
             continue
