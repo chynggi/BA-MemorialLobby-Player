@@ -252,7 +252,8 @@ let local = readLocal(getAssetsDir());
 const windowArgs = local ? ['--ba-local'] : [];
 wallpaper.setWindowArgs(windowArgs);
 function localInfo() {
-  local = readLocal(getAssetsDir()) || local;   // 실행 중 다시 변환했으면 새 정보를 보여 준다
+  const now = readLocal(getAssetsDir());
+  if (now?.rawVersion) local = now;   // 실행 중 다시 변환했으면 새 정보를, 읽지 못하면 마지막 정보를 보여 준다
   return localAssetInfo(local);
 }
 
@@ -1427,6 +1428,7 @@ function orphanDirs(installed) {
 }
 
 ipcMain.handle('assets-clean-orphans', async () => {
+  if (local) return { ok: false, error: 'local_mode' };
   const installed = readInstalled();
   if (!Object.prototype.hasOwnProperty.call(installed, 'core')) {
     return { removed: 0, skipped: 'not_installed' };
@@ -1444,6 +1446,7 @@ ipcMain.handle('assets-clean-orphans', async () => {
 });
 
 ipcMain.handle('assets-clean-bgm', async () => {
+  if (local) return { ok: false, error: 'local_mode' };
   const installed = readInstalled();
   if (!Object.prototype.hasOwnProperty.call(installed, 'core')) {
     return { removed: 0, bytes: 0, skipped: 'not_installed' };
@@ -1469,6 +1472,7 @@ ipcMain.handle('assets-clean-bgm', async () => {
 });
 
 ipcMain.handle('assets-manage-delete', async (event, keys) => {
+  if (local) return { ok: false, error: 'local_mode' };
   const list = Array.isArray(keys) ? keys : [keys];
   const installed = readInstalled();
   const claims = packClaims(installed);

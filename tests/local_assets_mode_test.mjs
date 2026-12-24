@@ -37,11 +37,20 @@ try {
     eq(readLocal(tmp), null, '.local.json 이 없으면 null');
     eq(warnings.length, 0, '파일이 없는 것은 평소 상태이므로 경고하지 않는다');
     put('.local.json', '{"schema":1,');
-    eq(readLocal(tmp), null, '깨진 JSON 이면 null');
-    eq(warnings.length, 1, '깨진 JSON 은 경고를 남긴다');
-    put('.local.json', 'null');
-    eq(readLocal(tmp), null, 'JSON 이지만 객체가 아니면 null');
-    eq(warnings.length, 2, '객체가 아닌 내용도 경고를 남긴다');
+    // 표식이 있는데 못 읽을 때 클라우드로 돌아가면 변환한 에셋을 덮어쓴다. 로컬 모드를 유지해야 한다
+    eq([readLocal(tmp), warnings.length], [{}, 1], '깨진 JSON: 빈 객체(로컬 모드)와 경고');
+    for (const text of ['null', '3', '[]', '']) {
+      put('.local.json', text);
+      warnings.length = 0;
+      eq([readLocal(tmp), warnings.length], [{}, 1], `객체가 아닌 내용 ${JSON.stringify(text)}: 빈 객체와 경고`);
+    }
+    const read = fs.readFileSync;
+    for (const code of ['EBUSY', 'EPERM', 'EACCES']) {
+      fs.readFileSync = () => { throw Object.assign(new Error(code), { code }); };
+      warnings.length = 0;
+      try { eq([readLocal(tmp), warnings.length], [{}, 1], `${code}(잠김, 권한): 빈 객체와 경고`); }
+      finally { fs.readFileSync = read; }
+    }
   } finally { console.warn = origWarn; }
 
   const local = {
@@ -58,6 +67,9 @@ try {
     packages: null, lobbies: null, remoteVersion: null, local: true, localVersion: '1.76.488433',
     convertedAt: '2026-12-24T14:40:18+09:00', warnings: 2,
   })) eq(info[k], v, `${k} = ${JSON.stringify(v)}`);
+  const unknown = localAssetInfo({});
+  eq([unknown.local, unknown.localVersion, unknown.convertedAt, unknown.warnings, unknown.jpOnly, unknown.needsDownload], [true, null, null, 0, [], false],
+    '읽지 못한 표식: 버전과 시각은 null, 나머지는 로컬 모드 그대로');
   const kr = (lobby, detail, code = 'kr_voice_missing') => ({ lobby, code, detail });
   eq(localAssetInfo({ warnings: [
     kr('CH0358_home', 'KR_CH0358.zip 없음: 아직 글로벌 서버 데이터에 없음'),
@@ -65,6 +77,7 @@ try {
     kr('Hanako_home', 'hanako_memoriallobby_1.ogg'),
     kr('', '글로벌판 원본(gl_raw_dir)을 지정하지 않아 한국어 음성이 없습니다'),
     kr('Aru_home', '아직 글로벌 서버 데이터에 없음', 'bgm_missing'),
+    { lobby: 'Aru_home', code: 'kr_voice_missing' },
   ] }).jpOnly, ['CH0358_home'], 'jpOnly: 글로벌 서버에 아직 없는 로비만. 콜라보, 대사 몇 줄 누락, 다른 경고는 아니다');
   eq(fs.readFileSync(path.join(root, 'tools/local_assets/tables.py'), 'utf8').split(NOT_IN_GLOBAL).length, 2,
     'jpOnly 를 가르는 문구가 변환기(tables.py)에 그대로 있다');
@@ -190,7 +203,19 @@ console.log('[7] 로비 파일 확인과 이름표가 없는 새 로비');
     '표에 없는 로비는 코드명으로 목록에 나온다');
 }
 
-console.log('[8] 일섭 한정 캐릭터 표시를 껐을 때');
+console.log('[8] 설정 화면의 변환 정보');
+{
+  const dict = JSON.parse(fs.readFileSync(path.join(root, 'assets/ui/ui_i18n.json'), 'utf8')).ko;
+  const show = (info) => sandbox(['localSummaryHtml', 'escapeHtml', 'i18nTag'], {
+    uiLang: 'kr', I18N_UI: { kr: 'ko' }, t: (k, p = {}) => Object.entries(p).reduce((s, [n, v]) => s.replace(`{${n}}`, v), dict[k] ?? k),
+  }).localSummaryHtml(info).split('<br>');
+  eq(show({ localVersion: '1.76.488433', convertedAt: '2026-12-24T14:40:18+09:00', warnings: 2 }).map((s) => s.split(':')[0]),
+    ['원본 버전', '변환 시각', '변환 알림'], '버전, 시각, 알림 수를 보여 준다');
+  eq(show({ localVersion: null, convertedAt: null, warnings: 0 }), ['원본 버전: 알 수 없음', '변환 시각: 알 수 없음'],
+    '모르는 값은 "알 수 없음" 이고, 셀 수 없는 알림 수는 적지 않는다');
+}
+
+console.log('[9] 일섭 한정 캐릭터 표시를 껐을 때');
 {
   const keep = (assetInfo, ...keys) => sandbox(['groupHasKrVoice'], { _assetInfo: assetInfo, _krVoiceFor: null, _krVoiceCores: null })
     .groupHasKrVoice({ core: 'x', children: keys.map((key) => ({ key })) });

@@ -6050,9 +6050,11 @@ async function refreshSettingsAssets() {
 
 // 로컬 모드의 원본 버전, 변환 시각, 알림 수. 알림은 일본어 음성만 있는 학생처럼 오류가 아닌 것도 센다.
 function localSummaryHtml(info) {
-  const time = new Date(info.convertedAt).toLocaleString(i18nTag(uiLang));
-  return [t('local.source', { v: info.localVersion }), t('local.converted', { time }), t('local.warnings', { n: info.warnings })]
-    .map(escapeHtml).join('<br>');
+  const known = info.localVersion !== null;   // 표식 파일을 읽지 못하면 모두 모른다
+  const time = known ? new Date(info.convertedAt).toLocaleString(i18nTag(uiLang)) : t('local.unknown');
+  const lines = [t('local.source', { v: known ? info.localVersion : t('local.unknown') }), t('local.converted', { time })];
+  if (known) lines.push(t('local.warnings', { n: info.warnings }));
+  return lines.map(escapeHtml).join('<br>');
 }
 
 function renderSettingsAssets() {

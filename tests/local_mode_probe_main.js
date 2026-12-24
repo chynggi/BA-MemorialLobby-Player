@@ -3,6 +3,7 @@
 //
 // 사용법: npx electron tests/local_mode_probe_main.js       (assets/.local.json 이 있어야 한다)
 //   NO_LOCAL=1  대조군. 로컬 모드를 끈다. 요청이 잡혀 FAIL 이 나와야 정상이다.
+//   BROKEN_LOCAL=1  .local.json 이 깨진 상태. 실제 파일은 두고 읽는 내용만 바꾼다. 요청 0회로 PASS 여야 한다.
 //   HASH=...    여는 로비. 기본값 lobby=CH0358_home&autostart=1
 //   WAIT_S=65   관찰 시간. 렌더러가 통계는 45초, 순위는 60초에 요청하므로 60보다 길어야 한다.
 const { app, BrowserWindow, session } = require('electron');
@@ -52,6 +53,11 @@ app.whenReady().then(() => session.defaultSession.webRequest.onBeforeRequest(
   (details, done) => done({ cancel: record('renderer', details.url) })));
 
 if (process.env.NO_LOCAL === '1') require('../local-assets.js').readLocal = () => null;
+
+if (process.env.BROKEN_LOCAL === '1') {
+  const read = fs.readFileSync;
+  fs.readFileSync = (file, ...a) => (path.basename(String(file)) === '.local.json' ? '{"schema":1,' : read(file, ...a));
+}
 
 const seen = [];
 const origLog = console.log.bind(console);
