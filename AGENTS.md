@@ -52,7 +52,7 @@ LOBBY=Hanako_home,Airi_home DISPLAY=:0 WAIT_S=60 ./node_modules/.bin/electron te
 | 旋鈕 | 作用 |
 |---|---|
 | `fx=1/0` | 環境粒子總開關（**預設關**，設定→實驗性分頁的 `ba_particles`；URL 強制覆寫） |
-| `mode=v2/plain/auto` | 逐廳渲染模式（auto＝T3/LGG→plain；強制覆寫用） |
+| `mode=v2/plain/auto` | 逐廳渲染模式（auto＝T3→plain、其餘多為 v2，LGG 不影響；強制覆寫用） |
 | `hdr=0`、`POST=0`、`chain=1&tm=neutral`、`vcg2l=0`、`pmaLegacy=1` | 光線/後製逃生閘（見 `docs/render_mode_ruling.md`） |
 | `psOnly=<regex>` | 粒子單系統隔離；`boneFollow=0` 退回靜態；`pFrame=flip`；`psLocal=<f>`（預設 400） |
 | `gravMul=<f>` | 粒子重力倍率（量綱殘項 A/B 用，預設 1） |

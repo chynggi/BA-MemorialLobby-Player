@@ -68,4 +68,23 @@ assert.equal(mode('Aru_home', 'T1', {}, 'plain'), 'plain');
 // 7. v2 는 선형 RT 위에서 필터를 돌리고 나중에 sRGB 로 바꾼다. 필터가 또 변환하면 감마가 두 번 풀린다
 assert(/u\.uLinear = VC_G2L_ACTIVE \? 1 : 0;/.test(src), 'v2 는 선형 입력임을 필터에 알려야 한다');
 assert(/uLinear > 0\.5 \? max\(rgb, 0\.0\)/.test(src) && /uLinear > 0\.5 \? clamp\(lin, 0\.0, 1\.0\)/.test(src), '필터가 선형 입출력을 다뤄야 한다');
+
+// 8. 필터 중간 텍스처: 8비트에 선형 값을 담으면 어두운 색이 계단이 된다. 확장이 있을 때만 16비트 실수로 바꾼다
+const pool = (hdr, exts) => {
+  const p = { textureOptions: { keep: 1 } };
+  new Function('HDR_MODE', 'TexturePool', 'gl', `${cut('function useFloatFilterTextures(gl)', '\n}\n')}\n}\nuseFloatFilterTextures(gl);`)(hdr, p, exts && { getExtension: (n) => (exts.includes(n) ? {} : null) });
+  return p.textureOptions;
+};
+assert.deepEqual(pool(true, ['EXT_color_buffer_float']), { keep: 1, format: 'rgba16float' });
+assert.deepEqual(pool(true, ['EXT_color_buffer_half_float']), { keep: 1, format: 'rgba16float' });
+assert.deepEqual(pool(true, []), { keep: 1 });
+assert.deepEqual(pool(true, null), { keep: 1 });
+assert.deepEqual(pool(false, ['EXT_color_buffer_float']), { keep: 1 });
+// 설치된 Pixi 가 이 옵션을 실제로 쓰는지: 판이 바뀌어 무시되면 여기서 드러난다
+const { TexturePoolClass } = await import('../node_modules/pixi.js/lib/rendering/renderers/shared/texture/TexturePool.mjs');
+const real = new TexturePoolClass();
+real.textureOptions = { ...real.textureOptions, format: 'rgba16float' };
+assert.equal(real.getOptimalTexture(8, 8).source.format, 'rgba16float');
+// 실수 텍스처는 1 을 넘는 값을 담으므로 필터 입력에서 8비트 때와 같이 자른다
+assert(/vec3 rgb = clamp\(sampleWarp\(vTextureCoord\), 0\.0, 1\.0\);/.test(src) && /c\.a = min\(c\.a, 1\.0\);/.test(src), '필터 입력 자르기');
 console.log('post_idle_grade_test: PASS');

@@ -1,7 +1,7 @@
 // CSP 不含 'unsafe-eval'：Pixi 8 預設用 new Function 產生 shader/UBO 同步程式碼，
 // 這裡改載入官方 polyfill 版（純 JS 實作），否則 WebGLRenderer 直接拒絕啟動。
 import 'pixi.js/unsafe-eval';
-import { Application, Assets, Texture, Sprite, MeshSimple, Container, BlurFilter, ColorMatrixFilter, Cache, UniformGroup, GlProgram, Filter, BufferImageSource, RenderTexture, Mesh, MeshGeometry, Shader, UPDATE_PRIORITY, Rectangle, Matrix } from 'pixi.js';
+import { Application, Assets, Texture, Sprite, MeshSimple, Container, BlurFilter, ColorMatrixFilter, Cache, UniformGroup, GlProgram, Filter, BufferImageSource, RenderTexture, Mesh, MeshGeometry, Shader, UPDATE_PRIORITY, Rectangle, Matrix, TexturePool } from 'pixi.js';
 import { Spine, ScaleTimeline, SpineTexture, DrawOrderTimeline } from '@esotericsoftware/spine-pixi-v8';
 import { BatchableSpineSlot } from '@esotericsoftware/spine-pixi-v8/dist/BatchableSpineSlot.js';
 import { initSpineNoise, spineNoiseRoute, tickSpineNoise } from './spine_noise.js';   // 工單18 T9
@@ -917,7 +917,7 @@ const GAMMA_TO_LINEAR = (x) => x <= 0.04045 ? x/12.92 : Math.pow((x+0.055)/1.055
 // fold 在 shader（vColor.rgb = aColor.rgb×aColor.a）——故在打包點對 straight rgb 做 G2L、
 // alpha 原樣，fold 後乘數＝G2L(r)×a，與遊戲逐項相等（白頂點色兩者同為 a，基線不受影響）。
 // 精度：8-bit unorm 屬性，G2L 後為線性域量化（暗色 tint 階梯略粗）；clamp 防爆位。
-// 十輪裁定：plain 模式（LGG 組廳）＝gamma 語義，頂點色走原始邏輯（VC_G2L_ACTIVE=false）。
+// 十輪裁定：plain 模式（主要為 T3 廳）＝gamma 語義，頂點色走原始邏輯（VC_G2L_ACTIVE=false）。
 // 工單14 F1（C3）：G2L 分流下推到「頁」粒度——official 頁（418）做 G2L；MX 頁（268）直通
 // 零轉換（spec/spine_render_spec.md §C.1/§C.2；編譯 ESSL 對照：official 三項式 vs
 // mx_standard `vs_COLOR0 = in_COLOR0`；U1 反組譯 0x2E75DBC 證實 CPU 端無色彩補償）。
@@ -8915,7 +8915,8 @@ vec3 sampleWarp(vec2 tcoord) {
 void main() {
   vec4 c = texture(uTexture, vTextureCoord);
   if (uOn <= 0.5 || c.a <= 0.003) { finalColor = c; return; }
-  vec3 rgb = sampleWarp(vTextureCoord);
+  c.a = min(c.a, 1.0);
+  vec3 rgb = clamp(sampleWarp(vTextureCoord), 0.0, 1.0);   // 濾鏡輸入為 float 時會 >1；遊戲 LDR 目標在此截斷
   // === URP LutBuilderHdr（HDR grading）+ UberPost 等價管線 ===
   // v2：場景畫在線性 RT，sRGB encode 在濾鏡之後 → 輸入輸出都是線性值，不可再轉換。
   vec3 lin = uLinear > 0.5 ? max(rgb, 0.0) : vec3(srgb2lin(max(rgb.r, 0.0)), srgb2lin(max(rgb.g, 0.0)), srgb2lin(max(rgb.b, 0.0)));
@@ -8951,6 +8952,12 @@ void main() {
   finalColor = vec4(outc * c.a, c.a);
 }
 `;
+// 濾鏡的中繼紋理（Pixi TexturePool）預設 8-bit；v2 存的是線性值，暗部會只剩幾階（sRGB 0,13,22,28…）。
+// 與 hdrRT 同用 rgba16float；GPU 不能畫進 float 紋理時維持原格式。
+function useFloatFilterTextures(gl) {
+  if (!HDR_MODE || !(gl?.getExtension('EXT_color_buffer_float') || gl?.getExtension('EXT_color_buffer_half_float'))) return;
+  TexturePool.textureOptions = { ...TexturePool.textureOptions, format: 'rgba16float' };
+}
 let baPostFilter = null;
 let postWrap = null;
 // pixi v8 的 RenderGroup 忽略 root stage 上的 filter（實測 built-in 亦無作用），
@@ -9172,7 +9179,6 @@ const postSlotsFor = (lobby) => {
     b = next;
   }
 };
-// 線性內插取樣（volume_weights 的 keys 是已取樣的 [t, weight]，不是 cubic）。
 // idle 的 _C 權重。開場曲線收在比靜態值更低處時取收尾值（Aru 0.096→0：用戶裁定 idle 無增亮）。
 // Unity 手冊寫 wrap None 會還原成播放前的值，此處尚未由同廳實機畫面證實。
 // 無曲線的廳維持靜態值（CH0318 兩張實機畫面支持）。
@@ -9180,6 +9186,7 @@ function idleCWeight(c) {
   const w = Math.min(Math.max(typeof c.w === 'number' ? c.w : 0, 0), 1);
   return c.keys?.length ? Math.min(w, Math.max(c.keys[c.keys.length - 1][1], 0)) : w;
 }
+// 線性內插取樣（volume_weights 的 keys 是已取樣的 [t, weight]，不是 cubic）。
 function weightAtKeys(keys, t) {
   if (!keys || !keys.length) return 0;
   if (t <= keys[0][0]) return keys[0][1];
@@ -9350,6 +9357,7 @@ function applyPostGrade(lobby) {
     // GCL fix M6：LensDistortion（URP），由 postComponentsFor(lobby).lens 填入。
     // scale=0 時 x/y multiplier 都被忽略（URP 語意）；此處 scale 始終 1→用 sx/sy。
     // Volume.weight 只在開場短暫不為 0；idle＝0（ch0123 實機畫面無變形）。資料沒帶 w 就不套。
+    // 尚未抽取 PPV_L 的開場權重曲線，故 ch0123 開場 2.67~4.7s 的變形目前不畫。
     const lens = pc?.lens;
     const lensW = lens?.w ?? 0;
     if (lensW > 0 && lens.intensity_ov) {
@@ -11356,6 +11364,7 @@ async function init() {
   // 舊 0x05060d 讓所有半透明層底下墊近黑，暗部紗全滅）。URL bgOverride=0xRRGGBB 可實驗。
   const bgOv = /(?:[&?#])bgOverride=0x([0-9a-fA-F]{6})/.exec(location.hash + location.search);
   await app.init({ resizeTo: window, antialias: true, backgroundColor: bgOv ? parseInt(bgOv[1], 16) : 0x1f1825, autoDensity: true });
+  useFloatFilterTextures(app.renderer.gl);   // 必須早於第一個濾鏡：池內舊格式的紋理會被重用
   const canvas = app.canvas;
   document.getElementById('app').appendChild(canvas);
 
