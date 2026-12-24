@@ -205,7 +205,7 @@
     "path": ["/eye/drag/*", "/hairpat/drag/*", "/pinch/drag/*", "/pat2/*/drag/*", "/touch/drag/*"],
     "count": 417,
     "reason": "정답지(원본 스크립트)가 끌기 값에 조상 뼈의 배율까지 곱했다. 플레이어(ikSetupDrag)는 이 값을 뼈의 부모 기준 위치에 그대로 넣으므로 골격 단위(×100)여야 한다. Aris_home 은 조상 배율이 0.9999999 라 반올림만 다르다.",
-    "evidence": "290개 로비의 SpineDragIK 608개 모두 SkeletonDataAsset.scale=0.01, 골격 노드 배율 100 이고, 603개는 OrigLocalPos×100 이 skel 의 Touch 뼈 setup 위치와 0.5 안에서 같다(조상 배율을 곱한 값이 더 가까운 것은 0개). 실행 측정: Shun_home(정답지와 같은 값, 조상 배율 275.352)은 마우스를 움직이지 않고 누르기만 해도 Touch_Eye 가 (20.472, 13.426) 에서 (56.371, 36.968) 로 튀었다."
+    "evidence": "290개 로비의 SpineDragIK 608개 모두 SkeletonDataAsset.scale=0.01, 골격 노드 배율 100 이고, 603개는 OrigLocalPos×100 이 skel 의 Touch 뼈 setup 위치와 0.5 안에서 같다(조상 배율을 곱한 값이 더 가까운 것은 0개). 나머지 5개는 게임 데이터의 OrigLocalPos 가 setup 위치와 다르다: CH0186_home·CH0201_home·Zunko_home 의 EyeIK, CH0346_home 의 Touch_IK, CH0347_home 의 TouchIK. 대표 Shun_home: ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_0fea950900439712694c7e7be18ba94b.bundle SpineDragIK EyeIK path_id -7739676084204116609 OrigLocalPos=(0.204724, 0.134256), HairPatIK path_id 6600870705791919487. 실행 측정: Shun_home(정답지와 같은 값, 조상 배율 275.352)은 마우스를 움직이지 않고 누르기만 해도 Touch_Eye 가 (20.472, 13.426) 에서 (56.371, 36.968) 로 튀었다."
   },
   {
     "file": "lobby_bodytouch.json",

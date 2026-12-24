@@ -1,4 +1,4 @@
-// Windows 의 vite 는 출력에 항상 색 코드를 넣는다("Local" 과 ":" 사이에도 들어간다).
+// Windows 의 vite 는 기본으로 출력에 색 코드를 넣는다("Local" 과 ":" 사이에도 들어간다). NO_COLOR 를 주면 넣지 않는다.
 // 색 코드가 있어도 준비 신호를 읽어야 한다. 못 읽으면 npm start 마다 창이 20초 늦게 뜬다.
 import assert from 'node:assert';
 import fs from 'node:fs';
