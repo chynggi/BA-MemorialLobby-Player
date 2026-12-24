@@ -305,6 +305,125 @@ class SharedTest(unittest.TestCase):
         self.assertEqual(self.pixel("students/NP0035.webp", (60, 1))[1][3], 0)
 
 
+class ApkFontTest(SharedTest.__base__):
+    """일본어 글꼴: 패키지 안의 해시 이름 파일들에서 Font 이름으로 찾는다."""
+
+    setUp, fake_ffmpeg, add, table, extract = (SharedTest.setUp, SharedTest.fake_ffmpeg, SharedTest.add,
+                                               SharedTest.table, SharedTest.extract)
+
+    ENTRY = {"fonts/m.otf": {"type": "apkfont", "apk": "a.apk", "name": "U-OTF-Medium"}}
+
+    def load_bytes(self, data: bytes):
+        self.loaded += 1
+        return SharedTest.load_bytes(self, data)
+
+    def package(self, shade: int, names: dict[str, str]):
+        """names = {apk 안의 파일 이름: 글꼴 이름}. 3MB 보다 작은 파일은 열어 보지 않는다."""
+        folder = self.tmp / ".state" / "runtime" / "1.0.0" / "Package"
+        folder.mkdir(parents=True, exist_ok=True)
+        inner = io.BytesIO()
+        with zipfile.ZipFile(inner, "w") as zf:
+            for member_name, font in names.items():
+                cab = f"{member_name}-{shade}"
+                data = SimpleNamespace(m_FontData=[shade, len(font)])
+                self.contents[cab] = [FakeObject("Font", font, 1, data)]
+                padding = b"" if member_name == "small" else bytes(3 << 20)
+                zf.writestr("assets/bin/Data/" + member_name, unityfs("CAB-" + cab) + padding)
+        with zipfile.ZipFile(folder / "game.xapk", "w") as zf:
+            zf.writestr("a.apk", inner.getvalue())
+
+    def test_font_is_found_by_name_and_searched_once_per_package(self):
+        self.loaded = 0
+        self.package(1, {"small": "U-OTF-Medium", "aaaa": "Other", "bbbb": "U-OTF-Medium"})
+        self.assertEqual(self.extract(self.ENTRY), [])
+        self.assertEqual((self.out / "fonts/m.otf").read_bytes(), bytes([1, 12]))
+        self.assertEqual(self.loaded, 2)
+        self.assertEqual(self.extract(self.ENTRY), [])
+        self.assertEqual(self.loaded, 2)
+        self.package(2, {"cccc": "U-OTF-Medium"})       # 업데이트로 파일 이름이 바뀐다
+        self.extract(self.ENTRY)
+        self.assertEqual((self.out / "fonts/m.otf").read_bytes(), bytes([2, 12]))
+        self.assertEqual(self.loaded, 3)
+
+    def test_font_that_is_not_in_the_package_is_a_warning(self):
+        self.loaded = 0
+        self.package(1, {"aaaa": "Other"})
+        self.assertEqual([(w["code"], w["detail"]) for w in self.extract(self.ENTRY)],
+                         [("shared_missing", "fonts/m.otf")])
+
+
+class DiscoverTest(SharedTest.__base__):
+    """정답지에 맞는 것이 JP 에 있으면 GL 을 쓰지 않는다. gl_raw_dir 은 선택 사항이다."""
+
+    setUp, fake_ffmpeg, load_bytes, add, table = (SharedTest.setUp, SharedTest.fake_ffmpeg,
+                                                  SharedTest.load_bytes, SharedTest.add, SharedTest.table)
+
+    def both(self, type_name: str, name: str, jp, gl) -> dict:
+        """같은 이름의 에셋을 JP 와 GL 에 하나씩 두고 목록 항목을 돌려준다. None 이면 그쪽에는 없다."""
+        prefix = name.lower() + "-"
+        for source, data in (("jp", jp), ("gl", gl)):
+            if data is None:
+                continue
+            objects = [FakeObject(type_name, name, 1, data)]
+            if source == "jp":
+                self.add(f"FullPatch_{name}.zip", member(prefix, "1"), objects)
+            else:
+                cab = "gl" + name
+                self.contents[cab] = objects
+                (self.gl / member(prefix, "1")).write_bytes(unityfs("CAB-" + cab))
+        return {(type_name, name.lower()): {(s, name, prefix) for s, d in (("jp", jp), ("gl", gl)) if d is not None}}
+
+    def test_jp_is_taken_whenever_it_matches(self):
+        self.gl = self.tmp / "gl" / "bundles"
+        self.gl.mkdir(parents=True)
+        self.config = Config(self.raw, self.tmp / "gl", self.tmp, "ffmpeg", self.config.cache)
+        ref = self.tmp / "ref"
+        for folder in ("ui", "fonts", "loading", "clickfx", "spine_noise"):
+            (ref / folder).mkdir(parents=True)
+        grey = lambda value: SimpleNamespace(m_Name="", image=image(color=(value, value, value, 255)))
+        inventory = {}
+        for name in ("near", "far"):
+            image(color=(100, 100, 100, 255)).save(ref / "ui" / f"{name}.png")
+        inventory |= self.both("Texture2D", "near", grey(104), grey(100))
+        inventory |= self.both("Texture2D", "far", grey(200), grey(100))
+        font = lambda *data: SimpleNamespace(m_FontData=list(data))
+        (ref / "fonts" / "Same.ttf").write_bytes(b"\x01\x02")
+        (ref / "fonts" / "Differs.ttf").write_bytes(b"\x03")
+        inventory |= self.both("Font", "Same", font(1, 2), font(1, 2))
+        inventory |= self.both("Font", "Differs", font(9), font(3))
+        clip = lambda seconds: SimpleNamespace(m_Length=seconds, samples={})
+        for name in ("Right", "Wrong", "Neither"):
+            (ref / "ui" / f"{name}.ogg").write_bytes(b"ogg")
+        inventory |= self.both("AudioClip", "Right", clip(1.0), clip(1.0))
+        inventory |= self.both("AudioClip", "Wrong", clip(2.0), clip(1.0))
+        inventory |= self.both("AudioClip", "Neither", clip(2.0), clip(3.0))
+        inventory |= self.both("Texture2D", "Title_Logo_tw", grey(1), grey(1))
+        inventory |= self.both("Texture2D", "Title_Logo_kr", None, grey(1))
+        meta = self.tmp / "meta.json"
+        meta.write_text("{}", encoding="utf-8")
+        with mock.patch.object(shared, "_inventory", return_value=inventory), \
+                mock.patch.object(shared, "_duration", return_value=1.0), \
+                contextlib.redirect_stderr(io.StringIO()):
+            entries, lost, _ = shared.discover(Sources(self.config), ref, meta)
+        source = {rel: entry.get("source", "jp") for rel, entry in entries.items()}
+        for rel, expected in (("ui/near.png", "jp"), ("ui/far.png", "gl"), ("fonts/Same.ttf", "jp"),
+                              ("fonts/Differs.ttf", "gl"), ("ui/Right.ogg", "jp"), ("ui/Wrong.ogg", "gl"),
+                              ("loading/title_logo_tw.png", "jp"), ("loading/title_logo_kr.png", "gl")):
+            self.assertEqual(source.get(rel), expected, rel)
+        self.assertEqual([rel for rel in lost if rel not in shared.TINTS], ["ui/Neither.ogg"])
+        # 정답지에 없는 항목은 다시 만들어도 남는다
+        for rel, entry in shared.FIXED.items():
+            self.assertEqual(entries[rel], entry, rel)
+        for rel in ("fonts/BA-GyeonggiTitle-Medium.ttf", "fonts/BA-GyeonggiTitle-Bold.ttf", "loading/font.otf",
+                    "fonts/BA-ShinMGoUpr-Medium.otf", "fonts/BA-ShinMGoUpr-DeBold.otf"):
+            self.assertIn(rel, entries)
+
+    def test_image_candidates_list_jp_first(self):
+        inventory = {("Texture2D", "a"): {("gl", "A", "p-"), ("jp", "A", "p-")}}
+        found = [e.get("source", "jp") for e in shared._image_candidates("loading/a.png", {}, inventory)]
+        self.assertEqual(found, ["jp", "gl"])
+
+
 class MatchTest(unittest.TestCase):
     def test_bigger_source_of_the_same_shape_is_recorded_with_a_resize(self):
         entry = {"type": "Texture2D", "name": "A"}

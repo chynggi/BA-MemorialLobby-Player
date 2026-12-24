@@ -14,6 +14,7 @@ extract_shared(src, out) 는 shared_map.json 의 {출력 경로: 원본 이름} 
   {"type": "video", "apk", "member"}                       패키지(xapk) 안의 영상 → H.264
   {"type": "media", "name"}                                raw 폴더의 파일 그대로
   {"type": "typetree", "name", "bundle_prefix"}            MonoBehaviour 의 필드를 JSON 으로
+  {"type": "apkfont", "apk", "name"}                       패키지 안의 글꼴(Font 이름으로 찾는다)
 """
 import argparse
 import contextlib
@@ -34,6 +35,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.append(str(ROOT / "scripts"))
 
 from copy_assets import _compute_core  # noqa: E402
+import sources  # noqa: E402
 from sources import Opened, load_config  # noqa: E402
 from tables import _Tables  # noqa: E402
 
@@ -46,6 +48,8 @@ VIDEO_ARGS = ["-an", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix
               "-movflags", "+faststart"]
 AUDIO_ARGS = ["-c:a", "libvorbis", "-q:a", "5"]
 NEEDS_FFMPEG = ("video", "AudioClip")
+APK_FONT_SIZE = range(3 << 20, (30 << 20) + 1)      # 일본어 글꼴이 든 파일의 크기. 이 밖은 열지 않는다
+LENGTH_TOLERANCE = 0.01                             # 소리 길이(초)
 
 
 def _run_ffmpeg(ffmpeg: str, source: Path, args: list[str], target: Path) -> None:
@@ -141,6 +145,38 @@ def _video(src, entry: dict, target: Path, ffmpeg: str) -> bool:
     return True
 
 
+def _apk_fonts(src, apk_name: str) -> dict[str, Path]:
+    """패키지 안의 {Font 이름: 글꼴 파일}. 파일 이름이 해시라 열어 봐야 하므로, 패키지마다 한 번만 찾아 캐시에 둔다."""
+    package = src.package()
+    if not package:
+        return {}
+    stat = package.stat()
+    identity = json.dumps([package.name, stat.st_size, stat.st_mtime_ns, apk_name, len(APK_FONT_SIZE)])
+    folder = src.config.cache.parent / "apkfont" / hashlib.sha256(identity.encode()).hexdigest()
+    index = folder / "index.json"
+    if not index.is_file():
+        folder.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=folder.parent) as temp:
+            names: dict[str, str] = {}
+            with zipfile.ZipFile(package) as outer:
+                with zipfile.ZipFile(io.BytesIO(outer.read(apk_name))) as apk:
+                    for info in apk.infolist():
+                        if not info.filename.startswith("assets/bin/Data/") or info.file_size not in APK_FONT_SIZE:
+                            continue
+                        for obj in sources._load_bytes(apk.read(info)).objects:
+                            if obj.type.name != "Font":
+                                continue
+                            data = obj.read()
+                            if data.m_FontData and (name := obj.peek_name()) not in names:
+                                names[name] = str(len(names))
+                                (Path(temp) / names[name]).write_bytes(bytes(data.m_FontData))
+            (Path(temp) / "index.json").write_text(json.dumps(names), encoding="utf-8")
+            shutil.rmtree(folder, ignore_errors=True)
+            os.rename(temp, folder)
+            os.mkdir(temp)                          # TemporaryDirectory 가 치울 빈 폴더
+    return {name: folder / file for name, file in json.loads(index.read_text(encoding="utf-8")).items()}
+
+
 def _write(assets: _Assets, entry: dict, target: Path, ffmpeg: str | None) -> bool:
     """항목 하나를 target 에 쓴다. 원본이 없으면 False."""
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -152,6 +188,11 @@ def _write(assets: _Assets, entry: dict, target: Path, ffmpeg: str | None) -> bo
         if source:
             shutil.copyfile(source, target)
         return bool(source)
+    if kind == "apkfont":
+        font = _apk_fonts(assets.src, entry["apk"]).get(entry["name"])
+        if font:
+            shutil.copyfile(font, target)
+        return bool(font)
     if kind == "typetree":
         found = assets.object("MonoBehaviour", entry)
         if not found:
@@ -297,10 +338,19 @@ CAMERA = {"type": "typetree", "name": "LobbyCameraConfigPP",
 # 정답지와 견주지 않고 그대로 넣는 것. 오프닝은 index.html 이 loading/ 을, main.js 의 intro-media 가 intro/ 를 읽는다
 FIXED = {"loading/title_h264.mp4": VIDEO, "intro/title_h264.mp4": VIDEO,
          "loading/pv-a.ogg": BGM, "intro/pv-a.ogg": BGM, "data/lobby_camera_config.json": CAMERA}
+# 한국어 인게임 글꼴(경기천년제목)은 글로벌판의 것, 일본어 인게임 글꼴(신고)은 JP 패키지의 것이다
+_KR_FONT = {"type": "Font", "bundle_prefix": "prologdepengroup-assets-_mx-uis-_mxcommon-_mxprolog-",
+            "source": "gl"}
+FIXED |= {"fonts/BA-GyeonggiTitle-Medium.ttf": _KR_FONT | {"name": "MainFont"},
+          "fonts/BA-GyeonggiTitle-Bold.ttf": _KR_FONT | {"name": "MainFont_Bold"},
+          "loading/font.otf": _KR_FONT | {"name": "MainFont"}}
+FIXED |= {f"fonts/BA-ShinMGoUpr-{weight}.otf": {"type": "apkfont", "apk": VIDEO["apk"],
+                                                "name": f"U-OTF-ShinMGoUpr-{weight}"}
+          for weight in ("Medium", "DeBold")}
 # 정답지에는 없지만 플레이어가 읽는 것(renderer/app.js 의 titleLogo). 이름만으로 정한다
-LOGOS = {"loading/title_logo_jp.png": ("Title_Logo", "jp"),
-         "loading/title_logo_tw.png": ("Title_Logo_tw", "gl"),
-         "loading/title_logo_kr.png": ("Title_Logo_kr", "gl")}
+LOGOS = {"loading/title_logo_jp.png": "Title_Logo",
+         "loading/title_logo_tw.png": "Title_Logo_tw",
+         "loading/title_logo_kr.png": "Title_Logo_kr"}
 # 대응표를 만들 때 열어 볼 번들
 SEARCH = {
     "jp": re.compile(r"^(prolog\w*-assets-_mx-|assets-_mx-(uis|effectsfreezed|etceffects|shaders|characters|"
@@ -371,12 +421,30 @@ def _match(entry: dict, image, reference) -> tuple[float | None, dict]:
     return _difference(image, reference), entry
 
 
+def _jp_first(inventory: dict, type_name: str, name: str) -> list[tuple]:
+    """(source, 원래 이름, 번들 앞부분). gl_raw_dir 은 선택 사항이라 JP 를 먼저 쓴다."""
+    return sorted(inventory.get((type_name, name.lower()), ()), key=lambda c: (c[0] != "jp", c))
+
+
+def _entry(type_name: str, source: str, name: str, prefix: str) -> dict:
+    return {"type": type_name, "name": name, "bundle_prefix": prefix,
+            **({"source": source} if source == "gl" else {})}
+
+
+def _duration(path: Path, ffmpeg: str) -> float:
+    """소리 파일의 길이(초)."""
+    ffprobe = Path(shutil.which(ffmpeg) or ffmpeg).with_name("ffprobe.exe")
+    result = subprocess.run([str(ffprobe), "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                             str(path)], capture_output=True, text=True, check=True)
+    return float(result.stdout)
+
+
 def _image_candidates(rel: str, meta: dict, inventory: dict):
     """rel 의 그림이 될 수 있는 항목들."""
     stem = rel.rsplit("/", 1)[-1].rsplit(".", 1)[0]
     if rel in SPRITE_ALIASES or rel.startswith("ui/") and stem in meta:
         atlas, name = SPRITE_ALIASES.get(rel) or (meta[stem]["page"], meta[stem]["src"])
-        for source, _, prefix in inventory.get(("Texture2D", atlas.lower()), ()):
+        for source, _, prefix in _jp_first(inventory, "Texture2D", atlas):
             yield {"type": "sprite", "atlas": atlas, "name": name, "bundle_prefix": prefix,
                    **({"source": source} if source == "gl" else {})}
         return
@@ -384,9 +452,8 @@ def _image_candidates(rel: str, meta: dict, inventory: dict):
     names = [f"LoadingImage_{tip[2]}_{tip[1]}"] if tip else [ALIASES.get(rel, stem)]
     names.append(re.sub(r"_\d$", "", names[0]))          # 정답지가 겹친 이름에 붙인 번호
     for name in dict.fromkeys(n.lower() for n in names):
-        for source, original, prefix in sorted(inventory.get(("Texture2D", name), ())):
-            yield {"type": "Texture2D", "name": original, "bundle_prefix": prefix,
-                   **({"source": source} if source == "gl" else {})}
+        for source, original, prefix in _jp_first(inventory, "Texture2D", name):
+            yield _entry("Texture2D", source, original, prefix)
         if ("Texture2D", name) in inventory:
             return
 
@@ -409,24 +476,28 @@ def discover(src, ref_dir: Path, meta_path: Path) -> tuple[dict, list[str], dict
             for entry in _image_candidates(rel, meta, inventory):
                 image = assets.image(entry)
                 value, entry = (None, entry) if image is None else _match(entry, image, reference)
-                if value is not None and value <= TOLERANCE and (best is None or value < differences[rel]):
+                # 허용치 안의 JP 가 있으면 차이가 조금 더 작은 GL 이 있어도 JP 를 쓴다
+                if value is not None and value <= TOLERANCE and (
+                        best is None or (entry.get("source") == "gl", value)
+                        < (best.get("source") == "gl", differences[rel])):
                     best, differences[rel] = entry, value
         elif rel.endswith((".ttf", ".otf")):
-            for name in (path.stem.removeprefix("BA-"), *(k[1] for k in inventory if k[0] == "Font")):
-                for source, original, prefix in sorted(inventory.get(("Font", name.lower()), ())):
-                    entry = {"type": "Font", "name": original, "bundle_prefix": prefix,
-                             **({"source": source} if source == "gl" else {})}
-                    found = assets.object("Font", entry)
-                    if found and bytes(found[1].read().m_FontData or b"") == path.read_bytes():
-                        best = entry
-                        break
-                if best:
+            names = (path.stem.removeprefix("BA-"), *(k[1] for k in inventory if k[0] == "Font"))
+            candidates = [c for name in names for c in _jp_first(inventory, "Font", name)]
+            for candidate in sorted(candidates, key=lambda c: c[0] != "jp"):
+                entry = _entry("Font", *candidate)
+                found = assets.object("Font", entry)
+                if found and bytes(found[1].read().m_FontData or b"") == path.read_bytes():
+                    best = entry
                     break
         else:
-            for source, original, prefix in sorted(inventory.get(("AudioClip", path.stem.lower()), ())):
-                best = {"type": "AudioClip", "name": original, "bundle_prefix": prefix,
-                        **({"source": source} if source == "gl" else {})}
-                break
+            length = _duration(path, src.ffmpeg)
+            for candidate in _jp_first(inventory, "AudioClip", path.stem):
+                entry = _entry("AudioClip", *candidate)
+                found = assets.object("AudioClip", entry)
+                if found and abs(found[1].read().m_Length - length) <= LENGTH_TOLERANCE:
+                    best = entry
+                    break
         if best:
             entries[rel] = best
         else:
@@ -437,11 +508,10 @@ def discover(src, ref_dir: Path, meta_path: Path) -> tuple[dict, list[str], dict
         else:
             lost.append(rel)
     entries.update(FIXED)
-    for rel, (name, source) in LOGOS.items():
-        for found_source, original, prefix in sorted(inventory.get(("Texture2D", name.lower()), ())):
-            if found_source == source:
-                entries[rel] = {"type": "Texture2D", "name": original, "bundle_prefix": prefix,
-                                **({"source": source} if source == "gl" else {})}
+    for rel, name in LOGOS.items():
+        for candidate in _jp_first(inventory, "Texture2D", name)[:1]:
+            entries[rel] = _entry("Texture2D", *candidate)
+    lost = [rel for rel in lost if rel not in entries]
     return dict(sorted(entries.items())), sorted(lost), differences
 
 

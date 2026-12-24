@@ -25,14 +25,12 @@
  "clickfx/FX_TEX_Circle_Glow_01_Clamp_1.png": {
   "type": "Texture2D",
   "name": "FX_TEX_Circle_Glow_01_Clamp",
-  "bundle_prefix": "prologdepengroup-assets-_mx-effectsfreezed-texture-_mxprolog-",
-  "source": "gl"
+  "bundle_prefix": "assets-_mx-characters-ch0310-_mxdependency-textures-"
  },
  "clickfx/FX_TEX_Circle_Glow_02.png": {
   "type": "Texture2D",
   "name": "FX_TEX_Circle_Glow_02",
-  "bundle_prefix": "prologdepengroup-assets-_mx-effectsfreezed-texture-_mxprolog-",
-  "source": "gl"
+  "bundle_prefix": "assets-_mx-characters-ch0069-_mxdependency-textures-"
  },
  "clickfx/FX_TEX_Circle_Ring_10.png": {
   "type": "Texture2D",
@@ -56,13 +54,15 @@
   "type": "Texture2D",
   "name": "FX_TEX_Flare_10",
   "bundle_prefix": "prologdepengroup-assets-_mx-effectsfreezed-texture-_mxprolog-",
-  "source": "gl"
+  "resize": [
+   128,
+   64
+  ]
  },
  "clickfx/FX_TEX_Flare_18.png": {
   "type": "Texture2D",
   "name": "FX_TEX_Flare_18",
-  "bundle_prefix": "prologdepengroup-assets-_mx-effectsfreezed-texture-_mxprolog-",
-  "source": "gl"
+  "bundle_prefix": "assets-_mx-effectsfreezed-texture-_mxdependency-textures-"
  },
  "clickfx/FX_TEX_Flare_20.png": {
   "type": "Texture2D",
@@ -73,7 +73,10 @@
   "type": "Texture2D",
   "name": "FX_TEX_Flare_26",
   "bundle_prefix": "prologdepengroup-assets-_mx-effectsfreezed-texture-_mxprolog-",
-  "source": "gl"
+  "resize": [
+   128,
+   64
+  ]
  },
  "clickfx/FX_TEX_Flare_36.png": {
   "type": "Texture2D",
@@ -142,8 +145,7 @@
  "clickfx/FX_TEX_Gra_W_06_clamp.png": {
   "type": "Texture2D",
   "name": "FX_TEX_Gra_W_06_clamp",
-  "bundle_prefix": "prologdepengroup-assets-_mx-effectsfreezed-texture-_mxprolog-",
-  "source": "gl"
+  "bundle_prefix": "prologdepengroup-assets-_mx-effectsfreezed-texture-_mxprolog-"
  },
  "clickfx/FX_TEX_Gra_W_10.png": {
   "type": "Texture2D",
@@ -191,14 +193,12 @@
  "clickfx/FX_TEX_Noise_06.png": {
   "type": "Texture2D",
   "name": "FX_TEX_Noise_06",
-  "bundle_prefix": "prologdepengroup-assets-_mx-effectsfreezed-texture-_mxprolog-",
-  "source": "gl"
+  "bundle_prefix": "assets-_mx-spinelobbies-_mxcommon-_mxdependency-textures-"
  },
  "clickfx/FX_TEX_Noise_10.png": {
   "type": "Texture2D",
   "name": "FX_TEX_Noise_10",
-  "bundle_prefix": "prologdepengroup-assets-_mx-effectsfreezed-texture-_mxprolog-",
-  "source": "gl"
+  "bundle_prefix": "prologdepengroup-assets-_mx-effectsfreezed-texture-_mxprolog-"
  },
  "clickfx/FX_TEX_Scroll_Wave_10h.png": {
   "type": "Texture2D",
@@ -213,7 +213,10 @@
   "type": "Texture2D",
   "name": "FX_TEX_Shock_Wave_10_Mask",
   "bundle_prefix": "prologdepengroup-assets-_mx-effectsfreezed-texture-_mxprolog-",
-  "source": "gl"
+  "resize": [
+   256,
+   256
+  ]
  },
  "clickfx/FX_TEX_Shock_Wave_14.png": {
   "type": "Texture2D",
@@ -248,6 +251,18 @@
   "name": "LobbyCameraConfigPP",
   "bundle_prefix": "assets-_mx-spinelobbies-_mxcommon-_mxdependency-assets-"
  },
+ "fonts/BA-GyeonggiTitle-Bold.ttf": {
+  "type": "Font",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-_mxcommon-_mxprolog-",
+  "source": "gl",
+  "name": "MainFont_Bold"
+ },
+ "fonts/BA-GyeonggiTitle-Medium.ttf": {
+  "type": "Font",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-_mxcommon-_mxprolog-",
+  "source": "gl",
+  "name": "MainFont"
+ },
  "fonts/BA-NotoSans-Regular.ttf": {
   "type": "Font",
   "name": "NotoSans-Regular",
@@ -260,6 +275,16 @@
   "bundle_prefix": "prologdepengroup-assets-_mx-uis-_mxcommon-_mxprolog-",
   "source": "gl"
  },
+ "fonts/BA-ShinMGoUpr-DeBold.otf": {
+  "type": "apkfont",
+  "apk": "UnityDataAssetPack.apk",
+  "name": "U-OTF-ShinMGoUpr-DeBold"
+ },
+ "fonts/BA-ShinMGoUpr-Medium.otf": {
+  "type": "apkfont",
+  "apk": "UnityDataAssetPack.apk",
+  "name": "U-OTF-ShinMGoUpr-Medium"
+ },
  "intro/pv-a.ogg": {
   "type": "media",
   "name": "media/Prologue/Audio/Videos/pv-a.ogg"
@@ -268,6 +293,12 @@
   "type": "video",
   "apk": "UnityDataAssetPack.apk",
   "member": "assets/Video/title.mp4"
+ },
+ "loading/font.otf": {
+  "type": "Font",
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-_mxcommon-_mxprolog-",
+  "source": "gl",
+  "name": "MainFont"
  },
  "loading/pv-a.ogg": {
   "type": "media",
@@ -340,27 +371,23 @@
   "type": "sprite",
   "atlas": "Common",
   "name": "Lobby_balloon",
-  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-",
-  "source": "gl"
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
  },
  "ui/Lobby_balloon2.png": {
   "type": "sprite",
   "atlas": "Common",
   "name": "Lobby_balloon2",
-  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-",
-  "source": "gl"
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
  },
  "ui/PCIcon_MousePoint.png": {
   "type": "Texture2D",
   "name": "PCIcon_MousePoint",
-  "bundle_prefix": "assets-_mx-uis-_mxcommon-_mxdependency-textures-",
-  "source": "gl"
+  "bundle_prefix": "assets-_mx-uis-_mxcommon-_mxdependency-textures-"
  },
  "ui/angle_deco.png": {
   "type": "Texture2D",
   "name": "Image_AngleBtn_Deco",
-  "bundle_prefix": "uis-00_images-_mxload-",
-  "source": "gl"
+  "bundle_prefix": "uis-00_images-_mxload-textures-"
  },
  "ui/btn_circle.png": {
   "type": "sprite",
@@ -400,14 +427,12 @@
  "ui/frame_story.png": {
   "type": "Texture2D",
   "name": "Img_Frame_Story",
-  "bundle_prefix": "uis-00_images-_mxload-textures-",
-  "source": "gl"
+  "bundle_prefix": "uis-00_images-_mxload-textures-"
  },
  "ui/grad.png": {
   "type": "Texture2D",
   "name": "Common_Gradient",
-  "bundle_prefix": "uis-00_images-_mxload-",
-  "source": "gl"
+  "bundle_prefix": "uis-00_images-_mxload-textures-"
  },
  "ui/icon_back.png": {
   "type": "sprite",
@@ -485,8 +510,7 @@
   "type": "sprite",
   "atlas": "Common",
   "name": "Common_Line_Dot",
-  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-",
-  "source": "gl"
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
  },
  "ui/line_raius10.png": {
   "type": "sprite",
@@ -789,7 +813,10 @@
   "type": "Texture2D",
   "name": "LoadingImage_14_kr",
   "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
-  "source": "gl"
+  "resize": [
+   1024,
+   512
+  ]
  },
  "ui/loading_tip_kr_15.webp": {
   "type": "Texture2D",
@@ -840,19 +867,28 @@
   "type": "Texture2D",
   "name": "LoadingImage_20_kr",
   "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
-  "source": "gl"
+  "resize": [
+   1024,
+   512
+  ]
  },
  "ui/loading_tip_kr_21.webp": {
   "type": "Texture2D",
   "name": "LoadingImage_21_kr",
   "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
-  "source": "gl"
+  "resize": [
+   1024,
+   512
+  ]
  },
  "ui/loading_tip_kr_57.webp": {
   "type": "Texture2D",
   "name": "LoadingImage_57_kr",
   "bundle_prefix": "prologgroup-assets-_mx-addressableasset-uis-01_common-12_loading-_mxprolog-",
-  "source": "gl"
+  "resize": [
+   1024,
+   512
+  ]
  },
  "ui/loading_tip_tw_11.webp": {
   "type": "Texture2D",
@@ -960,8 +996,7 @@
   "type": "sprite",
   "atlas": "Common",
   "name": "Common_Btn_Radio_BG",
-  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-",
-  "source": "gl"
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
  },
  "ui/radio_on.png": {
   "type": "sprite",
@@ -1019,8 +1054,7 @@
   "type": "sprite",
   "atlas": "Common",
   "name": "Common_Square_Bg",
-  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-",
-  "source": "gl"
+  "bundle_prefix": "prologdepengroup-assets-_mx-uis-atlas-_mxprolog-"
  },
  "ui/tab_btn.png": {
   "type": "sprite",
@@ -1031,8 +1065,7 @@
  "ui/tex_dots.png": {
   "type": "Texture2D",
   "name": "Common_Bg_Texture_Type01",
-  "bundle_prefix": "uis-00_images-_mxload-",
-  "source": "gl"
+  "bundle_prefix": "uis-00_images-_mxload-textures-"
  },
  "ui/title_bg.png": {
   "type": "sprite",
@@ -1048,13 +1081,11 @@
  "ui/ui_button_touch.ogg": {
   "type": "AudioClip",
   "name": "UI_Button_Touch",
-  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-audio-sfx_ui-_mxprolog-",
-  "source": "gl"
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-audio-sfx_ui-_mxprolog-"
  },
  "ui/ui_loading.ogg": {
   "type": "AudioClip",
   "name": "UI_Loading",
-  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-audio-sfx_ui-_mxprolog-",
-  "source": "gl"
+  "bundle_prefix": "prologgroup-assets-_mx-addressableasset-audio-sfx_ui-_mxprolog-"
  }
 }
