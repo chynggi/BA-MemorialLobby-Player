@@ -4,6 +4,7 @@
 터치 영역은 골격 좌표(x, -y-962)이고, 말풍선·변환값은 프리팹 좌표(y 위쪽) 그대로다.
 키는 정답지를 따른다: lobby_balloon_padding 은 프리팹 이름, lobby_aspect_scale 은
 프리팹 이름에서 만든 소문자 '<이름>_home', 나머지는 로비 키.
+플레이어(renderer/app.js)는 앞의 두 파일도 로비 키로 찾으므로, 그렇게 찾히지 않으면 로비 키로도 싣는다.
 """
 import math
 from pathlib import Path
@@ -78,6 +79,17 @@ def padding_entry(sprite: dict, label: dict) -> dict:
 def aspect_key(prefab_name: str) -> str:
     name = prefab_name.lower().removeprefix("lobby")
     return name if name.endswith("_home") else name + "_home"
+
+
+def padding_keys(lobby) -> list[str]:
+    """프리팹 이름, 그리고 다르면 로비 키 (balloonPadding 은 대소문자까지 같은 키만 찾는다)."""
+    return list(dict.fromkeys((lobby.prefab, lobby.key)))
+
+
+def aspect_keys(lobby) -> list[str]:
+    """정답지식 키, 그리고 대소문자를 무시해도 다르면 로비 키."""
+    key = aspect_key(lobby.prefab)
+    return [key] if key == lobby.key.lower() else [key, lobby.key]
 
 
 def transform_entry(node) -> dict:
@@ -256,14 +268,14 @@ def extract(lobby, src, out: Path) -> dict[str, dict]:
     character = _character(prefab)
     boxes = _dialog_boxes(prefab)
     values = (
-        (lobby.key, _ik_zones(prefab, character) if character else None),
-        (lobby.key, _body_touch(prefab, character) if character else None),
-        (lobby.key, _chat_anchor(prefab, character, boxes) if character else None),
-        (lobby.prefab, _padding(prefab, boxes)),
-        (lobby.key, _transforms(prefab, src)),
-        (aspect_key(lobby.prefab), aspect_scale(prefab)),
+        ([lobby.key], _ik_zones(prefab, character) if character else None),
+        ([lobby.key], _body_touch(prefab, character) if character else None),
+        ([lobby.key], _chat_anchor(prefab, character, boxes) if character else None),
+        (padding_keys(lobby), _padding(prefab, boxes)),
+        ([lobby.key], _transforms(prefab, src)),
+        (aspect_keys(lobby), aspect_scale(prefab)),
     )
-    for name, (key, value) in zip(FILES, values):
+    for name, (keys, value) in zip(FILES, values):
         if value:
-            fragment[name][key] = value
+            fragment[name].update(dict.fromkeys(keys, value))
     return fragment

@@ -33,5 +33,1008 @@
     "path": "/ty",
     "reason": "원본 Talk 위치의 y 는 -231 인데 정답지는 -190 이다. FullPatch·UpdatePatch 두 번들 모두 -231",
     "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_1924157ca433c0359bcded233e7c77fe.bundle Transform path_id 3756441559472485384 m_LocalPosition.y=-231.0"
+  },
+  {
+    "file": "lobby_ikzones.json",
+    "key": "Shiroko_home",
+    "path": "/eye/drag/ox",
+    "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle EyeIK Transform path_id 573413168627483518 pos=(0, 0) quat_zw=(0, 1), BoxCollider path_id -2381708432699063426 size=(3500, 2400), SpineDragIK path_id -7940969159196441730 OrigLocalPos=(-0.28364, 0.119045). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 추출 규칙대로 뼈 조상 배율 1.6566×1.15×100 이 곱해진 것이다; /eye/drag/ox=-54.036"
+  },
+  {
+    "file": "lobby_ikzones.json",
+    "key": "Shiroko_home",
+    "path": "/eye/drag/oy",
+    "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle EyeIK Transform path_id 573413168627483518 pos=(0, 0) quat_zw=(0, 1), BoxCollider path_id -2381708432699063426 size=(3500, 2400), SpineDragIK path_id -7940969159196441730 OrigLocalPos=(-0.28364, 0.119045). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 추출 규칙대로 뼈 조상 배율 1.6566×1.15×100 이 곱해진 것이다; /eye/drag/oy=-22.679"
+  },
+  {
+    "file": "lobby_ikzones.json",
+    "key": "Shiroko_home",
+    "path": "/eye/drag/scale",
+    "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle EyeIK Transform path_id 573413168627483518 pos=(0, 0) quat_zw=(0, 1), BoxCollider path_id -2381708432699063426 size=(3500, 2400), SpineDragIK path_id -7940969159196441730 OrigLocalPos=(-0.28364, 0.119045). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 추출 규칙대로 뼈 조상 배율 1.6566×1.15×100 이 곱해진 것이다; /eye/drag/scale=190.51"
+  },
+  {
+    "file": "lobby_ikzones.json",
+    "key": "Shiroko_home",
+    "path": "/eye/drag/x0",
+    "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle EyeIK Transform path_id 573413168627483518 pos=(0, 0) quat_zw=(0, 1), BoxCollider path_id -2381708432699063426 size=(3500, 2400), SpineDragIK path_id -7940969159196441730 OrigLocalPos=(-0.28364, 0.119045). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 추출 규칙대로 뼈 조상 배율 1.6566×1.15×100 이 곱해진 것이다; /eye/drag/x0=-133.099"
+  },
+  {
+    "file": "lobby_ikzones.json",
+    "key": "Shiroko_home",
+    "path": "/eye/drag/x1",
+    "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle EyeIK Transform path_id 573413168627483518 pos=(0, 0) quat_zw=(0, 1), BoxCollider path_id -2381708432699063426 size=(3500, 2400), SpineDragIK path_id -7940969159196441730 OrigLocalPos=(-0.28364, 0.119045). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 추출 규칙대로 뼈 조상 배율 1.6566×1.15×100 이 곱해진 것이다; /eye/drag/x1=11.775"
+  },
+  {
+    "file": "lobby_ikzones.json",
+    "key": "Shiroko_home",
+    "path": "/eye/drag/y0",
+    "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle EyeIK Transform path_id 573413168627483518 pos=(0, 0) quat_zw=(0, 1), BoxCollider path_id -2381708432699063426 size=(3500, 2400), SpineDragIK path_id -7940969159196441730 OrigLocalPos=(-0.28364, 0.119045). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 추출 규칙대로 뼈 조상 배율 1.6566×1.15×100 이 곱해진 것이다; /eye/drag/y0=-100.238"
+  },
+  {
+    "file": "lobby_ikzones.json",
+    "key": "Shiroko_home",
+    "path": "/eye/drag/y1",
+    "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle EyeIK Transform path_id 573413168627483518 pos=(0, 0) quat_zw=(0, 1), BoxCollider path_id -2381708432699063426 size=(3500, 2400), SpineDragIK path_id -7940969159196441730 OrigLocalPos=(-0.28364, 0.119045). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 추출 규칙대로 뼈 조상 배율 1.6566×1.15×100 이 곱해진 것이다; /eye/drag/y1=26.801"
+  },
+  {
+    "file": "lobby_ikzones.json",
+    "key": "Shiroko_home",
+    "path": "/eye/shared",
+    "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle EyeIK Transform path_id 573413168627483518 pos=(0, 0) quat_zw=(0, 1), BoxCollider path_id -2381708432699063426 size=(3500, 2400), SpineDragIK path_id -7940969159196441730 OrigLocalPos=(-0.28364, 0.119045). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다; /eye/shared=null"
+  },
+  {
+    "file": "lobby_ikzones.json",
+    "key": "Shiroko_home",
+    "path": "/hairpat/cx",
+    "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle HairPatIK Transform path_id 2381216936100922238 pos=(-63, 402) quat_zw=(0.12345, 0.992351), BoxCollider path_id -3758223368110505090 size=(400, 200), SpineDragIK path_id 4572500243493192574 OrigLocalPos=(0.625054, -0.129161). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다; /hairpat/cx=-63.0"
+  },
+  {
+    "file": "lobby_ikzones.json",
+    "key": "Shiroko_home",
+    "path": "/hairpat/cy",
+    "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle HairPatIK Transform path_id 2381216936100922238 pos=(-63, 402) quat_zw=(0.12345, 0.992351), BoxCollider path_id -3758223368110505090 size=(400, 200), SpineDragIK path_id 4572500243493192574 OrigLocalPos=(0.625054, -0.129161). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다; /hairpat/cy=-1364.0"
+  },
+  {
+    "file": "lobby_ikzones.json",
+    "key": "Shiroko_home",
+    "path": "/hairpat/drag/ox",
+    "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle HairPatIK Transform path_id 2381216936100922238 pos=(-63, 402) quat_zw=(0.12345, 0.992351), BoxCollider path_id -3758223368110505090 size=(400, 200), SpineDragIK path_id 4572500243493192574 OrigLocalPos=(0.625054, -0.129161). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 추출 규칙대로 뼈 조상 배율 1.6566×1.15×100 이 곱해진 것이다; /hairpat/drag/ox=119.079"
+  },
+  {
+    "file": "lobby_ikzones.json",
+    "key": "Shiroko_home",
+    "path": "/hairpat/drag/oy",
+    "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle HairPatIK Transform path_id 2381216936100922238 pos=(-63, 402) quat_zw=(0.12345, 0.992351), BoxCollider path_id -3758223368110505090 size=(400, 200), SpineDragIK path_id 4572500243493192574 OrigLocalPos=(0.625054, -0.129161). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 추출 규칙대로 뼈 조상 배율 1.6566×1.15×100 이 곱해진 것이다; /hairpat/drag/oy=24.607"
+  },
+  {
+    "file": "lobby_ikzones.json",
+    "key": "Shiroko_home",
+    "path": "/hairpat/drag/scale",
+    "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle HairPatIK Transform path_id 2381216936100922238 pos=(-63, 402) quat_zw=(0.12345, 0.992351), BoxCollider path_id -3758223368110505090 size=(400, 200), SpineDragIK path_id 4572500243493192574 OrigLocalPos=(0.625054, -0.129161). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 추출 규칙대로 뼈 조상 배율 1.6566×1.15×100 이 곱해진 것이다; /hairpat/drag/scale=190.51"
+  },
+  {
+    "file": "lobby_ikzones.json",
+    "key": "Shiroko_home",
+    "path": "/hairpat/drag/x0",
+    "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle HairPatIK Transform path_id 2381216936100922238 pos=(-63, 402) quat_zw=(0.12345, 0.992351), BoxCollider path_id -3758223368110505090 size=(400, 200), SpineDragIK path_id 4572500243493192574 OrigLocalPos=(0.625054, -0.129161). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 추출 규칙대로 뼈 조상 배율 1.6566×1.15×100 이 곱해진 것이다; /hairpat/drag/x0=119.079"
+  },
+  {
+    "file": "lobby_ikzones.json",
+    "key": "Shiroko_home",
+    "path": "/hairpat/drag/x1",
+    "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle HairPatIK Transform path_id 2381216936100922238 pos=(-63, 402) quat_zw=(0.12345, 0.992351), BoxCollider path_id -3758223368110505090 size=(400, 200), SpineDragIK path_id 4572500243493192574 OrigLocalPos=(0.625054, -0.129161). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 추출 규칙대로 뼈 조상 배율 1.6566×1.15×100 이 곱해진 것이다; /hairpat/drag/x1=119.079"
+  },
+  {
+    "file": "lobby_ikzones.json",
+    "key": "Shiroko_home",
+    "path": "/hairpat/drag/y0",
+    "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle HairPatIK Transform path_id 2381216936100922238 pos=(-63, 402) quat_zw=(0.12345, 0.992351), BoxCollider path_id -3758223368110505090 size=(400, 200), SpineDragIK path_id 4572500243493192574 OrigLocalPos=(0.625054, -0.129161). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 추출 규칙대로 뼈 조상 배율 1.6566×1.15×100 이 곱해진 것이다; /hairpat/drag/y0=-34.865"
+  },
+  {
+    "file": "lobby_ikzones.json",
+    "key": "Shiroko_home",
+    "path": "/hairpat/drag/y1",
+    "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle HairPatIK Transform path_id 2381216936100922238 pos=(-63, 402) quat_zw=(0.12345, 0.992351), BoxCollider path_id -3758223368110505090 size=(400, 200), SpineDragIK path_id 4572500243493192574 OrigLocalPos=(0.625054, -0.129161). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 추출 규칙대로 뼈 조상 배율 1.6566×1.15×100 이 곱해진 것이다; /hairpat/drag/y1=74.317"
+  },
+  {
+    "file": "lobby_ikzones.json",
+    "key": "Shiroko_home",
+    "path": "/hairpat/h",
+    "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle HairPatIK Transform path_id 2381216936100922238 pos=(-63, 402) quat_zw=(0.12345, 0.992351), BoxCollider path_id -3758223368110505090 size=(400, 200), SpineDragIK path_id 4572500243493192574 OrigLocalPos=(0.625054, -0.129161). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다; /hairpat/h=200.0"
+  },
+  {
+    "file": "lobby_ikzones.json",
+    "key": "Shiroko_home",
+    "path": "/hairpat/rot",
+    "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle HairPatIK Transform path_id 2381216936100922238 pos=(-63, 402) quat_zw=(0.12345, 0.992351), BoxCollider path_id -3758223368110505090 size=(400, 200), SpineDragIK path_id 4572500243493192574 OrigLocalPos=(0.625054, -0.129161). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다; /hairpat/rot=-0.2475"
+  },
+  {
+    "file": "lobby_ikzones.json",
+    "key": "Shiroko_home",
+    "path": "/hairpat/shared",
+    "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle HairPatIK Transform path_id 2381216936100922238 pos=(-63, 402) quat_zw=(0.12345, 0.992351), BoxCollider path_id -3758223368110505090 size=(400, 200), SpineDragIK path_id 4572500243493192574 OrigLocalPos=(0.625054, -0.129161). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다; /hairpat/shared=null"
+  },
+  {
+    "file": "lobby_ikzones.json",
+    "key": "Shiroko_home",
+    "path": "/hairpat/w",
+    "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle HairPatIK Transform path_id 2381216936100922238 pos=(-63, 402) quat_zw=(0.12345, 0.992351), BoxCollider path_id -3758223368110505090 size=(400, 200), SpineDragIK path_id 4572500243493192574 OrigLocalPos=(0.625054, -0.129161). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다; /hairpat/w=400.0"
+  },
+  {
+    "file": "lobby_ikzones.json",
+    "key": "CH0070_home_GL",
+    "path": "",
+    "reason": "GL/Teen 로비: JP 원본에 없다",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 CH0070_home_GL 키도 번들 그룹도 없다",
+    "missing": true
+  },
+  {
+    "file": "lobby_ikzones.json",
+    "key": "CH0295_home_GL",
+    "path": "",
+    "reason": "GL/Teen 로비: JP 원본에 없다",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 CH0295_home_GL 키도 번들 그룹도 없다",
+    "missing": true
+  },
+  {
+    "file": "lobby_ikzones.json",
+    "key": "Izumi_swimsuit_home_Teen",
+    "path": "",
+    "reason": "GL/Teen 로비: JP 원본에 없다",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 Izumi_swimsuit_home_Teen 키도 번들 그룹도 없다",
+    "missing": true
+  },
+  {
+    "file": "lobby_ikzones.json",
+    "key": "ako_home_Teen",
+    "path": "",
+    "reason": "GL/Teen 로비: JP 원본에 없다",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 ako_home_Teen 키도 번들 그룹도 없다",
+    "missing": true
+  },
+  {
+    "file": "lobby_bodytouch.json",
+    "key": "Shiroko_home",
+    "path": "/0/cx",
+    "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle BodyTouch Transform path_id -5541836615944273026 pos=(-51, -401) quat_zw=(0, 1), BoxCollider path_id -1823388001906883714 size=(841, 1297), SpineCharacterBodyTouch path_id 1253740325721375614; /0/cx=-51.0"
+  },
+  {
+    "file": "lobby_bodytouch.json",
+    "key": "Shiroko_home",
+    "path": "/0/cy",
+    "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle BodyTouch Transform path_id -5541836615944273026 pos=(-51, -401) quat_zw=(0, 1), BoxCollider path_id -1823388001906883714 size=(841, 1297), SpineCharacterBodyTouch path_id 1253740325721375614; /0/cy=-561.0"
+  },
+  {
+    "file": "lobby_bodytouch.json",
+    "key": "Shiroko_home",
+    "path": "/0/h",
+    "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle BodyTouch Transform path_id -5541836615944273026 pos=(-51, -401) quat_zw=(0, 1), BoxCollider path_id -1823388001906883714 size=(841, 1297), SpineCharacterBodyTouch path_id 1253740325721375614; /0/h=1297.0"
+  },
+  {
+    "file": "lobby_bodytouch.json",
+    "key": "Shiroko_home",
+    "path": "/0/rot",
+    "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle BodyTouch Transform path_id -5541836615944273026 pos=(-51, -401) quat_zw=(0, 1), BoxCollider path_id -1823388001906883714 size=(841, 1297), SpineCharacterBodyTouch path_id 1253740325721375614; /0/rot=null"
+  },
+  {
+    "file": "lobby_bodytouch.json",
+    "key": "Shiroko_home",
+    "path": "/0/shared",
+    "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle BodyTouch Transform path_id -5541836615944273026 pos=(-51, -401) quat_zw=(0, 1), BoxCollider path_id -1823388001906883714 size=(841, 1297), SpineCharacterBodyTouch path_id 1253740325721375614; /0/shared=null"
+  },
+  {
+    "file": "lobby_bodytouch.json",
+    "key": "Shiroko_home",
+    "path": "/0/w",
+    "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle BodyTouch Transform path_id -5541836615944273026 pos=(-51, -401) quat_zw=(0, 1), BoxCollider path_id -1823388001906883714 size=(841, 1297), SpineCharacterBodyTouch path_id 1253740325721375614; /0/w=841.0"
+  },
+  {
+    "file": "lobby_bodytouch.json",
+    "key": "CH0070_home_GL",
+    "path": "",
+    "reason": "GL/Teen 로비: JP 원본에 없다",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 CH0070_home_GL 키도 번들 그룹도 없다",
+    "missing": true
+  },
+  {
+    "file": "lobby_bodytouch.json",
+    "key": "CH0295_home_GL",
+    "path": "",
+    "reason": "GL/Teen 로비: JP 원본에 없다",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 CH0295_home_GL 키도 번들 그룹도 없다",
+    "missing": true
+  },
+  {
+    "file": "lobby_bodytouch.json",
+    "key": "Izumi_swimsuit_home_Teen",
+    "path": "",
+    "reason": "GL/Teen 로비: JP 원본에 없다",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 Izumi_swimsuit_home_Teen 키도 번들 그룹도 없다",
+    "missing": true
+  },
+  {
+    "file": "lobby_bodytouch.json",
+    "key": "ako_home_Teen",
+    "path": "",
+    "reason": "GL/Teen 로비: JP 원본에 없다",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 ako_home_Teen 키도 번들 그룹도 없다",
+    "missing": true
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "CH0110_home",
+    "path": "/thinkOffsetX",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_c0e560ff5035420d5ed11b2c846ef2ec.bundle Talk path_id -7042746141330202859 pos=(20, 296), Think path_id 6968091706121166613 pos=(20, 296); /thinkOffsetX=0.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "CH0110_home",
+    "path": "/thinkOffsetY",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_c0e560ff5035420d5ed11b2c846ef2ec.bundle Talk path_id -7042746141330202859 pos=(20, 296), Think path_id 6968091706121166613 pos=(20, 296); /thinkOffsetY=0.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "CH0158_home",
+    "path": "/thinkOffsetX",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_f8d95957d51a1becaecbdf74e067fe1b.bundle Talk path_id -2769427680194384359 pos=(570, 195), Think path_id 3275432659980398105 pos=(570, 195); /thinkOffsetX=0.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "CH0158_home",
+    "path": "/thinkOffsetY",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_f8d95957d51a1becaecbdf74e067fe1b.bundle Talk path_id -2769427680194384359 pos=(570, 195), Think path_id 3275432659980398105 pos=(570, 195); /thinkOffsetY=0.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "CH0245_home",
+    "path": "/thinkOffsetX",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_026ecc07e173789092be08347e3a884a.bundle Talk path_id -8307552563063820972 pos=(200, 190), Think path_id 4891052020943940948 pos=(200, 190); /thinkOffsetX=0.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "CH0245_home",
+    "path": "/thinkOffsetY",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_026ecc07e173789092be08347e3a884a.bundle Talk path_id -8307552563063820972 pos=(200, 190), Think path_id 4891052020943940948 pos=(200, 190); /thinkOffsetY=0.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "CH0262_home",
+    "path": "/thinkOffsetX",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_cdb78934283feed06b68ca905059e456.bundle Talk path_id -1342338829780413203 pos=(215, 361), Think path_id -7995669020667570963 pos=(215, 361); /thinkOffsetX=-0.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "CH0262_home",
+    "path": "/thinkOffsetY",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_cdb78934283feed06b68ca905059e456.bundle Talk path_id -1342338829780413203 pos=(215, 361), Think path_id -7995669020667570963 pos=(215, 361); /thinkOffsetY=-0.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "CH0264_home",
+    "path": "/thinkOffsetX",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2026-03-01_assets_all_b12222d9e9299f34b859627679bd0e43.bundle Talk path_id 5027045313290483548 pos=(110, 140), Think path_id 3330172298207213404 pos=(110, 140); /thinkOffsetX=0.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "CH0264_home",
+    "path": "/thinkOffsetY",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2026-03-01_assets_all_b12222d9e9299f34b859627679bd0e43.bundle Talk path_id 5027045313290483548 pos=(110, 140), Think path_id 3330172298207213404 pos=(110, 140); /thinkOffsetY=0.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "CH0268_home",
+    "path": "/thinkOffsetX",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-08-26_assets_all_9bd928146d15fa3a0259465a03531e75.bundle Talk path_id 3131558142695235028 pos=(120, 0), Think path_id -5938854263082983980 pos=(120, 0); /thinkOffsetX=0.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "CH0268_home",
+    "path": "/thinkOffsetY",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-08-26_assets_all_9bd928146d15fa3a0259465a03531e75.bundle Talk path_id 3131558142695235028 pos=(120, 0), Think path_id -5938854263082983980 pos=(120, 0); /thinkOffsetY=0.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "CH0285_home",
+    "path": "/thinkOffsetX",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_f059bd17d531022b87e3934f1f6d6806.bundle Talk path_id 3473674724719228200 pos=(360, 280), Think path_id -7415359668418218712 pos=(360, 280); /thinkOffsetX=0.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "CH0285_home",
+    "path": "/thinkOffsetY",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_f059bd17d531022b87e3934f1f6d6806.bundle Talk path_id 3473674724719228200 pos=(360, 280), Think path_id -7415359668418218712 pos=(360, 280); /thinkOffsetY=0.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "CH0288_home",
+    "path": "/thinkOffsetX",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_b2354c7bf8e9951500d752c1186b0e3b.bundle Talk path_id 6552601237192154345 pos=(300, 180), Think path_id 5838802404276411625 pos=(300, 180); /thinkOffsetX=0.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "CH0288_home",
+    "path": "/thinkOffsetY",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_b2354c7bf8e9951500d752c1186b0e3b.bundle Talk path_id 6552601237192154345 pos=(300, 180), Think path_id 5838802404276411625 pos=(300, 180); /thinkOffsetY=0.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "CH0294_home",
+    "path": "/thinkOffsetX",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_60d639936a9fbc42360e5224e33863b0.bundle Talk path_id 3715805464364088905 pos=(-220, -130), Think path_id -7541842513067606455 pos=(-220, -130); /thinkOffsetX=0.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "CH0294_home",
+    "path": "/thinkOffsetY",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_60d639936a9fbc42360e5224e33863b0.bundle Talk path_id 3715805464364088905 pos=(-220, -130), Think path_id -7541842513067606455 pos=(-220, -130); /thinkOffsetY=0.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "CH0297_home",
+    "path": "/thinkOffsetX",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-11-28_assets_all_f94049231cdf5e9a8a4a692072903c8a.bundle Talk path_id -5165639909564102513 pos=(-60, 100), Think path_id -6796275762548979569 pos=(-60, 100); /thinkOffsetX=0.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "CH0297_home",
+    "path": "/thinkOffsetY",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-11-28_assets_all_f94049231cdf5e9a8a4a692072903c8a.bundle Talk path_id -5165639909564102513 pos=(-60, 100), Think path_id -6796275762548979569 pos=(-60, 100); /thinkOffsetY=0.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "CH0305_home",
+    "path": "/thinkOffsetX",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2026-03-01_assets_all_17196c779cf75d28b6c3889bcdf74ee2.bundle Talk path_id -2040051511866575078 pos=(270, 10), Think path_id -2749984991835212006 pos=(270, 10); /thinkOffsetX=0.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "CH0305_home",
+    "path": "/thinkOffsetY",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2026-03-01_assets_all_17196c779cf75d28b6c3889bcdf74ee2.bundle Talk path_id -2040051511866575078 pos=(270, 10), Think path_id -2749984991835212006 pos=(270, 10); /thinkOffsetY=0.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "CH0306_home",
+    "path": "/thinkOffsetX",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-30_assets_all_5813fb3a6d0b2099f215dc40aa628c22.bundle Talk path_id -2234141098098774279 pos=(65, -75), Think path_id -2680760749222875399 pos=(65, -75); /thinkOffsetX=0.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "CH0306_home",
+    "path": "/thinkOffsetY",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-30_assets_all_5813fb3a6d0b2099f215dc40aa628c22.bundle Talk path_id -2234141098098774279 pos=(65, -75), Think path_id -2680760749222875399 pos=(65, -75); /thinkOffsetY=0.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "CH0331_home",
+    "path": "/thinkOffsetX",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2026-01-04_assets_all_9b2b13ba7012aa2811516516633c97c0.bundle Talk path_id -1860583428468089206 pos=(-40, 215), Think path_id -1662772495069258102 pos=(-40, 215); /thinkOffsetX=0.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "CH0331_home",
+    "path": "/thinkOffsetY",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2026-01-04_assets_all_9b2b13ba7012aa2811516516633c97c0.bundle Talk path_id -1860583428468089206 pos=(-40, 215), Think path_id -1662772495069258102 pos=(-40, 215); /thinkOffsetY=0.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "CH0332_home",
+    "path": "/thinkOffsetX",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2026-01-04_assets_all_3751857b0dd69ce4651dcc5d4f004b83.bundle Talk path_id -7306216887852495789 pos=(-220, 240), Think path_id 7160632573760670803 pos=(-220, 240); /thinkOffsetX=0.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "CH0332_home",
+    "path": "/thinkOffsetY",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2026-01-04_assets_all_3751857b0dd69ce4651dcc5d4f004b83.bundle Talk path_id -7306216887852495789 pos=(-220, 240), Think path_id 7160632573760670803 pos=(-220, 240); /thinkOffsetY=0.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "Hare_home",
+    "path": "/thinkOffsetX",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_cf2bc3f5ac11968f03b80a1078a3b88f.bundle Talk path_id 7366487075871081910 pos=(117, 260), Think path_id -4250966695235533386 pos=(124, 195); /thinkOffsetX=7.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "Hare_home",
+    "path": "/thinkOffsetY",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_cf2bc3f5ac11968f03b80a1078a3b88f.bundle Talk path_id 7366487075871081910 pos=(117, 260), Think path_id -4250966695235533386 pos=(124, 195); /thinkOffsetY=-65.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "LobbyAyane_multi",
+    "path": "/thinkOffsetX",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_2c147f6c4ea45cbc6177ca278969eb5c.bundle Talk path_id -7217475356666061981 pos=(-3, 185), Think path_id 1648354849754028899 pos=(-33, 185); /thinkOffsetX=-30.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "LobbyAyane_multi",
+    "path": "/thinkOffsetY",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_2c147f6c4ea45cbc6177ca278969eb5c.bundle Talk path_id -7217475356666061981 pos=(-3, 185), Think path_id 1648354849754028899 pos=(-33, 185); /thinkOffsetY=0.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "LobbyHoshino_multi",
+    "path": "/thinkOffsetX",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_98a6f4aa6e453b398397466c95b004a2.bundle Talk path_id 660442130027539771 pos=(-3, 185), Think path_id -6581282043556827845 pos=(-33, 185); /thinkOffsetX=-30.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "LobbyHoshino_multi",
+    "path": "/thinkOffsetY",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_98a6f4aa6e453b398397466c95b004a2.bundle Talk path_id 660442130027539771 pos=(-3, 185), Think path_id -6581282043556827845 pos=(-33, 185); /thinkOffsetY=0.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "LobbyNonomi_multi",
+    "path": "/thinkOffsetX",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_84273743d69c9f89ecfc2870a466891a.bundle Talk path_id 7813591284217284916 pos=(-122, -2), Think path_id -224250582764811980 pos=(-152, -1.99998); /thinkOffsetX=-30.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "LobbyNonomi_multi",
+    "path": "/thinkOffsetY",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_84273743d69c9f89ecfc2870a466891a.bundle Talk path_id 7813591284217284916 pos=(-122, -2), Think path_id -224250582764811980 pos=(-152, -1.99998); /thinkOffsetY=0.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "LobbySerika_multi",
+    "path": "/thinkOffsetX",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_4c8a22bce5f77fc8f1c724103bc6f2d5.bundle Talk path_id -6135769763213410319 pos=(230, 45), Think path_id -4546361822354931727 pos=(200, 45); /thinkOffsetX=-30.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "LobbySerika_multi",
+    "path": "/thinkOffsetY",
+    "reason": "정답지 누락: thinkOffset 필드가 없다. 원본 프리팹에는 Think 노드가 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_4c8a22bce5f77fc8f1c724103bc6f2d5.bundle Talk path_id -6135769763213410319 pos=(230, 45), Think path_id -4546361822354931727 pos=(200, 45); /thinkOffsetY=0.0"
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "CH0070_home_GL",
+    "path": "",
+    "reason": "GL/Teen 로비: JP 원본에 없다",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 CH0070_home_GL 키도 번들 그룹도 없다",
+    "missing": true
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "CH0295_home_GL",
+    "path": "",
+    "reason": "GL/Teen 로비: JP 원본에 없다",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 CH0295_home_GL 키도 번들 그룹도 없다",
+    "missing": true
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "Izumi_swimsuit_home_Teen",
+    "path": "",
+    "reason": "GL/Teen 로비: JP 원본에 없다",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 Izumi_swimsuit_home_Teen 키도 번들 그룹도 없다",
+    "missing": true
+  },
+  {
+    "file": "lobby_chat_anchors.json",
+    "key": "ako_home_Teen",
+    "path": "",
+    "reason": "GL/Teen 로비: JP 원본에 없다",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 ako_home_Teen 키도 번들 그룹도 없다",
+    "missing": true
+  },
+  {
+    "file": "lobby_balloon_padding.json",
+    "key": "LobbyCommon",
+    "path": "",
+    "reason": "로비가 아닌 프리팹(공용·시나리오): 어느 로비도 쓰지 않는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_a971782e3ea6846ca33fe126142f6c63.bundle 루트 Transform path_id 7617140851099451654; JP 색인 spinelobbies 로비 290개 중 이 프리팹을 쓰는 로비 0개",
+    "missing": true
+  },
+  {
+    "file": "lobby_balloon_padding.json",
+    "key": "LobbyCommonNight",
+    "path": "",
+    "reason": "로비가 아닌 프리팹(공용·시나리오): 어느 로비도 쓰지 않는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2026-03-24_assets_all_47d1b6d9da775a69c3c4262919c4a2e1.bundle 루트 Transform path_id -8624836017904240941; JP 색인 spinelobbies 로비 290개 중 이 프리팹을 쓰는 로비 0개",
+    "missing": true
+  },
+  {
+    "file": "lobby_balloon_padding.json",
+    "key": "SC11000_01",
+    "path": "",
+    "reason": "로비가 아닌 프리팹(공용·시나리오): 어느 로비도 쓰지 않는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_c9bc3e541aaaf823b82197c2061b2b32.bundle 루트 Transform path_id -518265292425337098; JP 색인 spinelobbies 로비 290개 중 이 프리팹을 쓰는 로비 0개",
+    "missing": true
+  },
+  {
+    "file": "lobby_balloon_padding.json",
+    "key": "SC12000_01_01",
+    "path": "",
+    "reason": "로비가 아닌 프리팹(공용·시나리오): 어느 로비도 쓰지 않는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_f4b7f53c98b1325c3874231f722254fc.bundle 루트 Transform path_id 4315637886925459856; JP 색인 spinelobbies 로비 290개 중 이 프리팹을 쓰는 로비 0개",
+    "missing": true
+  },
+  {
+    "file": "lobby_balloon_padding.json",
+    "key": "SC12000_01_02",
+    "path": "",
+    "reason": "로비가 아닌 프리팹(공용·시나리오): 어느 로비도 쓰지 않는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_3fdabe7da84dd9b95d0c85b0891384ff.bundle 루트 Transform path_id 3272698503394031024; JP 색인 spinelobbies 로비 290개 중 이 프리팹을 쓰는 로비 0개",
+    "missing": true
+  },
+  {
+    "file": "lobby_balloon_padding.json",
+    "key": "SC12000_02",
+    "path": "",
+    "reason": "로비가 아닌 프리팹(공용·시나리오): 어느 로비도 쓰지 않는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_594f2c9e2256113b8206e9c3b11b1533.bundle 루트 Transform path_id 3310591295455407738; JP 색인 spinelobbies 로비 290개 중 이 프리팹을 쓰는 로비 0개",
+    "missing": true
+  },
+  {
+    "file": "lobby_balloon_padding.json",
+    "key": "SC200004_01",
+    "path": "",
+    "reason": "로비가 아닌 프리팹(공용·시나리오): 어느 로비도 쓰지 않는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2026-03-24_assets_all_a895bc5cf6b2e23a0690cd378269b821.bundle 루트 Transform path_id -1478687932458149798; JP 색인 spinelobbies 로비 290개 중 이 프리팹을 쓰는 로비 0개",
+    "missing": true
+  },
+  {
+    "file": "lobby_balloon_padding.json",
+    "key": "SC200004_02",
+    "path": "",
+    "reason": "로비가 아닌 프리팹(공용·시나리오): 어느 로비도 쓰지 않는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2026-05-10_assets_all_db6ba3bd61a50150f987336a9cfc511c.bundle 루트 Transform path_id 8395062988074920186; JP 색인 spinelobbies 로비 290개 중 이 프리팹을 쓰는 로비 0개",
+    "missing": true
+  },
+  {
+    "file": "lobby_balloon_padding.json",
+    "key": "SC211000_01",
+    "path": "",
+    "reason": "로비가 아닌 프리팹(공용·시나리오): 어느 로비도 쓰지 않는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2026-07-01_assets_all_21ad7264002d52e861dfe6eb12d8530b.bundle 루트 Transform path_id -5288540871358983190; JP 색인 spinelobbies 로비 290개 중 이 프리팹을 쓰는 로비 0개",
+    "missing": true
+  },
+  {
+    "file": "lobby_balloon_padding.json",
+    "key": "SC51000_01",
+    "path": "",
+    "reason": "로비가 아닌 프리팹(공용·시나리오): 어느 로비도 쓰지 않는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_10d9dcb01ada19d99b878833359092fa.bundle 루트 Transform path_id 3179685100258778722; JP 색인 spinelobbies 로비 290개 중 이 프리팹을 쓰는 로비 0개",
+    "missing": true
+  },
+  {
+    "file": "lobby_balloon_padding.json",
+    "key": "SC51000_02",
+    "path": "",
+    "reason": "로비가 아닌 프리팹(공용·시나리오): 어느 로비도 쓰지 않는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_422414d2acb2c11d1739830d9723a291.bundle 루트 Transform path_id 8838610117009229330; JP 색인 spinelobbies 로비 290개 중 이 프리팹을 쓰는 로비 0개",
+    "missing": true
+  },
+  {
+    "file": "lobby_balloon_padding.json",
+    "key": "SC52000_01",
+    "path": "",
+    "reason": "로비가 아닌 프리팹(공용·시나리오): 어느 로비도 쓰지 않는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_70196828fc7cc34e4f8a6583e8a1e212.bundle 루트 Transform path_id 1599893585675707030; JP 색인 spinelobbies 로비 290개 중 이 프리팹을 쓰는 로비 0개",
+    "missing": true
+  },
+  {
+    "file": "lobby_balloon_padding.json",
+    "key": "SC52000_02",
+    "path": "",
+    "reason": "로비가 아닌 프리팹(공용·시나리오): 어느 로비도 쓰지 않는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_9cf4290ae4d2ba16bf1446c9f921c6cc.bundle 루트 Transform path_id -6344851636809912162; JP 색인 spinelobbies 로비 290개 중 이 프리팹을 쓰는 로비 0개",
+    "missing": true
+  },
+  {
+    "file": "lobby_balloon_padding.json",
+    "key": "SC61000_01",
+    "path": "",
+    "reason": "로비가 아닌 프리팹(공용·시나리오): 어느 로비도 쓰지 않는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-30_assets_all_bc2dcf69be2cf39c016c24a3e9236caf.bundle 루트 Transform path_id -5157672798829969589; JP 색인 spinelobbies 로비 290개 중 이 프리팹을 쓰는 로비 0개",
+    "missing": true
+  },
+  {
+    "file": "lobby_balloon_padding.json",
+    "key": "SC62000_01",
+    "path": "",
+    "reason": "로비가 아닌 프리팹(공용·시나리오): 어느 로비도 쓰지 않는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-08-26_assets_all_4f4735f1a253c03a22dad96854eb54a4.bundle 루트 Transform path_id 3319090391948527566; JP 색인 spinelobbies 로비 290개 중 이 프리팹을 쓰는 로비 0개",
+    "missing": true
+  },
+  {
+    "file": "lobby_balloon_padding.json",
+    "key": "SC63000_01",
+    "path": "",
+    "reason": "로비가 아닌 프리팹(공용·시나리오): 어느 로비도 쓰지 않는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-11-03_assets_all_0742eaaa06ba653ef9a2f0eda3bf50ee.bundle 루트 Transform path_id -6832266388496169772; JP 색인 spinelobbies 로비 290개 중 이 프리팹을 쓰는 로비 0개",
+    "missing": true
+  },
+  {
+    "file": "lobby_balloon_padding.json",
+    "key": "SC90002000_01",
+    "path": "",
+    "reason": "로비가 아닌 프리팹(공용·시나리오): 어느 로비도 쓰지 않는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2026-01-26_assets_all_b835273a22e8677cf0c4a4b3dcecf417.bundle 루트 Transform path_id -8235675293912625811; JP 색인 spinelobbies 로비 290개 중 이 프리팹을 쓰는 로비 0개",
+    "missing": true
+  },
+  {
+    "file": "lobby_balloon_padding.json",
+    "key": "SC90002000_02",
+    "path": "",
+    "reason": "로비가 아닌 프리팹(공용·시나리오): 어느 로비도 쓰지 않는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2026-01-26_assets_all_07be363eba4e6e3929ce836cfa4ff633.bundle 루트 Transform path_id -379988028176109853; JP 색인 spinelobbies 로비 290개 중 이 프리팹을 쓰는 로비 0개",
+    "missing": true
+  },
+  {
+    "file": "lobby_balloon_padding.json",
+    "key": "SC90002000_03",
+    "path": "",
+    "reason": "로비가 아닌 프리팹(공용·시나리오): 어느 로비도 쓰지 않는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2026-01-26_assets_all_cb420c6c25006e54e3bd5820c2316a6e.bundle 루트 Transform path_id -8492592408779749496; JP 색인 spinelobbies 로비 290개 중 이 프리팹을 쓰는 로비 0개",
+    "missing": true
+  },
+  {
+    "file": "lobby_balloon_padding.json",
+    "key": "SC90002000_04",
+    "path": "",
+    "reason": "로비가 아닌 프리팹(공용·시나리오): 어느 로비도 쓰지 않는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2026-01-26_assets_all_23bfc41ddc285514cf9c1a52962a5b90.bundle 루트 Transform path_id 658933302801287527; JP 색인 spinelobbies 로비 290개 중 이 프리팹을 쓰는 로비 0개",
+    "missing": true
+  },
+  {
+    "file": "lobby_balloon_padding.json",
+    "key": "ch0252_home",
+    "path": "",
+    "reason": "정답지가 소문자 로비 키로 손수 저장했다. 같은 값이 LobbyCH0252 와 CH0252_home 키로 나온다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2026-09-30_assets_all_1303b785e1a3f3505bb762f436fa44e3.bundle Talk UISprite path_id -8827119563334062987, Think UISprite path_id 6255253114883763317",
+    "missing": true
+  },
+  {
+    "file": "lobby_balloon_padding.json",
+    "key": "ch0320_home",
+    "path": "",
+    "reason": "정답지가 소문자 로비 키로 손수 저장했다. 같은 값이 LobbyCH0320 와 CH0320_home 키로 나온다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2026-08-28_assets_all_2980ffe5ecce2e9391c8073a39c7544e.bundle Talk UISprite path_id 1642051181806844255, Think UISprite path_id -1988886072337860257",
+    "missing": true
+  },
+  {
+    "file": "lobby_balloon_padding.json",
+    "key": "ch0321_home",
+    "path": "",
+    "reason": "정답지가 소문자 로비 키로 손수 저장했다. 같은 값이 LobbyCH0321 와 CH0321_home 키로 나온다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2026-08-28_assets_all_3dedd2ff98f48c9bc73b1c1fd1ba79ef.bundle Talk UISprite path_id 7212538393664627083, Think UISprite path_id -2562955844084751989",
+    "missing": true
+  },
+  {
+    "file": "lobby_balloon_padding.json",
+    "key": "ch0322_home",
+    "path": "",
+    "reason": "정답지가 소문자 로비 키로 손수 저장했다. 같은 값이 LobbyCH0322 와 CH0322_home 키로 나온다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2026-09-30_assets_all_75c0e86a50840f1284cbb47620392883.bundle Talk UISprite path_id 931042798658447071, Think UISprite path_id -523137386163804449",
+    "missing": true
+  },
+  {
+    "file": "lobby_balloon_padding.json",
+    "key": "ch0328_home",
+    "path": "",
+    "reason": "정답지가 소문자 로비 키로 손수 저장했다. 같은 값이 LobbyCH0328 와 CH0328_home 키로 나온다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2026-08-28_assets_all_002d9327994825227ffb0c44bc78215a.bundle Talk UISprite path_id -2356416112603280295, Think UISprite path_id 5727077341606202457",
+    "missing": true
+  },
+  {
+    "file": "lobby_balloon_padding.json",
+    "key": "ch0368_home",
+    "path": "",
+    "reason": "정답지가 소문자 로비 키로 손수 저장했다. 같은 값이 LobbyCH0368 와 CH0368_home 키로 나온다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2026-07-31_assets_all_66f871c6cfb4c0141a20ded30dce415b.bundle Talk UISprite path_id 4442393320133272316, Think UISprite path_id 8653573072197493500",
+    "missing": true
+  },
+  {
+    "file": "lobby_balloon_padding.json",
+    "key": "ch0369_home",
+    "path": "",
+    "reason": "정답지가 소문자 로비 키로 손수 저장했다. 같은 값이 LobbyCH0369 와 CH0369_home 키로 나온다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2026-07-31_assets_all_dbaa53b37c36ed93566021467ce17e7b.bundle Talk UISprite path_id -3991286148669745295, Think UISprite path_id 574973361200912241",
+    "missing": true
+  },
+  {
+    "file": "lobby_balloon_padding.json",
+    "key": "ch0379_home",
+    "path": "",
+    "reason": "정답지가 소문자 로비 키로 손수 저장했다. 같은 값이 LobbyCH0379 와 CH0379_home 키로 나온다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2026-09-30_assets_all_a6fb6b3071e67f281b724a57125ed8d3.bundle Talk UISprite path_id 4422541090615320316, Think UISprite path_id -4692984093693321476",
+    "missing": true
+  },
+  {
+    "file": "lobby_balloon_padding.json",
+    "key": "ch0380_home",
+    "path": "",
+    "reason": "정답지가 소문자 로비 키로 손수 저장했다. 같은 값이 LobbyCH0380 와 CH0380_home 키로 나온다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2026-09-30_assets_all_da946f74694e40d0b4ed4c6465b3b16d.bundle Talk UISprite path_id 8567520793164945386, Think UISprite path_id -2926775626181208086",
+    "missing": true
+  },
+  {
+    "file": "lobby_transforms.json",
+    "key": "Akari_home",
+    "path": "/bg",
+    "reason": "정답지 누락: 배경 골격이 있는데 bg 항목이 없다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_180824751256a618cc647b56dd5932dd.bundle Akari_bg Transform path_id 537192979346385789 (SkeletonAnimation path_id 780614783543634813) pos=(0, -962) scale=100 father=-7740670355603887235"
+  },
+  {
+    "file": "lobby_transforms.json",
+    "key": "Hoshino_home",
+    "path": "/bg",
+    "reason": "정답지 누락: 배경 골격이 있는데 bg 항목이 없다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_fe005b7ee2903b4379185f2be2104270.bundle Hoshino_home_background Transform path_id -6911962233646823937 (SkeletonAnimation path_id 6411387231460705791) pos=(0, -962) scale=100 father=-5447869383962540545"
+  },
+  {
+    "file": "lobby_transforms.json",
+    "key": "Yuzu_home",
+    "path": "/bg/father",
+    "reason": "정답지가 대체: 배경 골격 Yuzu_bg 대신 대소문자만 다른 컨테이너 Yuzu_BG 를 읽었다. 플레이어는 transforms 의 bg 를 읽지 않는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_0e39869d18cde00f18db32df9e98cf5c.bundle Yuzu_bg Transform path_id 5631595419775806681 (SkeletonAnimation path_id -8262599816655983399) pos=(0, -962) scale=100 father=-2084260071495750439; 컨테이너 Yuzu_BG Transform path_id -4286570359162589991 pos=(0, 0) scale=1 (SkeletonAnimation 없음)"
+  },
+  {
+    "file": "lobby_transforms.json",
+    "key": "Yuzu_home",
+    "path": "/bg/mode",
+    "reason": "정답지가 대체: 배경 골격 Yuzu_bg 대신 대소문자만 다른 컨테이너 Yuzu_BG 를 읽었다. 플레이어는 transforms 의 bg 를 읽지 않는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_0e39869d18cde00f18db32df9e98cf5c.bundle Yuzu_bg Transform path_id 5631595419775806681 (SkeletonAnimation path_id -8262599816655983399) pos=(0, -962) scale=100 father=-2084260071495750439; 컨테이너 Yuzu_BG Transform path_id -4286570359162589991 pos=(0, 0) scale=1 (SkeletonAnimation 없음)"
+  },
+  {
+    "file": "lobby_transforms.json",
+    "key": "Yuzu_home",
+    "path": "/bg/pos/1",
+    "reason": "정답지가 대체: 배경 골격 Yuzu_bg 대신 대소문자만 다른 컨테이너 Yuzu_BG 를 읽었다. 플레이어는 transforms 의 bg 를 읽지 않는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_0e39869d18cde00f18db32df9e98cf5c.bundle Yuzu_bg Transform path_id 5631595419775806681 (SkeletonAnimation path_id -8262599816655983399) pos=(0, -962) scale=100 father=-2084260071495750439; 컨테이너 Yuzu_BG Transform path_id -4286570359162589991 pos=(0, 0) scale=1 (SkeletonAnimation 없음)"
+  },
+  {
+    "file": "lobby_transforms.json",
+    "key": "Yuzu_home",
+    "path": "/bg/scale",
+    "reason": "정답지가 대체: 배경 골격 Yuzu_bg 대신 대소문자만 다른 컨테이너 Yuzu_BG 를 읽었다. 플레이어는 transforms 의 bg 를 읽지 않는다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_0e39869d18cde00f18db32df9e98cf5c.bundle Yuzu_bg Transform path_id 5631595419775806681 (SkeletonAnimation path_id -8262599816655983399) pos=(0, -962) scale=100 father=-2084260071495750439; 컨테이너 Yuzu_BG Transform path_id -4286570359162589991 pos=(0, 0) scale=1 (SkeletonAnimation 없음)"
+  },
+  {
+    "file": "lobby_aspect_scale.json",
+    "key": "ch0114_home",
+    "path": "/nodes/0",
+    "reason": "정답지 누락: nodes 가 비었지만 원본 offsetSettings 에 0 이 아닌 값이 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_7965fe9c19598ef77a3a8e0a9db05e87.bundle UIManualScaleByAspect path_id 3117183521910354701, Talk Transform path_id 6353585395363083021 MostNarrowAdd=(15.6, 52.5, 0)"
+  },
+  {
+    "file": "lobby_aspect_scale.json",
+    "key": "ch0114_home",
+    "path": "/nodes/1",
+    "reason": "정답지 누락: nodes 가 비었지만 원본 offsetSettings 에 0 이 아닌 값이 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_7965fe9c19598ef77a3a8e0a9db05e87.bundle UIManualScaleByAspect path_id 3117183521910354701, Think Transform path_id -7715891711425252595 MostNarrowAdd=(11.1, 52.5, 0)"
+  },
+  {
+    "file": "lobby_aspect_scale.json",
+    "key": "ch0203_home",
+    "path": "/nodes/0",
+    "reason": "정답지 누락: nodes 가 비었지만 원본 offsetSettings 에 0 이 아닌 값이 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_eb9269163b762f7814d9b8fe59971367.bundle UIManualScaleByAspect path_id 8153833270653063054, Talk Transform path_id -474353393769148530 MostNarrowAdd=(40.95, 33.6, 0)"
+  },
+  {
+    "file": "lobby_aspect_scale.json",
+    "key": "ch0203_home",
+    "path": "/nodes/1",
+    "reason": "정답지 누락: nodes 가 비었지만 원본 offsetSettings 에 0 이 아닌 값이 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_eb9269163b762f7814d9b8fe59971367.bundle UIManualScaleByAspect path_id 8153833270653063054, Think Transform path_id -3376614772864479346 MostNarrowAdd=(36.45, 33.6, 0)"
+  },
+  {
+    "file": "lobby_aspect_scale.json",
+    "key": "hiyori_home",
+    "path": "/nodes/0",
+    "reason": "정답지 누락: nodes 가 비었지만 원본 offsetSettings 에 0 이 아닌 값이 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_b47a101f64b81d8d02edbdb39fddced6.bundle UIManualScaleByAspect path_id 3745626926134388387, Talk Transform path_id 7913195169141024419 MostNarrowAdd=(-26.25, 35.7, 0)"
+  },
+  {
+    "file": "lobby_aspect_scale.json",
+    "key": "hiyori_home",
+    "path": "/nodes/1",
+    "reason": "정답지 누락: nodes 가 비었지만 원본 offsetSettings 에 0 이 아닌 값이 있다",
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_b47a101f64b81d8d02edbdb39fddced6.bundle UIManualScaleByAspect path_id 3745626926134388387, Think Transform path_id -8298606258120235357 MostNarrowAdd=(-30.75, 35.7, 0)"
+  },
+  {
+    "file": "spine_page_family.json",
+    "key": "ayane_multi_home",
+    "path": "",
+    "reason": "로비가 아닌 키의 빈 항목(페이지 0개)",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 ayane_multi_home 키도 번들 그룹도 없다",
+    "missing": true
+  },
+  {
+    "file": "spine_page_family.json",
+    "key": "common_home",
+    "path": "",
+    "reason": "로비가 아닌 키의 빈 항목(페이지 0개)",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 common_home 키도 번들 그룹도 없다",
+    "missing": true
+  },
+  {
+    "file": "spine_page_family.json",
+    "key": "commonnight_home",
+    "path": "",
+    "reason": "로비가 아닌 키의 빈 항목(페이지 0개)",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 commonnight_home 키도 번들 그룹도 없다",
+    "missing": true
+  },
+  {
+    "file": "spine_page_family.json",
+    "key": "hoshino_multi_home",
+    "path": "",
+    "reason": "로비가 아닌 키의 빈 항목(페이지 0개)",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 hoshino_multi_home 키도 번들 그룹도 없다",
+    "missing": true
+  },
+  {
+    "file": "spine_page_family.json",
+    "key": "nonomi_multi_home",
+    "path": "",
+    "reason": "로비가 아닌 키의 빈 항목(페이지 0개)",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 nonomi_multi_home 키도 번들 그룹도 없다",
+    "missing": true
+  },
+  {
+    "file": "spine_page_family.json",
+    "key": "serika_multi_home",
+    "path": "",
+    "reason": "로비가 아닌 키의 빈 항목(페이지 0개)",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 serika_multi_home 키도 번들 그룹도 없다",
+    "missing": true
+  },
+  {
+    "file": "spine_page_family.json",
+    "key": "shiroko_multi_home",
+    "path": "",
+    "reason": "로비가 아닌 키의 빈 항목(페이지 0개)",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 shiroko_multi_home 키도 번들 그룹도 없다",
+    "missing": true
+  },
+  {
+    "file": "lobby_mat_family.json",
+    "key": "CH0070_home_GL",
+    "path": "",
+    "reason": "GL/Teen 로비: JP 원본에 없다",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 CH0070_home_GL 키도 번들 그룹도 없다",
+    "missing": true
+  },
+  {
+    "file": "lobby_mat_family.json",
+    "key": "Izumi_swimsuit_home_Teen",
+    "path": "",
+    "reason": "GL/Teen 로비: JP 원본에 없다",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 Izumi_swimsuit_home_Teen 키도 번들 그룹도 없다",
+    "missing": true
+  },
+  {
+    "file": "lobby_mat_family.json",
+    "key": "ako_home_Teen",
+    "path": "",
+    "reason": "GL/Teen 로비: JP 원본에 없다",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 ako_home_Teen 키도 번들 그룹도 없다",
+    "missing": true
+  },
+  {
+    "file": "lobby_page_queues.json",
+    "key": "ayane_multi_home",
+    "path": "",
+    "reason": "로비가 아닌 키의 빈 항목(페이지 0개)",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 ayane_multi_home 키도 번들 그룹도 없다",
+    "missing": true
+  },
+  {
+    "file": "lobby_page_queues.json",
+    "key": "common_home",
+    "path": "",
+    "reason": "로비가 아닌 키의 빈 항목(페이지 0개)",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 common_home 키도 번들 그룹도 없다",
+    "missing": true
+  },
+  {
+    "file": "lobby_page_queues.json",
+    "key": "commonnight_home",
+    "path": "",
+    "reason": "로비가 아닌 키의 빈 항목(페이지 0개)",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 commonnight_home 키도 번들 그룹도 없다",
+    "missing": true
+  },
+  {
+    "file": "lobby_page_queues.json",
+    "key": "hoshino_multi_home",
+    "path": "",
+    "reason": "로비가 아닌 키의 빈 항목(페이지 0개)",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 hoshino_multi_home 키도 번들 그룹도 없다",
+    "missing": true
+  },
+  {
+    "file": "lobby_page_queues.json",
+    "key": "nonomi_multi_home",
+    "path": "",
+    "reason": "로비가 아닌 키의 빈 항목(페이지 0개)",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 nonomi_multi_home 키도 번들 그룹도 없다",
+    "missing": true
+  },
+  {
+    "file": "lobby_page_queues.json",
+    "key": "serika_multi_home",
+    "path": "",
+    "reason": "로비가 아닌 키의 빈 항목(페이지 0개)",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 serika_multi_home 키도 번들 그룹도 없다",
+    "missing": true
+  },
+  {
+    "file": "lobby_page_queues.json",
+    "key": "shiroko_multi_home",
+    "path": "",
+    "reason": "로비가 아닌 키의 빈 항목(페이지 0개)",
+    "evidence": "JP 색인 spinelobbies 로비 290개에 shiroko_multi_home 키도 번들 그룹도 없다",
+    "missing": true
   }
 ]

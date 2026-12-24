@@ -2,12 +2,13 @@
 import sys
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools" / "local_assets"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from interaction import aspect_key, aspect_scale, box, padding_entry, skeleton_node, transform_entry, zone_name  # noqa: E402
+from interaction import aspect_key, aspect_keys, aspect_scale, box, padding_entry, padding_keys, skeleton_node, transform_entry, zone_name  # noqa: E402
 from test_unity import FakePrefab  # noqa: E402
 
 
@@ -83,6 +84,23 @@ class NamingTest(unittest.TestCase):
         self.assertEqual(aspect_key("LobbyAiri"), "airi_home")
         self.assertEqual(aspect_key("LobbyShiroko_multi"), "shiroko_multi_home")
         self.assertEqual(aspect_key("LobbyCH0060"), "ch0060_home")
+
+
+class PlayerKeyTest(unittest.TestCase):
+    """플레이어는 로비 키로도 찾으므로, 정답지 키와 다르면 로비 키로도 싣는다."""
+
+    def test_padding_is_stored_under_prefab_name_and_lobby_key(self):
+        lobby = SimpleNamespace(key="Airi0_home", prefab="LobbyAiri")
+        self.assertEqual(padding_keys(lobby), ["LobbyAiri", "Airi0_home"])
+        multi = SimpleNamespace(key="LobbyAyane_multi", prefab="LobbyAyane_multi")
+        self.assertEqual(padding_keys(multi), ["LobbyAyane_multi"])
+
+    def test_aspect_adds_the_lobby_key_only_when_case_insensitive_match_fails(self):
+        keys = lambda key, prefab: aspect_keys(SimpleNamespace(key=key, prefab=prefab))
+        self.assertEqual(keys("Hanako_home", "LobbyHanako"), ["hanako_home"])
+        self.assertEqual(keys("Airi0_home", "LobbyAiri"), ["airi_home", "Airi0_home"])
+        self.assertEqual(keys("LobbyShiroko_multi", "LobbyShiroko_multi"),
+                         ["shiroko_multi_home", "LobbyShiroko_multi"])
 
 
 class AspectTest(unittest.TestCase):
