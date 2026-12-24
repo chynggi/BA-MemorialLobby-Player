@@ -541,8 +541,8 @@
        transition 與 rAF 搶同一個 opacity（見 tweenalpha_verdict.json / tween_fade_result.json）。 */
     #chatDialog.ta-live { transition: none; }
     #chatDialog.show { opacity: 1; }
-    #chatDialog[data-lang="ja"], #chatDialog[data-lang="jp"] { --chatFont: 'BA MalgunGothic', 'Malgun Gothic', 'Noto Sans JP', 'Noto Sans TC', sans-serif; }
-    #chatDialog[data-lang="kr"] { --chatFont: 'BA MalgunGothic', 'Malgun Gothic', 'BA NotoSansKR', 'Noto Sans KR', 'Noto Sans TC', sans-serif; }
+    #chatDialog[data-lang="ja"], #chatDialog[data-lang="jp"] { --chatFont: 'BA ShinMGoUpr', 'BA MalgunGothic', 'Malgun Gothic', 'Noto Sans JP', 'Noto Sans TC', sans-serif; }
+    #chatDialog[data-lang="kr"] { --chatFont: 'BA GyeonggiTitle', 'BA MalgunGothic', 'Malgun Gothic', 'BA NotoSansKR', 'Noto Sans KR', 'Noto Sans TC', sans-serif; }
     #chatDialog[data-lang="en"] { --chatFont: 'BA MalgunGothic', 'Malgun Gothic', 'BA NotoSans', 'Noto Sans', 'Segoe UI', sans-serif; }
     /* Balloon sprite + label margins follow the line's DialogType (set on
        #chatDialog[data-dtype] by renderer/app.js). Think lines (OS bubble) use
@@ -3454,6 +3454,10 @@
     @keyframes tapPulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
     body.title-menu-open #loadingScreen { z-index: 50; }
 
+    /* 로컬 모드(직접 변환한 에셋): 원작자 서버가 있어야 하는 순위, 통계, 패키지 관리를 숨긴다 */
+    html.baLocal :is(#btnCtlRank, #setTabBtnRank, #setStatsSection, #setSpaceList, #setTabSpace .spaceToolbar),
+    html.baLocal .sp-row:has(#spSortTop) { display: none !important; }
+
   </style>
   <script>
     // Scale the BA cursor image with the window (3840-wide design reference).
@@ -3895,7 +3899,7 @@
       </div>
     </div>
 
-    <div class="set-section">
+    <div class="set-section" id="setStatsSection">
       <div class="set-head" data-i18n="set.statsTitle">使用統計</div>
       <label class="ck" style="margin:6px 0;"><input type="checkbox" id="setStatsCk"> <span data-i18n="set.stats">分享匿名使用統計</span></label>
       <div style="font-size: 17px; color:var(--u20-ink2); margin-top:2px; line-height:1.7;" data-i18n="set.statsDesc">只回報看過哪些大廳與停留秒數，用於人氣排行。預設關閉；關閉會刪除未送出的本地記錄。</div>

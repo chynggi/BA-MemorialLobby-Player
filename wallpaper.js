@@ -42,6 +42,7 @@ const DEFAULT_CFG = {
 
 let config = null;
 let active = false;
+let windowArgs = [];         // 바탕화면 창에 넘길 additionalArguments
 let paused = false;
 let lastFsState = false;
 let powerBound = false;
@@ -98,6 +99,7 @@ function notify(title, body) {
   catch {}
 }
 function onState(cb) { stateCbs.push(cb); }
+function setWindowArgs(args) { windowArgs = args; }
 function broadcastState() {
   const s = status();
   for (const cb of stateCbs) { try { cb(s); } catch {} }
@@ -143,6 +145,7 @@ function createWorker(display, index) {
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
+      additionalArguments: windowArgs,
       backgroundThrottling: false,  // 桌面層視窗常被視為 occluded，rAF 節流會凍結動畫
     },
   });
@@ -780,5 +783,5 @@ function maybeLoginAutostart() {
 
 module.exports = {
   start, stop, status, setConfig, isActive,
-  setAutostart, getAutostart, shutdown, onState, maybeLoginAutostart,
+  setAutostart, getAutostart, shutdown, onState, setWindowArgs, maybeLoginAutostart,
 };

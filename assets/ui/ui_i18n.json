@@ -295,7 +295,11 @@
     "info.playWait": "開場播放中，稍後再試",
     "hud.restoreHint": "再點一下即可顯示介面",
     "hud.switchHint": "到「學生」選擇值日生後，可用畫面左右箭頭切換大廳",
-    "hud.sharedLobby": "已開啟連結的大廳：{name}"
+    "hud.sharedLobby": "已開啟連結的大廳：{name}",
+    "local.missing": "沒有轉換後的檔案。請執行 build.py。",
+    "local.source": "原始資料版本：{v}",
+    "local.converted": "轉換時間：{time}",
+    "local.warnings": "轉換提示：{n} 則"
   },
   "zh-CN": {
     "boot.checking": "检查更新中……",
@@ -593,7 +597,11 @@
     "info.playWait": "开场播放中，稍后再试",
     "hud.restoreHint": "再点一下即可显示界面",
     "hud.switchHint": "到“学生”选择值日生后，可用画面左右箭头切换大厅",
-    "hud.sharedLobby": "已打开链接的大厅：{name}"
+    "hud.sharedLobby": "已打开链接的大厅：{name}",
+    "local.missing": "没有转换后的文件。请运行 build.py。",
+    "local.source": "原始数据版本：{v}",
+    "local.converted": "转换时间：{time}",
+    "local.warnings": "转换提示：{n} 条"
   },
   "ja": {
     "boot.checking": "確認中です……",
@@ -891,7 +899,11 @@
     "info.playWait": "オープニング再生中です。しばらくお待ちください",
     "hud.restoreHint": "もう一度クリックすると表示されます",
     "hud.switchHint": "「生徒」で当番を選ぶと、画面左右の矢印でロビーを切り替えられます",
-    "hud.sharedLobby": "リンクのロビーを開きました：{name}"
+    "hud.sharedLobby": "リンクのロビーを開きました：{name}",
+    "local.missing": "変換済みのファイルがありません。build.py を実行してください。",
+    "local.source": "元データのバージョン：{v}",
+    "local.converted": "変換日時：{time}",
+    "local.warnings": "変換のお知らせ：{n}件"
   },
   "en": {
     "boot.checking": "Checking for updates...",
@@ -1189,7 +1201,11 @@
     "info.playWait": "Playing intro — please try again shortly",
     "hud.restoreHint": "Click again to show the interface",
     "hud.switchHint": "Pick duty students in Students, then use the arrows on the left and right edges to switch lobbies",
-    "hud.sharedLobby": "Opened lobby from link: {name}"
+    "hud.sharedLobby": "Opened lobby from link: {name}",
+    "local.missing": "There are no converted files. Run build.py.",
+    "local.source": "Source version: {v}",
+    "local.converted": "Converted: {time}",
+    "local.warnings": "Conversion notes: {n}"
   },
   "ko": {
     "boot.checking": "업데이트 확인 중...",
@@ -1487,6 +1503,10 @@
     "info.playWait": "오프닝 재생 중입니다. 잠시 후 다시 시도하세요",
     "hud.restoreHint": "한 번 더 클릭하면 표시됩니다",
     "hud.switchHint": "'학생'에서 담당 학생을 선택하면 화면 좌우 화살표로 로비를 전환할 수 있습니다",
-    "hud.sharedLobby": "링크의 로비를 열었습니다: {name}"
+    "hud.sharedLobby": "링크의 로비를 열었습니다: {name}",
+    "local.missing": "변환된 파일이 없습니다. build.py를 실행하세요.",
+    "local.source": "원본 버전: {v}",
+    "local.converted": "변환 시각: {time}",
+    "local.warnings": "변환 알림: {n}건"
   }
 }

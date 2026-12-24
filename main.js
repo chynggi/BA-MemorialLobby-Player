@@ -16,6 +16,7 @@ const { Menu } = require('electron');
 const wallpaper = require('./wallpaper');
 const { createTray, refreshTray } = require('./tray');
 const { setUiLang } = require('./main-i18n');
+const { readLocal, localAssetInfo, lobbyReady } = require('./local-assets');
 let win = null;
 let vite = null;
 let quitting = false;   // app 退出中——vite watchdog 停手
@@ -246,6 +247,15 @@ function getAssetsDir() {
   return path.join(app.getPath('userData'), 'assets');
 }
 
+// 로컬 모드는 시작할 때 한 번 정한다. 실행 중에 바뀌면 창과 처리기의 모드가 갈라진다.
+let local = readLocal(getAssetsDir());
+const windowArgs = local ? ['--ba-local'] : [];
+wallpaper.setWindowArgs(windowArgs);
+function localInfo() {
+  local = readLocal(getAssetsDir()) || local;   // 실행 중 다시 변환했으면 새 정보를 보여 준다
+  return localAssetInfo(local);
+}
+
 function createWindow() {
   win = new BrowserWindow({
     width: 1600,
@@ -257,6 +267,7 @@ function createWindow() {
       nodeIntegration: false,
       sandbox: true,
       webSecurity: true,
+      additionalArguments: windowArgs,
     },
   });
 
@@ -788,6 +799,7 @@ async function extractTarGzToAssets(tarPath) {
 }
 
 ipcMain.handle('check-assets', async (event, { voice, audioFmt } = {}) => {
+  if (local) return localInfo();
   const localVersion = readLocalVersion();
   const installed = readInstalled();
   const assetsDir = getAssetsDir();
@@ -930,6 +942,7 @@ function serializeDownload(key, fn) {
 }
 
 ipcMain.handle('download-assets', async (event, opts) => {
+  if (local) return { ok: false, error: 'local_mode' };
   const { packages, onlyPacks, voice, audioFmt, requireMissing } = opts || {};
   const version = safeVersion(opts?.version);
   assertIpc(version && packages && typeof packages === 'object',
@@ -1025,6 +1038,7 @@ async function runDownloadAssets({ version, packages, onlyPacks, voice, audioFmt
 
 // 按需補齊：確保某個 lobby 的資源已就緒（core + 該 lobby 需要的包）
 ipcMain.handle('ensure-lobby', async (event, opts) => {
+  if (local) return { ok: lobbyReady(getAssetsDir(), opts?.lobby), cached: true };
   const { lobby, packages, voice, audioFmt } = opts || {};
   const version = opts?.version == null ? null : safeVersion(opts.version);
   assertIpc(typeof lobby === 'string' && lobby && packages && typeof packages === 'object',
@@ -1304,6 +1318,7 @@ function selectPacks(names, { voice, audioFmt, packages }) {
 }
 
 ipcMain.handle('assets-manage-list', async () => {
+  if (local) return { ...localInfo(), packs: [], totalSize: 0, orphans: 0, bgm: null };
   const installed = readInstalled();
   const localVersion = readLocalVersion();
   const packs = [];
@@ -1372,6 +1387,7 @@ ipcMain.handle('assets-verify', async () => {
 });
 
 ipcMain.handle('assets-repair', async (event, keys) => {
+  if (local) return { ok: false, error: 'local_mode' };
   const list = Array.isArray(keys) ? keys : [keys];
   const installed = readInstalled();
   const removed = [];

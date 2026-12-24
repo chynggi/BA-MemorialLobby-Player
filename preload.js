@@ -27,6 +27,8 @@ function unsubscribe(channel, cb) {
 
 contextBridge.exposeInMainWorld('ba', {
   __electron: true,
+  // 직접 변환한 에셋으로 실행 중인가 (main.js 가 창을 만들 때 넘긴다)
+  localMode: process.argv.includes('--ba-local'),
   listLobbies: () => ipcRenderer.invoke('lobby-list'),
   introMedia: () => ipcRenderer.invoke('intro-media'),
   screenshot: (file) => ipcRenderer.invoke('screenshot', file),

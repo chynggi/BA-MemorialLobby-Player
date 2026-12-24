@@ -22,6 +22,8 @@ window.addEventListener('unhandledrejection', (e) => console.error('[renderer][u
 const app = new Application();
 // 診斷鉤子：像素探針需要 renderer.extract（見 tests/particle_pixels_probe_main.js）
 window.__baApp = app;
+// 로컬 모드(직접 변환한 에셋): 순위, 통계, 내려받기 화면은 index.html 의 html.baLocal 규칙이 숨긴다
+document.documentElement.classList.toggle('baLocal', !!window.ba?.localMode);
 
 // ---- minimal HUD refs ----
 const hud = document.getElementById('hud');
@@ -40,7 +42,7 @@ const sbList = document.getElementById('sbList');
 const sbClose = document.getElementById('sbClose');
 const sbSort = document.getElementById('sbSort');
 let _sbSort = 'name';
-try { _sbSort = localStorage.getItem('ba_sbSort') === 'top' ? 'top' : 'name'; } catch {}
+try { _sbSort = !window.ba?.localMode && localStorage.getItem('ba_sbSort') === 'top' ? 'top' : 'name'; } catch {}
 // UI 2.5：排序按鈕＝遊戲「Lv 下拉」盒（漏斗＋目前排序名稱），點了開「顯示設定」彈窗；排序方向另一顆按鈕即時切換。
 let _sbDir = 'asc';
 try { _sbDir = localStorage.getItem('ba_sbDir') === 'desc' ? 'desc' : 'asc'; } catch {}
@@ -602,6 +604,8 @@ function detectUiLang() {
     if (saved && I18N_UI[saved]) return saved;
   } catch {}
   const n = String(navigator.language || 'en').toLowerCase();
+  // 로컬 데이터에는 한국어와 일본어 문장만 있다
+  if (window.ba?.localMode) return n.startsWith('ko') ? 'kr' : 'jp';
   if (n.startsWith('zh')) return /hans|cn|sg|my/.test(n) ? 'cn' : 'tw';
   if (n.startsWith('ja')) return 'jp';
   if (n.startsWith('ko')) return 'kr';
@@ -753,15 +757,23 @@ async function loadGameFonts() {
     // 舊引用會在全新用戶端 404（core 包無此檔），一律以 BA MalgunGothic 領頭。
     { family: 'BA NotoSansTC', file: 'assets/fonts/BA-NotoSansTC-Medium.otf',   fmt: 'opentype' },
     { family: 'BA NotoSans',   file: 'assets/fonts/BA-NotoSans-Regular.ttf',    fmt: 'truetype' },
+    // 로컬 변환은 아래 두 글꼴 대신 한국어, 일본어 인게임 글꼴을 만든다
+    ...(window.ba?.localMode ? [
+      { family: 'BA GyeonggiTitle', file: 'assets/fonts/BA-GyeonggiTitle-Medium.ttf', fmt: 'truetype', weight: '500' },
+      { family: 'BA GyeonggiTitle', file: 'assets/fonts/BA-GyeonggiTitle-Bold.ttf',   fmt: 'truetype', weight: '700' },
+      { family: 'BA ShinMGoUpr',    file: 'assets/fonts/BA-ShinMGoUpr-Medium.otf',    fmt: 'opentype', weight: '500' },
+      { family: 'BA ShinMGoUpr',    file: 'assets/fonts/BA-ShinMGoUpr-DeBold.otf',    fmt: 'opentype', weight: '700' },
+    ] : [
     // 對話框主字體（ja/jp/kr/en 設計意圖＝JP client UseLocalizeFont 解析到 Malgun
     // Gothic；cmap 已驗 kana+kanji+Hangul+Latin 覆蓋——TW 簡碼位缺故 tw 走 NotoSansTC）
     { family: 'BA MalgunGothic', file: 'assets/fonts/BA-MalgunGothic.ttf',       fmt: 'truetype' },
     // kr 的 Malgun 之後備位（Hangul 完整）
     { family: 'BA NotoSansKR', file: 'assets/fonts/BA-NotoSansKR-Regular.otf',  fmt: 'opentype' },
+    ]),
   ];
-  for (const { family, file, fmt } of defs) {
+  for (const { family, file, fmt, weight } of defs) {
     try {
-      const face = new FontFace(family, `url('${assetUrl(file)}') format('${fmt}')`);
+      const face = new FontFace(family, `url('${assetUrl(file)}') format('${fmt}')`, weight ? { weight } : undefined);
       await face.load();
       document.fonts.add(face);
     } catch {
@@ -5958,8 +5970,8 @@ function applyDocLang() {
 // UI 2.0（2026-12-18）：介面字體按語言選——與 #chatDialog 的 --chatFont / balloonFont 同一套規則。
 // 之前 :root 的 --uiFont 寫死 Malgun 領頭 → zh-TW 介面被 Malgun（韓文字型）渲染，與遊戲 TW 不符。
 function uiFontFor(lang) {
-  if (lang === 'ja' || lang === 'jp') return `'BA MalgunGothic','Malgun Gothic','Noto Sans JP','Noto Sans TC',sans-serif`;
-  if (lang === 'kr') return `'BA MalgunGothic','Malgun Gothic','BA NotoSansKR','Noto Sans KR','Malgun Gothic',sans-serif`;
+  if (lang === 'ja' || lang === 'jp') return `'BA ShinMGoUpr','BA MalgunGothic','Malgun Gothic','Noto Sans JP','Noto Sans TC',sans-serif`;
+  if (lang === 'kr') return `'BA GyeonggiTitle','BA MalgunGothic','Malgun Gothic','BA NotoSansKR','Noto Sans KR','Malgun Gothic',sans-serif`;
   if (lang === 'en') return `'BA MalgunGothic','Malgun Gothic','BA NotoSans','Noto Sans','Segoe UI',sans-serif`;
   return `'BA NotoSansTC','Noto Sans TC','Microsoft JhengHei','PingFang TC',sans-serif`;
 }
@@ -6036,8 +6048,16 @@ async function refreshSettingsAssets() {
   } catch {}
 }
 
+// 로컬 모드의 원본 버전, 변환 시각, 알림 수. 알림은 일본어 음성만 있는 학생처럼 오류가 아닌 것도 센다.
+function localSummaryHtml(info) {
+  const time = new Date(info.convertedAt).toLocaleString(i18nTag(uiLang));
+  return [t('local.source', { v: info.localVersion }), t('local.converted', { time }), t('local.warnings', { n: info.warnings })]
+    .map(escapeHtml).join('<br>');
+}
+
 function renderSettingsAssets() {
   const info = _settingsAssetInfo;
+  if (info?.local) { setAssetsStatus.innerHTML = localSummaryHtml(info); return; }
   if (!info || !info.remoteVersion) {
     setAssetsStatus.innerHTML = `<span class="warn">${t('set.statusOffline')}</span>`;
     setDownloadBtn.style.display = 'none';
@@ -6306,6 +6326,7 @@ function setSpaceMessage(text, warn) {
 
 function renderSpaceSummary() {
   if (!setSpaceSummary) return;
+  if (_spaceInfo?.local) { setSpaceSummary.innerHTML = localSummaryHtml(_spaceInfo); return; }
   const n = _spaceInfo?.packs?.length || 0;
   let summary = n
     ? `${t('set.space.summary', { n, size: fmtBytes(_spaceInfo.totalSize) })} · v${_spaceInfo.version || '?'}`
@@ -7065,11 +7086,11 @@ async function mixVoicePcm(timeline, duration) {
 function balloonFont(lang) {
   // 與 #chatDialog 的 --chatFont 同步（導出畫面必須跟螢幕一致）：
   // ja/kr/en 以 BA MalgunGothic 領頭（見 index.html 對話框字體統一輪）
-  if (lang === 'ja' || lang === 'jp') return `'BA MalgunGothic','Malgun Gothic','Noto Sans JP','Noto Sans TC',sans-serif`;
+  if (lang === 'ja' || lang === 'jp') return `'BA ShinMGoUpr','BA MalgunGothic','Malgun Gothic','Noto Sans JP','Noto Sans TC',sans-serif`;
   if (lang === 'en') return `'BA MalgunGothic','Malgun Gothic','BA NotoSans','Noto Sans','Segoe UI',sans-serif`;
   // kr 以前落到 TC 堆疊（Hangul 只能靠系統 fallback，導出畫面的字距/換行與
   // 螢幕上的 #chatDialog（BA MalgunGothic → BA NotoSansKR）不一致
-  if (lang === 'kr') return `'BA MalgunGothic','Malgun Gothic','BA NotoSansKR','Noto Sans KR','Malgun Gothic',sans-serif`;
+  if (lang === 'kr') return `'BA GyeonggiTitle','BA MalgunGothic','Malgun Gothic','BA NotoSansKR','Noto Sans KR','Malgun Gothic',sans-serif`;
   return `'BA NotoSansTC','Noto Sans TC','Microsoft JhengHei','PingFang TC',sans-serif`;
 }
 function wrapCanvasText(ctx, text, maxW) {
@@ -9586,6 +9607,7 @@ function statsMergeTops(lists) {
 }
 const setStatsCk = document.getElementById('setStatsCk');
 function statsEnabled() {
+  if (window.ba?.localMode) return false;   // 기록, 결산, 전송이 모두 여기서 멈춘다
   try { return localStorage.getItem('ba_stats_optin') === '1'; } catch { return false; }
 }
 // 邀請只問一次（開機面板 / 首次進大廳共用此旗標）
@@ -9688,6 +9710,7 @@ function statsEnterLobby(name) {
   statsSavePending(p);
 }
 async function statsFlush(useBeacon = false) {
+  if (window.ba?.localMode) return;
   // 只送「今天以前」的完整天；今天的繼續累積（server 端 REPLACE，冪等重送安全）
   if (!statsEnabled()) return;
   const id = statsInstallId(false);
@@ -9731,6 +9754,7 @@ setTimeout(() => { statsFlush(false); }, 45000); // 開機 45s 後送一次積�
 // ---- 人氣排行讀取（公開 top API；看榜不需要 opt-in） ----
 let _statsTop = null; // { days, at, byLobby: {lobby: {rank, views, seconds, installs}} }
 async function statsFetchTop(days = 30, force = false) {
+  if (window.ba?.localMode) return { byLobby: {} };
   days = (days === 7) ? 7 : 30;
   const ck = 'ba_stats_top_' + days;
   if (!force) {
@@ -9906,7 +9930,11 @@ async function loadLobby(name) {
     try { _assetInfo = await window.ba.checkAssets({ voice: voiceLang, audioFmt: audioExt }); } catch {}
     if (!alive()) return;
   }
-  if (_assetInfo?.lobbies?.[name]) {
+  if (window.ba?.localMode) {
+    const ready = await ensureLobbyAssets(name);
+    if (!alive()) return;
+    if (!ready) { showErr(t('local.missing')); fadeOut(); return; }
+  } else if (_assetInfo?.lobbies?.[name]) {
     try { await ensureLobbyAssets(name); retryBgmIfSilent(); } catch (e) { console.warn('[lobby] 隨播隨下失敗', e.message); }
     if (!alive()) return;
   }
@@ -10053,7 +10081,7 @@ async function loadLobby(name) {
         } catch {}
       }, 450);
     };
-    if (!BA_DEBUG.auto && !statsAsked()) {
+    if (!BA_DEBUG.auto && !statsAsked() && !window.ba?.localMode) {
       markStatsAsked();
       setTimeout(async () => {
         try {
@@ -10891,6 +10919,7 @@ function packLabel(key) {
 }
 
 async function ensureLobbyAssets(lobbyName, opts = {}) {
+  if (window.ba?.localMode) return (await window.ba.ensureLobby({ lobby: lobbyName })).ok;
   if (!window.ba?.ensureLobby || !_assetInfo?.packages || !_assetInfo?.lobbies) return;
   const need = _assetInfo.lobbies[lobbyName];
   if (!need) return;
