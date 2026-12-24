@@ -83,6 +83,7 @@ class FakeTimeline(FakePrefab):
         super().__init__()
         self.root = self.node("LobbyX")
         self.tracks, self.bindings, self.references = [], [], []
+        self.wrap = 2       # None: 끝나면 그래프를 없앤다
 
     def track(self, cls, clips=(), bind=0, **fields) -> int:
         script = self.add("MonoScript", {"m_ClassName": cls})
@@ -111,7 +112,7 @@ class FakeTimeline(FakePrefab):
     def load(self):
         asset = self.add("MonoBehaviour", {"m_Name": "X_Timeline", "m_Tracks": [ptr(t) for t in self.tracks]})
         self.component(self.root, "PlayableDirector", {
-            "m_PlayableAsset": ptr(asset), "m_SceneBindings": self.bindings,
+            "m_PlayableAsset": ptr(asset), "m_WrapMode": self.wrap, "m_SceneBindings": self.bindings,
             "m_ExposedReferences": {"m_References": self.references}})
         return super().load()
 
@@ -156,6 +157,17 @@ class ActivationTest(unittest.TestCase):
         fake.track("SpineAnimationStateTrack", [(0, 20, 0)])
         # 스스로 재생하지 않는 파티클은 오브젝트가 다시 켜져도 돌지 않는다
         self.assertEqual(fake.windows(), {awake: [[2, 8], [20, INF]], manual: [[2, 8]]})
+
+    def test_director_that_never_stops_does_not_return_the_object(self):
+        for wrap in (0, 1):     # Hold, Loop: 그래프가 남아 있어 postPlayback 이 오지 않는다
+            with self.subTest(wrap=wrap):
+                fake = FakeTimeline()
+                fake.wrap = wrap
+                node = fake.node("fx", fake.root)
+                shown = fake.particle(node)
+                fake.control(node, (2, 8))
+                fake.track("SpineAnimationStateTrack", [(0, 20, 0)])
+                self.assertEqual(fake.windows(), {shown: [[2, 8]]})
 
     def test_active_object_switched_off_for_good_gets_an_empty_window(self):
         fake = FakeTimeline()

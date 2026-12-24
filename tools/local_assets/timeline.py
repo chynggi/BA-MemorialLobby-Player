@@ -6,7 +6,8 @@
 
 켜고 끄는 규칙 (Unity Timeline):
   - 녹화된 m_IsActive 는 마지막 값이 타임라인이 끝난 뒤에도 남는다.
-  - ControlTrack 의 오브젝트는 클립 동안만 켜지고, 타임라인이 끝나면 postPlayback 을 따른다(Revert 는 처음 상태).
+  - ControlTrack 의 오브젝트는 클립 동안만 켜진다. director 의 m_WrapMode 가 None 이면 타임라인이 끝날 때 그래프가
+    없어지면서 postPlayback 을 따른다(Revert 는 처음 상태). Hold 와 Loop 는 끝나지 않으므로 클립 밖에서 늘 꺼져 있다.
     playOnAwake 가 꺼진 파티클은 다시 켜져도 스스로 재생하지 않는다.
   - 파티클은 자신과 조상이 모두 켜져 있을 때만 보인다.
 시간은 초이고 끝이 없는 구간의 끝은 1e9 다(플레이어의 약속).
@@ -28,6 +29,7 @@ GAME_OBJECT, TRANSFORM, MONO_BEHAVIOUR, SPRITE_RENDERER = 1, 4, 114, 212    # Un
 CURVE_COUNT = {1: 3, 2: 4, 3: 3, 4: 3}      # Transform 의 위치, 회전, 배율, 오일러 각
 SCALE, Y = 3, 1
 EYELID_Y = 950                              # renderer/app.js updateEyeframes 가 그릴 줄 아는 눈꺼풀의 자리
+WRAP_NONE = 2                               # PlayableDirector.m_WrapMode (0 Hold, 1 Loop)
 POST_ACTIVE, POST_REVERT = 0, 2             # ControlPlayableAsset.postPlayback, ActivationTrack.m_PostPlaybackState
 IS_ACTIVE, WEIGHT = (zlib.crc32(name) for name in (b"m_IsActive", b"weight"))
 RED, GREEN, BLUE, ALPHA = (zlib.crc32(b"m_Color." + c) for c in (b"r", b"g", b"b", b"a"))
@@ -274,7 +276,7 @@ def activation_windows(prefab, timeline: Timeline) -> dict[str, list]:
             control(bound[track.path_id], [_span(clip) for clip in track.tree["m_Clips"]],
                     track.tree["m_PostPlaybackState"])
 
-    tail = [[timeline.end, INF]]
+    tail = [[timeline.end, INF]] if _director(prefab).tree["m_WrapMode"] == WRAP_NONE else []
 
     def state(node: Node, awake: bool) -> list:
         if node in recorded:

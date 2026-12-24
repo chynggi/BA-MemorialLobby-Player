@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[3]
 HERE = ROOT / "tools" / "local_assets"
 sys.path.insert(0, str(HERE))
 
+import build  # noqa: E402
 import shared  # noqa: E402
 from sources import Config, Sources  # noqa: E402
 
@@ -83,7 +84,8 @@ class SharedTest(unittest.TestCase):
         self.tmp = Path(tmp.name)
         self.raw, self.out = self.tmp / "raw", self.tmp / "out"
         (self.raw / "bundles").mkdir(parents=True)
-        self.config = Config(self.raw, None, self.tmp, "ffmpeg", self.tmp / "build" / "index.json")
+        self.config = Config(self.raw, None, self.tmp, "ffmpeg", self.tmp / "build" / "index.json",
+                             self.tmp / "assets")
         self.contents: dict[str, list] = {}     # CAB 이름 → 객체
         self.map = self.tmp / "shared_map.json"
         self.ffmpeg_calls = []
@@ -103,6 +105,8 @@ class SharedTest(unittest.TestCase):
 
     def load_bytes(self, data: bytes):
         cab = data.split(b"CAB-")[1].split(b"\0")[0].decode()
+        if isinstance(self.contents[cab], Exception):
+            raise self.contents[cab]
         return SimpleNamespace(objects=self.contents[cab])
 
     def add(self, zip_name: str, name: str, objects: list, raw: Path | None = None):
@@ -128,16 +132,83 @@ class SharedTest(unittest.TestCase):
         with Image.open(self.out / rel) as im:
             return im.size, im.convert("RGBA").getpixel(at)
 
+    # ─── 클립 이름별 mix ───
+
+    def clip(self, group: str, digit: str, mix: float) -> str:
+        """클립 Idle_<로비> 와 Idle_01 이 든 로비. 번들의 CAB 이름을 돌려준다."""
+        pptr = lambda path_id: {"m_FileID": 0, "m_PathID": path_id}
+        objects = [FakeObject("TextAsset", group + ".skel", 1),
+                   FakeObject("MonoBehaviour", "", 2, tree={"skeletonJSON": pptr(1)}),
+                   FakeObject("MonoBehaviour", "", 3, tree={
+                       "m_Name": group, "ClipName": "Idle_01", "skeletonDataAsset": pptr(2), "SyncPlayClipObjects": [],
+                       "IntroMix": mix, "UseDefaultIntroMix": 0})]
+        self.add(f"FullPatch_00{digit}.zip", member(f"assets-_mx-spinelobbies-{group}-_mxdependency-assets-", digit),
+                 objects)
+        return f"{len(self.contents) - 1:03d}"
+
+    def build(self, force=False):
+        """실제 공용 단계. (보고서, mix 표, 남은 경고, 기록된 파일)"""
+        report, out = build.Report(), build.Output(self.config.assets)
+        with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+            build._shared(out, Sources(self.config), shared.extract_shared, force, report)
+        path = self.config.assets / "data" / "clip_intro_mix.json"
+        table = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        return report, {name: row["IntroMix"] for name, row in table.items()}, \
+            [(w["lobby"], w["code"]) for w in out.shared.get("warnings", ())], out.shared.get("files", [])
+
+    def shared_with_lobbies(self, **mixes) -> list[str]:
+        """초상과 대응표 항목 하나가 있는 공용 원본에 로비들을 더한다. 로비마다 CAB 이름을 돌려준다."""
+        self.map.write_text(json.dumps({"ui/deco.png": {"type": "Texture2D", "name": "Deco", "bundle_prefix": TEX}}),
+                            encoding="utf-8")
+        self.add("FullPatch_100.zip", member(TEX, "a"), [texture("Deco", 1)])
+        self.add("FullPatch_101.zip", member(COLLECTIONS, "b"),
+                 [texture(f"Student_Portrait_{name.upper()}_Collection", i) for i, name in enumerate(mixes, 1)])
+        return [self.clip(name + "_home", str(i), mix) for i, (name, mix) in enumerate(mixes.items(), 1)]
+
+    def test_lobby_that_does_not_load_leaves_only_its_own_votes_out(self):
+        _, b, c = self.shared_with_lobbies(a=0.5, b=0.25, c=0.25)
+        good = self.contents[b], self.contents[c]
+        self.contents[b] = self.contents[c] = ValueError("풀 수 없는 번들")
+        for run in ("처음", "다시"):
+            report, mix, warnings, files = self.build()
+            self.assertEqual((report.shared, report.errors, mix), ("converted", [], {"Idle_01": 0.5}), run)
+            self.assertEqual(warnings, [("b_home", "clip_mix_partial"), ("c_home", "clip_mix_partial")], run)
+            self.assertIn("ui/deco.png", files)
+        self.contents[b] = good[0]                          # 하나만 돌아와도 그 로비는 바로 들어간다
+        self.contents[b][2].tree["ClipName"] = "Idle_02"
+        _, mix, warnings, _ = self.build()
+        self.assertEqual((mix, warnings), ({"Idle_01": 0.5, "Idle_02": 0.25}, [("c_home", "clip_mix_partial")]))
+        self.contents[c] = good[1]                          # 원본 파일이 그대로여도 다시 읽는다
+        self.contents[c][2].tree["ClipName"] = "Idle_03"
+        _, mix, warnings, _ = self.build()
+        self.assertEqual((mix, warnings), ({"Idle_01": 0.5, "Idle_02": 0.25, "Idle_03": 0.25}, []))
+        self.assertEqual(self.build()[0].shared, "unchanged")
+
+    def test_lost_lobby_keeps_the_earlier_table_until_it_is_readable(self):
+        self.shared_with_lobbies(a=0.5, b=0.25, c=0.25)
+        self.assertEqual(self.build()[1:3], ({"Idle_01": 0.25}, []))
+        path = self.raw / "bundles" / "FullPatch_002.zip"
+        whole = path.read_bytes()
+        path.write_bytes(whole[:40])
+        self.map.write_text(json.dumps({"ui/new.png": {"type": "Texture2D", "name": "Deco", "bundle_prefix": TEX}}),
+                            encoding="utf-8")
+        for run, lobby in enumerate(("b_home", "b_home", "")):
+            if run == 2:                                    # 색인을 잃으면 무엇이 없어졌는지 알 수 없다
+                self.config.cache.unlink()
+            report, mix, warnings, files = self.build()
+            self.assertEqual((report.shared, report.errors, mix), ("converted", [], {"Idle_01": 0.25}))
+            self.assertEqual(warnings, [(lobby, "clip_mix_kept")])
+            self.assertEqual([f for f in files if "students" not in f], ["data/clip_intro_mix.json", "ui/new.png"])
+        path.write_bytes(whole)
+        self.contents["003"][2].tree["IntroMix"] = 0.75
+        self.contents["004"][2].tree["IntroMix"] = 0.75
+        self.assertEqual(self.build()[1:3], ({"Idle_01": 0.75}, []))
+        self.assertEqual(self.build()[0].shared, "unchanged")
+
     def test_intro_mix_is_collected_from_every_lobby(self):
         # --only 로 일부만 변환해도 표는 모든 로비로 정한다
-        pptr = lambda path_id: {"m_FileID": 0, "m_PathID": path_id}
-        for key, digit, mix in (("A_home", "1", 0.5), ("B_home", "2", 0.25), ("C_home", "3", 0.25)):
-            self.add(f"FullPatch_00{digit}.zip",
-                     member(f"assets-_mx-spinelobbies-{key.lower()}-_mxdependency-assets-", digit),
-                     [FakeObject("TextAsset", key + ".skel", 1), FakeObject("MonoBehaviour", "", 2, tree={"skeletonJSON": pptr(1)}),
-                      FakeObject("MonoBehaviour", "", 3, tree={
-                          "m_Name": key, "ClipName": "Idle_01", "skeletonDataAsset": pptr(2), "SyncPlayClipObjects": [],
-                          "IntroMix": mix, "UseDefaultIntroMix": 0})])
+        for key, digit, mix in (("a_home", "1", 0.5), ("b_home", "2", 0.25), ("c_home", "3", 0.25)):
+            self.clip(key, digit, mix)
         self.extract({})
         self.assertEqual(json.loads((self.out / "data" / "clip_intro_mix.json").read_text(encoding="utf-8")),
                          {"Idle_01": {"IntroMix": 0.25, "UseDefaultIntroMix": 0}})

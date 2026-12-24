@@ -37,13 +37,15 @@ sys.path.append(str(ROOT / "scripts"))
 from copy_assets import _compute_core  # noqa: E402
 import clips  # noqa: E402
 import sources  # noqa: E402
-from sources import SPINE_MEMBER, Opened, load_config  # noqa: E402
+from sources import Opened, load_config  # noqa: E402
 from tables import _Tables  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 SHARED_MAP = HERE / "shared_map.json"
 PORTRAITS = "uis-01_common-01_character-_mxload-textures-"
 COLLECTIONS = "uis-01_common-14_charactercollect-_mxload-textures-"     # 배경이 있는 큰 초상
+INTRO_MIX = "data/clip_intro_mix.json"
+MIX_PARTIAL = "clip_mix_partial"            # INTRO_MIX 를 만들 때 읽지 못한 로비의 경고
 ICON_SIZE = (120, 120)
 VIDEO_ARGS = ["-an", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
               "-movflags", "+faststart"]
@@ -291,7 +293,10 @@ def _icons(src, assets: _Assets, out: Path) -> list[dict]:
 
 
 def extract_shared(src, out: Path) -> list[dict]:
-    """공용 리소스를 out/ 에 쓴다. 원본이 없는 항목은 경고, 원본을 읽지 못한 것은 오류(ValueError)다."""
+    """공용 리소스를 out/ 에 쓴다. 원본이 없는 항목은 경고, 원본을 읽지 못한 것은 오류(ValueError)다.
+
+    INTRO_MIX 만은 읽지 못한 로비를 빼고 만들어 MIX_PARTIAL 로 알린다. build.py 가 이전의 온전한 표를 지킨다.
+    """
     entries = json.loads(SHARED_MAP.read_text(encoding="utf-8"))
     ffmpeg = shutil.which(src.ffmpeg)
     assets = _Assets(src)
@@ -308,13 +313,15 @@ def extract_shared(src, out: Path) -> list[dict]:
     icons = _icons(src, assets, out)
     missing += [w["lobby"] for w in icons]
     warnings += icons
-    if mix := clips.intro_mix(src):
-        (out / "data").mkdir(parents=True, exist_ok=True)
-        (out / "data" / "clip_intro_mix.json").write_text(json.dumps(mix, ensure_ascii=False), encoding="utf-8")
+    mix, unread = clips.intro_mix(src)
+    warnings += [{"lobby": lobby, "code": MIX_PARTIAL, "detail": f"{INTRO_MIX} 에 들어가지 않음: {reason}"}
+                 for lobby, reason in unread]
+    if mix:
+        (out / INTRO_MIX).parent.mkdir(parents=True, exist_ok=True)
+        (out / INTRO_MIX).write_text(json.dumps(mix, ensure_ascii=False), encoding="utf-8")
     prefixes = tuple(name for kind, name in src.used if kind == "prefix")
     # 읽지 못한 것이 있으면, 찾지 못한 에셋은 그 안에 있을 수 있다
-    if src.errors and (assets.missed or missing or any(
-            lost.startswith(prefixes) or (m := SPINE_MEMBER.search(lost)) and m["kind"] == "assets" for lost in src.lost)):
+    if src.errors and (assets.missed or missing or any(lost.startswith(prefixes) for lost in src.lost)):
         raise ValueError("읽지 못한 원본이 있어 공용 리소스의 이전 결과를 유지합니다: "
                          + "; ".join(map(str, src.errors)))
     return warnings

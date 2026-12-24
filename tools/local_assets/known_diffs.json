@@ -2650,14 +2650,14 @@
     "key": "PatEnd2_01_M",
     "path": "/UseDefaultIntroMix",
     "reason": "로비마다 다른 값의 최빈값이다. 정답지를 만든 뒤 나온 로비가 더해져 최빈값이 바뀌었다",
-    "evidence": "JP 로비 290개의 SpineClip PatEnd2_01_M (IntroMix, UseDefaultIntroMix): (0, 0) 6개, (0, 1) 3개, (0.2, 0) 2개"
+    "evidence": "JP 로비 290개의 (IntroMix, UseDefaultIntroMix). 가장 많은 값 (0, 0) 6개, 예 assets-_mx-spinelobbies-ch0358_home-_mxdependency-assets-2026-11-28_assets_all_b5b5720988f738ce1cc98c57510e16dd.bundle SpineClip CH0358_home-PatEnd2_01_M path_id 8820710535866370581; 정답지의 값 (0, 1) 3개, 예 assets-_mx-spinelobbies-ch0320_home-_mxdependency-assets-2026-08-28_assets_all_f87ec0f7339c87fc6af6d88d556a5361.bundle SpineClip CH0320_home-PatEnd2_01_M path_id -7112394396388454285; (0.2, 0) 2개; (0.4, 0) 2개; (0.25, 0) 1개"
   },
   {
     "file": "clip_intro_mix.json",
     "key": "PinchEnd_01_M",
     "path": "/IntroMix",
     "reason": "로비마다 다른 값의 최빈값이다. 정답지를 만든 뒤 나온 로비가 더해져 최빈값이 바뀌었다",
-    "evidence": "JP 로비 290개의 SpineClip PinchEnd_01_M (IntroMix, UseDefaultIntroMix): (0, 0) 5개, (0.1, 0) 1개"
+    "evidence": "JP 로비 290개의 (IntroMix, UseDefaultIntroMix). 가장 많은 값 (0, 0) 5개, 예 assets-_mx-spinelobbies-ch0261_home-_mxdependency-assets-2025-07-02_assets_all_6111dfe5ffa9cd3a1f2bd9311e9b9d42.bundle SpineClip CH0261_home-PinchEnd_01_M path_id 6328329172447731740; 정답지의 값 (0.1, 0) 1개, 예 assets-_mx-spinelobbies-ch0242_home-_mxdependency-assets-2025-07-02_assets_all_70440bd9b76193629ab019307c989602.bundle SpineClip CH0242_home-PinchEnd_01_M path_id 7612460961351673356"
   },
   {
     "file": "lobby_timelines.json",
@@ -2829,7 +2829,7 @@
     "path": "/*/[1-9]",
     "only": "ours",
     "count": 39,
-    "reason": "ControlTrack 의 postPlayback 이 Revert 라 타임라인이 끝나면 프리팹의 처음 상태(켜짐)로 돌아온다. 정답지에는 그 뒤 구간이 없다",
+    "reason": "PlayableDirector 의 m_WrapMode 가 None(2) 이고 ControlTrack 의 postPlayback 이 Revert 라 타임라인이 끝나면 프리팹의 처음 상태(켜짐)로 돌아온다. 정답지에는 그 뒤 구간이 없다",
     "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_347f65bd133cad177c83f6ee64744bb0.bundle dust_1 ParticleSystem path_id 8659407980424041651 (CH0145_home) 구간 23.5초부터; ui-uilobbyelement-_mxload-prefabs-2026-03-24_assets_all_9f608579e9975c5bd7b89bca9f65ac8f.bundle Oil_04 ParticleSystem path_id 975040602043979018 (CH0172_home) 구간 31.016667초부터; ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf05e7fc25694a752efa3632333ea809.bundle boke_F_5 ParticleSystem path_id -1606621143219847708 (CH0179_home) 구간 23.333333초부터"
   },
   {
@@ -2841,7 +2841,7 @@
       "/5257642122519123466*", "/5561643680389273098*", "/6360856395631105546*", "/7711659759092831754*"
     ],
     "count": 12,
-    "reason": "FX_ALL 의 ControlPlayableAsset 은 postPlayback=Revert 이고 프리팹에서 켜져 있어 타임라인이 끝난 뒤에도 보인다. 정답지는 끝나면 꺼진 것으로 적었다",
+    "reason": "FX_ALL 의 ControlPlayableAsset 은 postPlayback=Revert, PlayableDirector 는 m_WrapMode=None(2) 이고 프리팹에서 켜져 있어 타임라인이 끝난 뒤에도 보인다. 정답지는 끝나면 꺼진 것으로 적었다",
     "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-09-26_assets_all_5fa1719a83366d092c190c327de266b6.bundle boke_F_3 ParticleSystem path_id -2680065099007781366 (CH0325_home)"
   },
   {
@@ -2922,7 +2922,7 @@
     "path": "",
     "missing": true,
     "reason": "정답지에 플래시가 없다는 메모만 있다. 우리는 플래시가 없는 로비의 항목을 만들지 않는다",
-    "evidence": "정답지 _note: no flash rig in Recorded (no sprite/volume bindings with data); assets-_mx-spinelobbies-azusa_home-_mxdependency-timelines-2025-07-02_assets_all_23e13950b5bf5740e86d2c815e491019.bundle 에 색과 볼륨 세기 곡선이 없다"
+    "evidence": "정답지 _note: no flash rig in Recorded (no sprite/volume bindings with data); assets-_mx-spinelobbies-azusa_home-_mxdependency-timelines-2025-07-02_assets_all_23e13950b5bf5740e86d2c815e491019.bundle AnimationClip 'Recorded' path_id 4022191914187801945 의 곡선은 m_IsActive 하나와 ParticleSystem 넷뿐이다"
   },
   {
     "file": "flash_curves.json",
@@ -2965,7 +2965,7 @@
     "key": "akari_home",
     "path": "/body_start",
     "reason": "손으로 적은 값이다. 플레이어는 lobby_timelines 에서 본체 시작을 못 찾을 때만 쓴다",
-    "evidence": "assets-_mx-spinelobbies-akari_home-_mxdependency-timelines-2025-07-02_assets_all_68700c69bec8c2034e155e1593d0dffc.bundle; lobby_timelines 의 본체 첫 클립 [{'spineTrack': 0, 'start': 3.0, 'duration': 10.333, 'anim': 'Start_Idle_01', 'skeleton': 'Akari_home'}]"
+    "evidence": "assets-_mx-spinelobbies-akari_home-_mxdependency-timelines-2025-07-02_assets_all_68700c69bec8c2034e155e1593d0dffc.bundle SpineAnimationStateTrack 'Spine Animation State Track (1)' path_id -614587475582554431: Akari_home-Start_Idle_01 이 3초에 시작한다"
   },
   {
     "file": "flash_curves.json",
@@ -3028,13 +3028,13 @@
     "key": "saya_home",
     "path": "/tint",
     "reason": "플래시 스프라이트의 초록이 0.9198 에서 1 로 변한다. 정답지는 흰색으로 보고 뺐다",
-    "evidence": "assets-_mx-spinelobbies-saya_home-_mxdependency-timelines-2025-07-02_assets_all_65034725c6d3551f144c80cd06f31517.bundle m_Color.g 첫 키 0.9198, 0.8333초 1.0; ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_2e2e9c36eab501f49d4267b7878439b5.bundle"
+    "evidence": "assets-_mx-spinelobbies-saya_home-_mxdependency-timelines-2025-07-02_assets_all_65034725c6d3551f144c80cd06f31517.bundle AnimationClip 'Recorded' path_id -3067961371955708836 (AnimationTrack path_id 5056124278874291292): m_Color.g 첫 키 0.9198, 0.8333초 1.0, m_Color.r 과 m_Color.b 는 1"
   },
   {
     "file": "flash_curves.json",
     "key": "saya_home",
     "path": "/tintG",
     "reason": "플래시 스프라이트의 초록이 0.9198 에서 1 로 변한다. 정답지는 흰색으로 보고 뺐다",
-    "evidence": "assets-_mx-spinelobbies-saya_home-_mxdependency-timelines-2025-07-02_assets_all_65034725c6d3551f144c80cd06f31517.bundle m_Color.g 첫 키 0.9198, 0.8333초 1.0; ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_2e2e9c36eab501f49d4267b7878439b5.bundle"
+    "evidence": "assets-_mx-spinelobbies-saya_home-_mxdependency-timelines-2025-07-02_assets_all_65034725c6d3551f144c80cd06f31517.bundle AnimationClip 'Recorded' path_id -3067961371955708836 (AnimationTrack path_id 5056124278874291292): m_Color.g 첫 키 0.9198, 0.8333초 1.0, m_Color.r 과 m_Color.b 는 1"
   }
 ]

@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Iterable, NamedTuple
 
 from interaction import _character, _component
+from sources import SPINE_MEMBER
 from spine import _Bundles, _stem, pair_skeletons, pick_home
 from unity import load_prefab
 
@@ -113,8 +114,22 @@ def most_common_mix(votes: Iterable[tuple[str, float, int]]) -> dict[str, dict]:
             for name, counter in sorted(counts.items())}
 
 
-def intro_mix(src) -> dict[str, dict]:
-    """clip_intro_mix.json. 로비 목록의 순서로 모은다."""
-    return most_common_mix(
-        (clip.tree["ClipName"], round(clip.tree["IntroMix"], 4), clip.tree["UseDefaultIntroMix"])
-        for lobby in src.lobbies() for clip in read_clips(_Bundles(lobby, src)))
+def intro_mix(src) -> tuple[dict[str, dict], list[tuple[str, str]]]:
+    """(clip_intro_mix.json, 읽지 못해 빠진 (로비, 이유)). 로비 목록의 순서로 모은다.
+
+    색인에 없던 zip 이 깨졌으면 어느 로비가 빠졌는지 알 수 없어 로비를 비워 둔다.
+    """
+    votes, unread = [], [("", str(error)) for error in src.errors if not error.lost]
+    lost = {m["group"]: name for name in src.lost if (m := SPINE_MEMBER.search(name)) and m["kind"] == "assets"}
+    for lobby in src.lobbies():
+        if lobby.group in lost:
+            unread.append((lobby.key, f"읽지 못한 번들: {lost[lobby.group]}"))
+            continue
+        try:
+            found = read_clips(_Bundles(lobby, src))
+        except Exception as e:      # 로비 하나 때문에 다른 로비의 표까지 버리지 않는다
+            unread.append((lobby.key, f"{type(e).__name__}: {e}"))
+            continue
+        votes += [(clip.tree["ClipName"], round(clip.tree["IntroMix"], 4), clip.tree["UseDefaultIntroMix"])
+                  for clip in found]
+    return most_common_mix(votes), unread

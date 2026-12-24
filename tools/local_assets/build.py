@@ -8,6 +8,7 @@
 
 모든 로비가 함께 쓰는 리소스(shared.py)는 로비 다음에 부모 프로세스가 한 번 만든다. --only 와 무관하고,
 대응표·로비 목록·쓴 원본·CONVERTER_VERSION·ffmpeg 유무가 그대로면 건너뛴다. 실패하면 이전 결과가 남는다.
+로비를 읽지 못한 것은 공용 단계의 실패가 아니다: clip_intro_mix.json 만 이전 것을 두거나 그 로비 없이 만든다.
 
 조각은 {이름: {키: 값}} 이고 이름은 LAYOUT 에 있어야 한다. .csv 조각의 값은 {열: 문자열} 인 한 행이다.
 경고는 {"_warnings": {코드: 설명}} 으로 돌려준다(실패가 아니다).
@@ -56,6 +57,7 @@ CURATED = HERE / "curated.json"
 CONVERTER_VERSION = 7       # 추출 규칙을 바꾸거나 추출기를 더하면 올린다: 모든 로비를 다시 변환한다
 JOBS = 4
 WARNINGS = "_warnings"
+MIX_KEPT = "clip_mix_kept"  # 읽지 못한 로비가 있어 이전 clip_intro_mix.json 을 그대로 둔 경고
 RUN_FILES = {".local.json", "local_report.json"}    # 실행마다 새로 쓰는 변환기 전용 이름. 늘 내 파일로 본다
 EXTRACTORS = (spine.extract, spine.water_queue, interaction.extract, tables.extract, clips.extract, timeline.extract)
 
@@ -616,18 +618,33 @@ def _shared_fingerprint(src: Sources, used) -> str:
     return hashlib.sha256(json.dumps(value).encode()).hexdigest()
 
 
+def _keep_intro_mix(out: Output, tree: Path, warnings: list[dict]) -> None:
+    """읽지 못한 로비가 있으면, 모든 로비로 만들어 둔 이전 표를 그대로 다시 넣는다."""
+    partial = [w for w in warnings if w["code"] == shared.MIX_PARTIAL]
+    old = out.assets / shared.INTRO_MIX
+    if partial and shared.INTRO_MIX in out.shared.get("files", ()) and old.exists():
+        (tree / shared.INTRO_MIX).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(old, tree / shared.INTRO_MIX)
+        for warning in partial:
+            warning["code"] = MIX_KEPT
+
+
 def _shared(out: Output, src: Sources, step, force: bool, report: Report) -> None:
     """공용 리소스 단계 step(src, 임시 폴더) -> 경고. 실패하면 이전 결과를 두고 오류로 남긴다."""
     start, tree = time.perf_counter(), out.tmp / "_shared"
     try:
         used = out.shared.get("used", [])
-        if not force and out.shared_is_current(_shared_fingerprint(src, used)):
+        before = {w["code"] for w in out.shared.get("warnings", ())}
+        # 읽지 못한 로비가 있었으면 매번 다시 읽어 본다(실패한 로비를 다시 변환하는 것과 같다)
+        if not force and not before & {shared.MIX_PARTIAL, MIX_KEPT} and out.shared_is_current(_shared_fingerprint(src, used)):
             report.shared = "unchanged"
             return
         print("공용 리소스를 만드는 중...", flush=True)
         tree.mkdir(parents=True)
         src.used.clear()
         warnings = step(src, tree)
+        if shared.MIX_PARTIAL not in before:
+            _keep_intro_mix(out, tree, warnings)
         used = sorted(src.used)
         out.install_shared(tree, warnings, used, _shared_fingerprint(src, used))
     except PermissionError as e:

@@ -44,7 +44,7 @@ class FakeAssets(FakePrefab):
             bundles=lambda group, kind: [REF] if kind == "assets" else [],
             load=lambda ref: SimpleNamespace(objects=self.objects),
             resolve=lambda ref, sf, p: (ref, p["m_PathID"]) if p["m_PathID"] and not p["m_FileID"] else None,
-            lobbies=lambda: [LOBBY])
+            lobbies=lambda: [LOBBY], errors=[], lost=set())
 
     def bundles(self):
         return _Bundles(LOBBY, self.source())
@@ -125,7 +125,16 @@ class IntroMixTest(unittest.TestCase):
     def test_every_lobby_votes(self):
         fake = FakeAssets()
         fake.clip(fake.skeleton("X_home"), "Idle_01", IntroMix=0.25)
-        self.assertEqual(clips.intro_mix(fake.source()), {"Idle_01": {"IntroMix": 0.25, "UseDefaultIntroMix": 0}})
+        self.assertEqual(clips.intro_mix(fake.source()),
+                         ({"Idle_01": {"IntroMix": 0.25, "UseDefaultIntroMix": 0}}, []))
+
+    def test_lobby_with_a_broken_reference_is_named_and_does_not_vote(self):
+        fake = FakeAssets()
+        fake.clip(fake.skeleton("X_home"), "Idle_01")
+        fake.clip(999, "Look_01_M")
+        mix, unread = clips.intro_mix(fake.source())
+        self.assertEqual((mix, [lobby for lobby, _ in unread]), ({}, ["X_home"]))
+        self.assertIn("999", unread[0][1])
 
 
 if __name__ == "__main__":
