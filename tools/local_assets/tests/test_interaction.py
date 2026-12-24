@@ -8,8 +8,8 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools" / "local_assets"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from interaction import aspect_key, aspect_keys, aspect_scale, box, padding_entry, padding_keys, skeleton_node, transform_entry, zone_name  # noqa: E402
-from test_unity import FakePrefab  # noqa: E402
+from interaction import _ik_zones, aspect_key, aspect_keys, aspect_scale, box, padding_entry, padding_keys, skeleton_node, transform_entry, zone_name  # noqa: E402
+from test_unity import NULL, FakePrefab, ptr  # noqa: E402
 
 
 class ZoneTest(unittest.TestCase):
@@ -56,6 +56,31 @@ class ZoneTest(unittest.TestCase):
         prefab = fake.load()
         collider = {"m_Center": {"x": 0, "y": 0, "z": 0}, "m_Size": {"x": 1, "y": 1, "z": 0}}
         self.assertEqual(box(prefab, prefab.find("Z")[0], collider)["rot"], -5.7596)
+
+
+class DragTest(unittest.TestCase):
+    def test_drag_values_are_in_the_bone_parent_space(self):
+        # 플레이어는 drag 값을 bone.x/y 에 그대로 넣는다. 조상 뼈의 배율(1.5)을 곱하면 누를 때 뼈가 튄다
+        fake = FakePrefab()
+        root = fake.node("LobbyX")
+        character = fake.node("Character", root)
+        skeleton = fake.node("X_home", character, scale=100)
+        layer = fake.node("PC_Layer", skeleton, scale=1.5)
+        bone = fake.node("Touch_Eye", layer)
+        zone = fake.node("EyeIK", root)
+        asset = fake.add("MonoBehaviour", {"scale": 0.009999999776482582})
+        animation = fake.behaviour(skeleton, "SkeletonAnimation", skeletonDataAsset=ptr(asset))
+        controller = fake.behaviour(character, "SpineCharacter", SkeletonAnimation=ptr(animation))
+        fake.component(zone, "BoxCollider", {"m_Center": {"x": 0, "y": 0, "z": 0}, "m_Size": {"x": 1, "y": 1, "z": 0}})
+        xyz = lambda x, y: {"x": x, "y": y, "z": 0}
+        fake.behaviour(zone, "SpineDragIK", SpineController=ptr(controller), Bone=ptr(bone), TriggerDelay=0.1,
+                       FollowDragSpeed01=0.2, FollowReleaseSpeed01=0.1, IngClip=NULL, EndClip=NULL,
+                       OrigLocalPos=xyz(-0.28, 0.12), MinLocalPos=xyz(-0.7, -0.15), MaxLocalPos=xyz(0.06, 0.5),
+                       BoneCenterOffset=xyz(0.01, 0.02))
+        prefab = fake.load()
+        self.assertEqual(_ik_zones(prefab, prefab.find("Character")[0])["eye"]["drag"], {
+            "ox": -28.0, "oy": -12.0, "x0": -70.0, "y0": -50.0, "x1": 6.0, "y1": 15.0,
+            "offx": 1.0, "offy": -2.0, "scale": 100.0})
 
 
 def sprite(width, height):

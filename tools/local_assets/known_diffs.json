@@ -39,49 +39,42 @@
     "key": "Shiroko_home",
     "path": "/eye/drag/ox",
     "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
-    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle EyeIK Transform path_id 573413168627483518 pos=(0, 0) quat_zw=(0, 1), BoxCollider path_id -2381708432699063426 size=(3500, 2400), SpineDragIK path_id -7940969159196441730 OrigLocalPos=(-0.28364, 0.119045). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 추출 규칙대로 뼈 조상 배율 1.6566×1.15×100 이 곱해진 것이다; /eye/drag/ox=-54.036"
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle EyeIK Transform path_id 573413168627483518 pos=(0, 0) quat_zw=(0, 1), BoxCollider path_id -2381708432699063426 size=(3500, 2400), SpineDragIK path_id -7940969159196441730 OrigLocalPos=(-0.28364, 0.119045). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 이 위치·범위의 ×100(골격 단위)이다; /eye/drag/ox=-28.364"
   },
   {
     "file": "lobby_ikzones.json",
     "key": "Shiroko_home",
     "path": "/eye/drag/oy",
     "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
-    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle EyeIK Transform path_id 573413168627483518 pos=(0, 0) quat_zw=(0, 1), BoxCollider path_id -2381708432699063426 size=(3500, 2400), SpineDragIK path_id -7940969159196441730 OrigLocalPos=(-0.28364, 0.119045). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 추출 규칙대로 뼈 조상 배율 1.6566×1.15×100 이 곱해진 것이다; /eye/drag/oy=-22.679"
-  },
-  {
-    "file": "lobby_ikzones.json",
-    "key": "Shiroko_home",
-    "path": "/eye/drag/scale",
-    "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
-    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle EyeIK Transform path_id 573413168627483518 pos=(0, 0) quat_zw=(0, 1), BoxCollider path_id -2381708432699063426 size=(3500, 2400), SpineDragIK path_id -7940969159196441730 OrigLocalPos=(-0.28364, 0.119045). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 추출 규칙대로 뼈 조상 배율 1.6566×1.15×100 이 곱해진 것이다; /eye/drag/scale=190.51"
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle EyeIK Transform path_id 573413168627483518 pos=(0, 0) quat_zw=(0, 1), BoxCollider path_id -2381708432699063426 size=(3500, 2400), SpineDragIK path_id -7940969159196441730 OrigLocalPos=(-0.28364, 0.119045). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 이 위치·범위의 ×100(골격 단위)이다; /eye/drag/oy=-11.904"
   },
   {
     "file": "lobby_ikzones.json",
     "key": "Shiroko_home",
     "path": "/eye/drag/x0",
     "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
-    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle EyeIK Transform path_id 573413168627483518 pos=(0, 0) quat_zw=(0, 1), BoxCollider path_id -2381708432699063426 size=(3500, 2400), SpineDragIK path_id -7940969159196441730 OrigLocalPos=(-0.28364, 0.119045). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 추출 규칙대로 뼈 조상 배율 1.6566×1.15×100 이 곱해진 것이다; /eye/drag/x0=-133.099"
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle EyeIK Transform path_id 573413168627483518 pos=(0, 0) quat_zw=(0, 1), BoxCollider path_id -2381708432699063426 size=(3500, 2400), SpineDragIK path_id -7940969159196441730 OrigLocalPos=(-0.28364, 0.119045). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 이 위치·범위의 ×100(골격 단위)이다; /eye/drag/x0=-69.864"
   },
   {
     "file": "lobby_ikzones.json",
     "key": "Shiroko_home",
     "path": "/eye/drag/x1",
     "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
-    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle EyeIK Transform path_id 573413168627483518 pos=(0, 0) quat_zw=(0, 1), BoxCollider path_id -2381708432699063426 size=(3500, 2400), SpineDragIK path_id -7940969159196441730 OrigLocalPos=(-0.28364, 0.119045). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 추출 규칙대로 뼈 조상 배율 1.6566×1.15×100 이 곱해진 것이다; /eye/drag/x1=11.775"
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle EyeIK Transform path_id 573413168627483518 pos=(0, 0) quat_zw=(0, 1), BoxCollider path_id -2381708432699063426 size=(3500, 2400), SpineDragIK path_id -7940969159196441730 OrigLocalPos=(-0.28364, 0.119045). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 이 위치·범위의 ×100(골격 단위)이다; /eye/drag/x1=6.181"
   },
   {
     "file": "lobby_ikzones.json",
     "key": "Shiroko_home",
     "path": "/eye/drag/y0",
     "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
-    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle EyeIK Transform path_id 573413168627483518 pos=(0, 0) quat_zw=(0, 1), BoxCollider path_id -2381708432699063426 size=(3500, 2400), SpineDragIK path_id -7940969159196441730 OrigLocalPos=(-0.28364, 0.119045). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 추출 규칙대로 뼈 조상 배율 1.6566×1.15×100 이 곱해진 것이다; /eye/drag/y0=-100.238"
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle EyeIK Transform path_id 573413168627483518 pos=(0, 0) quat_zw=(0, 1), BoxCollider path_id -2381708432699063426 size=(3500, 2400), SpineDragIK path_id -7940969159196441730 OrigLocalPos=(-0.28364, 0.119045). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 이 위치·범위의 ×100(골격 단위)이다; /eye/drag/y0=-52.616"
   },
   {
     "file": "lobby_ikzones.json",
     "key": "Shiroko_home",
     "path": "/eye/drag/y1",
     "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
-    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle EyeIK Transform path_id 573413168627483518 pos=(0, 0) quat_zw=(0, 1), BoxCollider path_id -2381708432699063426 size=(3500, 2400), SpineDragIK path_id -7940969159196441730 OrigLocalPos=(-0.28364, 0.119045). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 추출 규칙대로 뼈 조상 배율 1.6566×1.15×100 이 곱해진 것이다; /eye/drag/y1=26.801"
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle EyeIK Transform path_id 573413168627483518 pos=(0, 0) quat_zw=(0, 1), BoxCollider path_id -2381708432699063426 size=(3500, 2400), SpineDragIK path_id -7940969159196441730 OrigLocalPos=(-0.28364, 0.119045). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 이 위치·범위의 ×100(골격 단위)이다; /eye/drag/y1=14.068"
   },
   {
     "file": "lobby_ikzones.json",
@@ -109,49 +102,42 @@
     "key": "Shiroko_home",
     "path": "/hairpat/drag/ox",
     "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
-    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle HairPatIK Transform path_id 2381216936100922238 pos=(-63, 402) quat_zw=(0.12345, 0.992351), BoxCollider path_id -3758223368110505090 size=(400, 200), SpineDragIK path_id 4572500243493192574 OrigLocalPos=(0.625054, -0.129161). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 추출 규칙대로 뼈 조상 배율 1.6566×1.15×100 이 곱해진 것이다; /hairpat/drag/ox=119.079"
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle HairPatIK Transform path_id 2381216936100922238 pos=(-63, 402) quat_zw=(0.12345, 0.992351), BoxCollider path_id -3758223368110505090 size=(400, 200), SpineDragIK path_id 4572500243493192574 OrigLocalPos=(0.625054, -0.129161). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 이 위치·범위의 ×100(골격 단위)이다; /hairpat/drag/ox=62.505"
   },
   {
     "file": "lobby_ikzones.json",
     "key": "Shiroko_home",
     "path": "/hairpat/drag/oy",
     "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
-    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle HairPatIK Transform path_id 2381216936100922238 pos=(-63, 402) quat_zw=(0.12345, 0.992351), BoxCollider path_id -3758223368110505090 size=(400, 200), SpineDragIK path_id 4572500243493192574 OrigLocalPos=(0.625054, -0.129161). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 추출 규칙대로 뼈 조상 배율 1.6566×1.15×100 이 곱해진 것이다; /hairpat/drag/oy=24.607"
-  },
-  {
-    "file": "lobby_ikzones.json",
-    "key": "Shiroko_home",
-    "path": "/hairpat/drag/scale",
-    "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
-    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle HairPatIK Transform path_id 2381216936100922238 pos=(-63, 402) quat_zw=(0.12345, 0.992351), BoxCollider path_id -3758223368110505090 size=(400, 200), SpineDragIK path_id 4572500243493192574 OrigLocalPos=(0.625054, -0.129161). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 추출 규칙대로 뼈 조상 배율 1.6566×1.15×100 이 곱해진 것이다; /hairpat/drag/scale=190.51"
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle HairPatIK Transform path_id 2381216936100922238 pos=(-63, 402) quat_zw=(0.12345, 0.992351), BoxCollider path_id -3758223368110505090 size=(400, 200), SpineDragIK path_id 4572500243493192574 OrigLocalPos=(0.625054, -0.129161). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 이 위치·범위의 ×100(골격 단위)이다; /hairpat/drag/oy=12.916"
   },
   {
     "file": "lobby_ikzones.json",
     "key": "Shiroko_home",
     "path": "/hairpat/drag/x0",
     "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
-    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle HairPatIK Transform path_id 2381216936100922238 pos=(-63, 402) quat_zw=(0.12345, 0.992351), BoxCollider path_id -3758223368110505090 size=(400, 200), SpineDragIK path_id 4572500243493192574 OrigLocalPos=(0.625054, -0.129161). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 추출 규칙대로 뼈 조상 배율 1.6566×1.15×100 이 곱해진 것이다; /hairpat/drag/x0=119.079"
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle HairPatIK Transform path_id 2381216936100922238 pos=(-63, 402) quat_zw=(0.12345, 0.992351), BoxCollider path_id -3758223368110505090 size=(400, 200), SpineDragIK path_id 4572500243493192574 OrigLocalPos=(0.625054, -0.129161). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 이 위치·범위의 ×100(골격 단위)이다; /hairpat/drag/x0=62.505"
   },
   {
     "file": "lobby_ikzones.json",
     "key": "Shiroko_home",
     "path": "/hairpat/drag/x1",
     "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
-    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle HairPatIK Transform path_id 2381216936100922238 pos=(-63, 402) quat_zw=(0.12345, 0.992351), BoxCollider path_id -3758223368110505090 size=(400, 200), SpineDragIK path_id 4572500243493192574 OrigLocalPos=(0.625054, -0.129161). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 추출 규칙대로 뼈 조상 배율 1.6566×1.15×100 이 곱해진 것이다; /hairpat/drag/x1=119.079"
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle HairPatIK Transform path_id 2381216936100922238 pos=(-63, 402) quat_zw=(0.12345, 0.992351), BoxCollider path_id -3758223368110505090 size=(400, 200), SpineDragIK path_id 4572500243493192574 OrigLocalPos=(0.625054, -0.129161). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 이 위치·범위의 ×100(골격 단위)이다; /hairpat/drag/x1=62.505"
   },
   {
     "file": "lobby_ikzones.json",
     "key": "Shiroko_home",
     "path": "/hairpat/drag/y0",
     "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
-    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle HairPatIK Transform path_id 2381216936100922238 pos=(-63, 402) quat_zw=(0.12345, 0.992351), BoxCollider path_id -3758223368110505090 size=(400, 200), SpineDragIK path_id 4572500243493192574 OrigLocalPos=(0.625054, -0.129161). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 추출 규칙대로 뼈 조상 배율 1.6566×1.15×100 이 곱해진 것이다; /hairpat/drag/y0=-34.865"
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle HairPatIK Transform path_id 2381216936100922238 pos=(-63, 402) quat_zw=(0.12345, 0.992351), BoxCollider path_id -3758223368110505090 size=(400, 200), SpineDragIK path_id 4572500243493192574 OrigLocalPos=(0.625054, -0.129161). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 이 위치·범위의 ×100(골격 단위)이다; /hairpat/drag/y0=-18.301"
   },
   {
     "file": "lobby_ikzones.json",
     "key": "Shiroko_home",
     "path": "/hairpat/drag/y1",
     "reason": "정답지가 대체: Shiroko_ridingsuit 프리팹 값을 shared 로 빌려 썼다. 원본 LobbyShiroko 에는 활성 상태이고 이 SpineCharacter 에 속한 자체 영역이 있다",
-    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle HairPatIK Transform path_id 2381216936100922238 pos=(-63, 402) quat_zw=(0.12345, 0.992351), BoxCollider path_id -3758223368110505090 size=(400, 200), SpineDragIK path_id 4572500243493192574 OrigLocalPos=(0.625054, -0.129161). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 추출 규칙대로 뼈 조상 배율 1.6566×1.15×100 이 곱해진 것이다; /hairpat/drag/y1=74.317"
+    "evidence": "ui-uilobbyelement-_mxload-prefabs-2025-07-02_assets_all_bf7e6be56d88d7db2c1431d1dd43b005.bundle HairPatIK Transform path_id 2381216936100922238 pos=(-63, 402) quat_zw=(0.12345, 0.992351), BoxCollider path_id -3758223368110505090 size=(400, 200), SpineDragIK path_id 4572500243493192574 OrigLocalPos=(0.625054, -0.129161). OrigLocalPos×100 이 Shiroko_home.skel 의 Touch 뼈 setup 위치와 같다. drag 값은 이 위치·범위의 ×100(골격 단위)이다; /hairpat/drag/y1=39.009"
   },
   {
     "file": "lobby_ikzones.json",
@@ -212,6 +198,14 @@
     "reason": "GL/Teen 로비: JP 원본에 없다",
     "evidence": "JP 색인 spinelobbies 로비 290개에 ako_home_Teen 키도 번들 그룹도 없다",
     "missing": true
+  },
+  {
+    "file": "lobby_ikzones.json",
+    "key": ["Aris_home", "Atsuko_home", "CH0086_home", "CH0089_home", "CH0139_home", "CH0180_home", "CH0182_home", "CH0201_home", "CH0203_home", "CH0204_home", "CH0205_home", "CH0231_home", "CH0232_home", "CH0261_home", "CH0262_home", "CH0271_home", "CH0291_home", "CH0305_home", "CH0347_home", "CH0348_home", "Chinatsu_home", "Hanae_home", "Karin_home", "LobbyHoshino_multi", "Miyako_home", "Momiji_home", "Reizyo_home", "Shun_home", "Suzumi_home"],
+    "path": ["/eye/drag/*", "/hairpat/drag/*", "/pinch/drag/*", "/pat2/*/drag/*", "/touch/drag/*"],
+    "count": 417,
+    "reason": "정답지(원본 스크립트)가 끌기 값에 조상 뼈의 배율까지 곱했다. 플레이어(ikSetupDrag)는 이 값을 뼈의 부모 기준 위치에 그대로 넣으므로 골격 단위(×100)여야 한다. Aris_home 은 조상 배율이 0.9999999 라 반올림만 다르다.",
+    "evidence": "290개 로비의 SpineDragIK 608개 모두 SkeletonDataAsset.scale=0.01, 골격 노드 배율 100 이고, 603개는 OrigLocalPos×100 이 skel 의 Touch 뼈 setup 위치와 0.5 안에서 같다(조상 배율을 곱한 값이 더 가까운 것은 0개). 실행 측정: Shun_home(정답지와 같은 값, 조상 배율 275.352)은 마우스를 움직이지 않고 누르기만 해도 Touch_Eye 가 (20.472, 13.426) 에서 (56.371, 36.968) 로 튀었다."
   },
   {
     "file": "lobby_bodytouch.json",

@@ -2,6 +2,8 @@
 
 좌표·이름 규칙은 scripts/extract_ikzones.py, extract_bodytouch.py, extract_lobby_transforms.py 를 따른다.
 터치 영역은 골격 좌표(x, -y-962)이고, 말풍선·변환값은 프리팹 좌표(y 위쪽) 그대로다.
+끌기 값(drag)은 뼈 부모 공간의 골격 단위다. 원본 스크립트는 조상 뼈의 배율까지 곱하지만, 플레이어가
+이 값을 뼈의 로컬 위치에 그대로 넣으므로 곱하지 않는다.
 키는 정답지를 따른다: lobby_balloon_padding 은 프리팹 이름, lobby_aspect_scale 은
 프리팹 이름에서 만든 소문자 '<이름>_home', 나머지는 로비 키.
 플레이어(renderer/app.js)는 앞의 두 파일도 로비 키로 찾으므로, 그렇게 찾히지 않으면 로비 키로도 싣는다.
@@ -121,7 +123,16 @@ def _clip_name(prefab, drag, field: str) -> str | None:
     return target[1].read_typetree()["ClipName"] if target else None
 
 
-def _zone(prefab, drag, collider: dict) -> dict:
+def _skeleton_units(prefab, character) -> float:
+    """Unity 로컬 좌표 1 에 해당하는 골격 단위 (SkeletonDataAsset.scale 의 역수)."""
+    spine_character = _component(prefab, "SpineCharacter", character)
+    skeleton = prefab.node_of(spine_character, spine_character.tree["SkeletonAnimation"])
+    animation = _component(prefab, "SkeletonAnimation", skeleton)
+    _, asset = prefab.follow(animation, animation.tree["skeletonDataAsset"])
+    return round(1 / asset.read_typetree()["scale"], 3)
+
+
+def _zone(prefab, drag, collider: dict, units: float) -> dict:
     tree = drag.tree
     widget = _component(prefab, "UIWidget", drag.node)
     record = box(prefab, drag.node, collider)
@@ -131,25 +142,25 @@ def _zone(prefab, drag, collider: dict) -> dict:
                   end=_clip_name(prefab, drag, "EndClip"))
     bone = prefab.node_of(drag, tree["Bone"])
     record["dragBone"] = bone.name if bone else None
-    # 끌기 범위는 뼈 부모 공간의 값이라 부모의 월드 배율을 곱한다. y 는 골격 좌표로 뒤집는다.
-    scale = _x_scale(bone.parent) if bone else 1.0
+    # 끌기 범위는 뼈 부모 공간의 값이다. y 는 골격 좌표로 뒤집는다.
     origin, low, high, offset = (tree[k] for k in
                                  ("OrigLocalPos", "MinLocalPos", "MaxLocalPos", "BoneCenterOffset"))
-    record["drag"] = {k: round(v * scale, 3) for k, v in (
+    record["drag"] = {k: round(v * units, 3) for k, v in (
         ("ox", origin["x"]), ("oy", -origin["y"]), ("x0", low["x"]), ("y0", -high["y"]),
         ("x1", high["x"]), ("y1", -low["y"]), ("offx", offset["x"]), ("offy", -offset["y"]))}
-    record["drag"]["scale"] = round(scale, 3)
+    record["drag"]["scale"] = units
     return record
 
 
 def _ik_zones(prefab, character) -> dict:
     zones: dict = {}
+    units = _skeleton_units(prefab, character)
     for drag in prefab.components("SpineDragIK"):
         zone = zone_name(drag.node.name)
         collider = _component(prefab, "BoxCollider", drag.node)
         if not zone or not collider or prefab.node_of(drag, drag.tree["SpineController"]) is not character:
             continue
-        record = _zone(prefab, drag, collider.tree)
+        record = _zone(prefab, drag, collider.tree, units)
         if zone == "pat2":
             zones.setdefault(zone, []).append(record)
         else:
