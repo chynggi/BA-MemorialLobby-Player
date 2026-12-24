@@ -1764,12 +1764,15 @@ function applyEyeFollow(self) {
   } else {
     // 其餘情況（idle / talk / pat / 釋放後）緩慢回歸 setup pose，眼睛不再盯指標。
     const k = Math.max(clamp(LOOK_SPEED * dt, 0, 1), 0.06);
-    if (Math.abs(bone.x - bone.data.x) < 0.01 && Math.abs(bone.y - bone.data.y) < 0.01) {
-      bone.setToSetupPose();
+    // 놓은 뒤 updateIkDrag 가 되돌리는 동안은 같은 목표(OrigLocalPos)로 당긴다. 기본 자세가 그와 다른
+    // 로비에서 서로 다른 곳으로 당기면 ikDrag 가 끝나지 않아 상호작용이 계속 잠긴다.
+    const home = ikDrag && ikDrag.local && ikDrag.bone === bone ? ikDrag.restLocal : bone.data;
+    if (Math.abs(bone.x - home.x) < 0.01 && Math.abs(bone.y - home.y) < 0.01) {
+      if (home === bone.data) bone.setToSetupPose();
       return;
     }
-    bone.x += (bone.data.x - bone.x) * k;
-    bone.y += (bone.data.y - bone.y) * k;
+    bone.x += (home.x - bone.x) * k;
+    bone.y += (home.y - bone.y) * k;
   }
 }
 
