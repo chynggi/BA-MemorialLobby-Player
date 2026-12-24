@@ -60,6 +60,16 @@ class ClassifyTest(unittest.TestCase):
         result = compare_tables("f.json", {"A": 1, "B": 2}, {"A": 1}, [])
         self.assertEqual((result["same"], result["missing"]), (1, ["B"]))
 
+    def test_empty_path_excuses_a_reference_only_key(self):  # 글로벌판에만 있는 로비
+        known = [{"file": "f.json", "key": "B", "path": "", "reason": "r", "evidence": "e"}]
+        result = compare_tables("f.json", {"A": 1, "B": 2}, {"A": 1}, known)
+        self.assertEqual((result["known"], result["missing"]), (1, []))
+
+    def test_other_path_does_not_excuse_a_missing_key(self):
+        known = [{"file": "f.json", "key": "B", "path": "/x", "reason": "r", "evidence": "e"}]
+        result = compare_tables("f.json", {"B": {"x": 1}}, {}, known)
+        self.assertEqual((result["known"], result["missing"]), (0, ["B"]))
+
 
 class PlayerDataTest(unittest.TestCase):
     def test_player_data_matches_renderer(self):  # renderer/*.js 에서 직접 추출
@@ -95,6 +105,33 @@ class FileTest(unittest.TestCase):
         self.write(self.ref, "f.json", {"lobbies": {"A": 1}})
         self.write(self.got, "f.json", {"A": 1})
         self.assertEqual(self.run_main("f.json")[0], 1)
+
+    def test_profiles_meshes_events_are_unwrapped(self):
+        for wrapper in ("profiles", "meshes", "events"):
+            with self.subTest(wrapper):
+                self.write(self.ref, "f.json", {wrapper: {"A": 1}})
+                self.write(self.got, "f.json", {wrapper: {"A": 1, "NEW": 2}})
+                code, lines = self.run_main("f.json")
+                self.assertEqual(code, 0)
+                self.assertIn("unresolved=0 new=1 missing=0", lines[0])
+
+    def test_nested_wrapper_name_is_left_alone(self):
+        self.write(self.ref, "f.json", {"A": {"events": {"x": 1}}})
+        self.assertEqual(load_table(self.ref / "f.json"), {"A": {"events": {"x": 1}}})
+
+    def test_colliding_keys_after_unwrapping_are_an_error(self):
+        for data in ({"events": {"A": 1}, "lobbies": {"A": 2}},
+                     {"lobbies": {"schema": 1}, "schema": 2},
+                     {"schema": 2, "lobbies": {"schema": 1}}):
+            with self.subTest(data=data):
+                self.write(self.ref, "f.json", data)
+                with self.assertRaises(ValueError):
+                    load_table(self.ref / "f.json")
+
+    def test_all_compares_every_player_file(self):
+        code, lines = self.run_main("--all")
+        self.assertEqual(code, 1)  # 임시 폴더에는 정답지가 없다
+        self.assertEqual([line.split()[0] for line in lines], list(PLAYER_DATA))
 
     def test_csv_is_keyed_by_first_column(self):
         self.write(self.ref, "f.csv", "\ufeffid,name\nb,2\na,1\n")

@@ -1,12 +1,14 @@
 """변환 결과(assets/data)를 정답지(.reference/meta/assets/data)와 비교한다.
 
-사용법: python tools/local_assets/compare.py <파일명...>
+사용법: python tools/local_assets/compare.py <파일명...> | --all
+--all 은 PLAYER_DATA 전부를 비교한다.
 파일마다 요약 한 줄을 출력하고, unresolved 나 missing 이 있으면 종료 코드 1.
   same        값이 같은 항목(로비 키) 수
   known       known_diffs.json 으로 설명된 차이 수
   unresolved  설명되지 않은 차이 수
   new         정답지에 없는 항목 수 (실패 아님)
   missing     결과에 없는 항목 수
+정답지에만 있는 항목은 known_diffs.json 의 "path": "" 항목으로만 면제된다(known 으로 센다).
 """
 import csv
 import json
@@ -40,7 +42,8 @@ PLAYER_DATA: tuple[str, ...] = (
     "students_data.csv", "title_voices.json", "voice_index.json",
 )
 
-WRAPPERS = ("lobbies", "halls")  # 로비 키를 한 겹 감싸는 바깥 구조
+# 항목을 한 겹 감싸는 바깥 구조 (최상위에서만 벗긴다)
+WRAPPERS = ("lobbies", "halls", "profiles", "meshes", "events")
 ABSENT = "<없음>"                # 한쪽에만 있는 값의 자리 표시
 MAX_DETAILS = 10                 # 파일당 출력할 상세 줄 수
 
@@ -54,7 +57,7 @@ class Diff(NamedTuple):
 # ─── 읽기 ───
 
 def load_table(path: Path) -> dict[str, Any]:
-    """파일을 {항목 키: 값}으로 읽는다. CSV 는 첫 열이 키, JSON 은 로비 감싸개를 벗긴다."""
+    """파일을 {항목 키: 값}으로 읽는다. CSV 는 첫 열이 키, JSON 은 감싸개를 벗긴다."""
     with open(path, encoding="utf-8-sig", newline="") as f:
         if path.suffix == ".csv":
             table: dict[str, Any] = {}
@@ -67,11 +70,14 @@ def load_table(path: Path) -> dict[str, Any]:
         data = json.load(f)
     table = {}
     for key, value in data.items():
-        if key in WRAPPERS:
-            table.update(value)
-            table[key] = {}  # 감싸개 자체도 항목: 구조가 사라지면 missing
-        elif key != "_meta":
-            table[key] = value
+        # 감싸개 자체도 빈 항목으로 남긴다: 구조가 사라지면 missing
+        entries = [(key, {}), *value.items()] if key in WRAPPERS else [(key, value)]
+        for name, entry in entries:
+            if name == "_meta":
+                continue
+            if name in table:
+                raise ValueError(f"키 중복: {name}")
+            table[name] = entry
     return table
 
 
@@ -107,10 +113,13 @@ def classify(file: str, key: str, diffs: list[Diff], known: list[dict]) -> dict[
 
 def compare_tables(file: str, ref: dict, got: dict, known: list[dict]) -> dict[str, Any]:
     """항목 키 단위로 비교한다. details 는 unresolved 인 (키, Diff) 목록."""
+    absent = sorted(ref.keys() - got.keys())
+    # path "" 인 known 항목만 정답지 전용 키를 통째로 면제한다
+    excused = {key for key in absent if is_known(file, key, Diff("", ref[key], ABSENT), known)}
     result: dict[str, Any] = {
-        "same": 0, "known": 0, "unresolved": 0,
+        "same": 0, "known": len(excused), "unresolved": 0,
         "new": sorted(got.keys() - ref.keys()),
-        "missing": sorted(ref.keys() - got.keys()),
+        "missing": [key for key in absent if key not in excused],
         "details": [],
     }
     for key in sorted(ref.keys() & got.keys()):
@@ -145,6 +154,8 @@ def main(argv: list[str], ref_dir: Path = REF_DIR, got_dir: Path = GOT_DIR,
     if not argv:
         print(__doc__)
         return 2
+    if "--all" in argv:
+        argv = list(PLAYER_DATA)
     if known is None:
         known = json.loads(KNOWN_DIFFS.read_text(encoding="utf-8"))
     failed = False
