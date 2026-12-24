@@ -61,7 +61,8 @@ class ClassifyTest(unittest.TestCase):
         self.assertEqual((result["same"], result["missing"]), (1, ["B"]))
 
     def test_empty_path_excuses_a_reference_only_key(self):  # 글로벌판에만 있는 로비
-        known = [{"file": "f.json", "key": "B", "path": "", "reason": "r", "evidence": "e"}]
+        known = [{"file": "f.json", "key": "B", "path": "", "missing": True,
+                  "reason": "r", "evidence": "e"}]
         result = compare_tables("f.json", {"A": 1, "B": 2}, {"A": 1}, known)
         self.assertEqual((result["known"], result["missing"]), (1, []))
 
@@ -69,6 +70,18 @@ class ClassifyTest(unittest.TestCase):
         known = [{"file": "f.json", "key": "B", "path": "/x", "reason": "r", "evidence": "e"}]
         result = compare_tables("f.json", {"B": {"x": 1}}, {}, known)
         self.assertEqual((result["known"], result["missing"]), (0, ["B"]))
+
+
+    def test_empty_path_without_missing_does_not_excuse_a_missing_key(self):
+        known = [{"file": "f.json", "key": "B", "path": "", "reason": "r", "evidence": "e"}]
+        result = compare_tables("f.json", {"B": 2}, {}, known)
+        self.assertEqual((result["known"], result["missing"]), (0, ["B"]))
+
+    def test_missing_entry_does_not_excuse_a_value_difference(self):
+        known = [{"file": "f.json", "key": "B", "path": "", "missing": True,
+                  "reason": "r", "evidence": "e"}]
+        result = compare_tables("f.json", {"B": 2}, {"B": 3}, known)
+        self.assertEqual((result["known"], result["unresolved"]), (0, 1))
 
 
 class PlayerDataTest(unittest.TestCase):
@@ -127,6 +140,41 @@ class FileTest(unittest.TestCase):
                 self.write(self.ref, "f.json", data)
                 with self.assertRaises(ValueError):
                     load_table(self.ref / "f.json")
+
+    def test_malformed_shapes_are_value_errors(self):
+        for name, content in (("f.json", [1]), ("f.json", {"lobbies": [1]}),
+                              ("f.csv", "id,name\na\n"), ("f.csv", "id,name\na,1,2\n")):
+            with self.subTest(content=content):
+                self.write(self.ref, name, content)
+                with self.assertRaises(ValueError):
+                    load_table(self.ref / name)
+
+    def test_known_entry_needs_reason_and_evidence(self):
+        entry = {"file": "f.json", "key": "A", "path": "/x", "reason": "r", "evidence": "e"}
+        for broken in ({**entry, "reason": ""}, {k: v for k, v in entry.items() if k != "evidence"}):
+            with self.subTest(broken=broken), self.assertRaises(ValueError):
+                main(["f.json"], ref_dir=self.ref, got_dir=self.got, known=[broken])
+
+    def test_module_compares_only_the_requested_lobbies(self):
+        self.write(self.ref, "f.json", {"lobbies": {"A_home": {"x": 1}, "B_home": {"x": 2}},
+                                        "_meta": {}})
+        self.write(self.ref, "low.json", {"a_home": 1, "b_home": 2})
+        seen = []
+
+        def extract(key, out):
+            seen.append(key)
+            self.assertTrue(out.is_dir())
+            return {"f.json": {key: {"x": 1}}, "low.json": {key.lower(): 1}}
+
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = main(["--module", "fake", "--only", "A_home,NEW_home"], ref_dir=self.ref,
+                        known=[], extractor=lambda module, keys: extract)
+        self.assertEqual(seen, ["A_home", "NEW_home"])
+        self.assertEqual(out.getvalue().splitlines(), [
+            "f.json same=1 known=0 unresolved=0 new=1 missing=0",
+            "low.json same=1 known=0 unresolved=0 new=1 missing=0"])
+        self.assertEqual(code, 0)
 
     def test_all_compares_every_player_file(self):
         code, lines = self.run_main("--all")

@@ -1,19 +1,25 @@
 """변환 결과(assets/data)를 정답지(.reference/meta/assets/data)와 비교한다.
 
 사용법: python tools/local_assets/compare.py <파일명...> | --all
+        python tools/local_assets/compare.py --module NAME --only KEY[,KEY]
 --all 은 PLAYER_DATA 전부를 비교한다.
+--module 은 NAME.extract 를 그 로비들만 임시 폴더에 돌려, 돌려준 파일들에서 그 로비만 비교한다.
 파일마다 요약 한 줄을 출력하고, unresolved 나 missing 이 있으면 종료 코드 1.
   same        값이 같은 항목(로비 키) 수
   known       known_diffs.json 으로 설명된 차이 수
   unresolved  설명되지 않은 차이 수
   new         정답지에 없는 항목 수 (실패 아님)
   missing     결과에 없는 항목 수
-정답지에만 있는 항목은 known_diffs.json 의 "path": "" 항목으로만 면제된다(known 으로 센다).
+known_diffs.json 항목은 {file, key, path, reason, evidence} 이며 reason·evidence 가 비면 오류다.
+정답지에만 있는 항목은 "path": "" 와 "missing": true 를 함께 적어야 면제된다(known 으로 센다).
 """
+import argparse
 import csv
+import importlib
 import json
 import math
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any, NamedTuple
 
@@ -62,12 +68,16 @@ def load_table(path: Path) -> dict[str, Any]:
         if path.suffix == ".csv":
             table: dict[str, Any] = {}
             for row in csv.DictReader(f):
+                if None in row or None in row.values():
+                    raise ValueError(f"열 수가 다른 행: {row}")
                 key = next(iter(row.values()))
                 if key in table:
                     raise ValueError(f"첫 열 키 중복: {key}")
                 table[key] = row
             return table
         data = json.load(f)
+    if not isinstance(data, dict) or not all(isinstance(data[w], dict) for w in WRAPPERS if w in data):
+        raise ValueError("최상위와 감싸개는 객체여야 합니다")
     table = {}
     for key, value in data.items():
         # 감싸개 자체도 빈 항목으로 남긴다: 구조가 사라지면 missing
@@ -101,8 +111,16 @@ def diff(ref: Any, got: Any, tol: float = 1e-3, path: str = "") -> list[Diff]:
 
 # ─── 분류 ───
 
-def is_known(file: str, key: str, d: Diff, known: list[dict]) -> bool:
-    return any(k["file"] == file and k["key"] == key and k["path"] == d.path for k in known)
+def is_known(file: str, key: str, d: Diff, known: list[dict], missing: bool = False) -> bool:
+    """missing=True 는 결과에 통째로 없는 항목이다. 값 차이 면제와 서로 대신하지 않는다."""
+    return any(k["file"] == file and k["key"] == key and k["path"] == d.path
+               and bool(k.get("missing")) == missing for k in known)
+
+
+def check_known(known: list[dict]) -> None:
+    for entry in known:
+        if not (entry.get("reason") and entry.get("evidence")):
+            raise ValueError(f"known_diffs 항목에 reason 과 evidence 가 필요합니다: {entry}")
 
 
 def classify(file: str, key: str, diffs: list[Diff], known: list[dict]) -> dict[str, int]:
@@ -114,8 +132,9 @@ def classify(file: str, key: str, diffs: list[Diff], known: list[dict]) -> dict[
 def compare_tables(file: str, ref: dict, got: dict, known: list[dict]) -> dict[str, Any]:
     """항목 키 단위로 비교한다. details 는 unresolved 인 (키, Diff) 목록."""
     absent = sorted(ref.keys() - got.keys())
-    # path "" 인 known 항목만 정답지 전용 키를 통째로 면제한다
-    excused = {key for key in absent if is_known(file, key, Diff("", ref[key], ABSENT), known)}
+    # "path": "" 이고 "missing": true 인 항목만 정답지 전용 키를 통째로 면제한다
+    excused = {key for key in absent
+               if is_known(file, key, Diff("", ref[key], ABSENT), known, missing=True)}
     result: dict[str, Any] = {
         "same": 0, "known": len(excused), "unresolved": 0,
         "new": sorted(got.keys() - ref.keys()),
@@ -149,21 +168,65 @@ def format_report(file: str, result: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def load_extractor(module: str, keys: list[str]):
+    """NAME.py 의 extract 를 (로비 키, 출력 폴더) → 조각 함수로 만든다."""
+    sys.path.insert(0, str(HERE))
+    from sources import Sources, load_config
+    extract = importlib.import_module(module).extract
+    src = Sources(load_config([], HERE / "local.json"))
+    lobbies = {lobby.key: lobby for lobby in src.lobbies()}
+    if unknown := [key for key in keys if key not in lobbies]:
+        raise SystemExit(f"[오류] 원본에 없는 로비: {', '.join(unknown)}")
+    return lambda key, out: extract(lobbies[key], src, out)
+
+
+def run_module(module: str, keys: list[str], extractor) -> tuple[dict[str, dict], bool]:
+    """(파일별로 합친 조각, 실패한 로비가 있는지). 산출 파일은 임시 폴더와 함께 버린다."""
+    extract = extractor(module, keys)
+    merged: dict[str, dict] = {}
+    failed = False
+    with tempfile.TemporaryDirectory() as temp:
+        for key in keys:
+            try:
+                for name, part in extract(key, Path(temp)).items():
+                    # 파일에 쓰고 다시 읽은 것과 같은 타입으로 맞춘다
+                    merged.setdefault(name, {}).update(json.loads(json.dumps(part)))
+            except Exception as e:
+                print(f"{key} 추출 실패: {type(e).__name__}: {e}")
+                failed = True
+    return merged, failed
+
+
 def main(argv: list[str], ref_dir: Path = REF_DIR, got_dir: Path = GOT_DIR,
-         known: list[dict] | None = None) -> int:
+         known: list[dict] | None = None, extractor=load_extractor) -> int:
     if not argv:
         print(__doc__)
         return 2
-    if "--all" in argv:
-        argv = list(PLAYER_DATA)
     if known is None:
         known = json.loads(KNOWN_DIFFS.read_text(encoding="utf-8"))
-    failed = False
+    check_known(known)
+    failed, fragments, wanted = False, None, set()
+    if "--module" in argv:
+        parser = argparse.ArgumentParser(prog="compare.py")
+        parser.add_argument("--module", required=True)
+        parser.add_argument("--only", required=True)
+        args = parser.parse_args(argv)
+        keys = args.only.split(",")
+        fragments, failed = run_module(args.module, keys, extractor)
+        wanted = {key.lower() for key in keys}
+        argv = list(fragments)
+    elif "--all" in argv:
+        argv = list(PLAYER_DATA)
     for name in argv:
         try:
             ref = load_table(ref_dir / name)
-            # 결과 파일이 아직 없으면 전 항목이 missing
-            got = load_table(got_dir / name) if (got_dir / name).exists() else {}
+            if fragments is not None:
+                # 키의 대소문자는 파일마다 달라, 요청한 로비만 소문자로 골라낸다
+                ref = {k: v for k, v in ref.items() if k.lower() in wanted}
+                got = fragments[name]
+            else:
+                # 결과 파일이 아직 없으면 전 항목이 missing
+                got = load_table(got_dir / name) if (got_dir / name).exists() else {}
         except (OSError, ValueError) as e:
             print(f"{name} 읽기 실패: {e}")
             failed = True
