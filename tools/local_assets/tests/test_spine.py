@@ -3,11 +3,12 @@ import struct
 import sys
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools" / "local_assets"))
 
-from spine import (atlas_pages, index_path, material_tables, mix_entry, needs_merge,  # noqa: E402
+from spine import (_Bundles, atlas_pages, index_path, material_tables, mix_entry, needs_merge,  # noqa: E402
                    noise_entry, pair_skeletons, pick_home, shader_family, skel_events)
 
 
@@ -94,6 +95,19 @@ class MaterialTest(unittest.TestCase):
     def test_noise_material_without_its_texture_is_an_error(self):
         with self.assertRaises(ValueError):
             noise_entry("P.png", material("Spine/Skeleton MX Portrait Noise", 0.0))
+
+
+class ShaderTest(unittest.TestCase):
+    def test_unresolved_shader_is_an_error_naming_lobby_material_and_file(self):
+        tree = {"m_Name": "X_home_X", "m_Shader": {"m_FileID": 2, "m_PathID": 5},
+                "m_CustomRenderQueue": -1,
+                "m_SavedProperties": {"m_TexEnvs": [], "m_Floats": [], "m_Colors": []}}
+        externals = [SimpleNamespace(path="a"), SimpleNamespace(path="archive:/CAB-gone/CAB-gone")]
+        obj = SimpleNamespace(read_typetree=lambda: tree,
+                              assets_file=SimpleNamespace(externals=externals))
+        src = SimpleNamespace(resolve=lambda ref, sf, pptr: None)    # 색인에 없는 번들
+        with self.assertRaisesRegex(ValueError, "X_home .*X_home_X.*CAB-gone"):
+            _Bundles(SimpleNamespace(key="X_home"), src).material(None, obj)
 
 
 class MergeTest(unittest.TestCase):

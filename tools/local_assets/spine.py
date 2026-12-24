@@ -226,7 +226,13 @@ class _Bundles:
     def material(self, ref, obj) -> tuple[dict, object]:
         """(재질 정보, _MainTex 객체)."""
         tree = obj.read_typetree()
-        shader = self.follow(ref, obj, tree["m_Shader"])
+        pointer = tree["m_Shader"]
+        if not (shader := self.follow(ref, obj, pointer)):
+            # 셰이더 이름을 모르면 가족·노이즈 분류가 조용히 틀린다
+            file_id = pointer["m_FileID"]
+            external = obj.assets_file.externals[file_id - 1].path if file_id else "(같은 파일)"
+            raise ValueError(f"{self.lobby.key} 셰이더를 찾을 수 없습니다: 재질 {tree['m_Name']}, "
+                             f"파일 {external}, path_id {pointer['m_PathID']}")
         props = tree["m_SavedProperties"]
         textures, main = {}, None
         for name, env in props["m_TexEnvs"]:
@@ -236,7 +242,7 @@ class _Bundles:
                 textures[name] = target[1].peek_name()
                 main = target[1] if name == "_MainTex" else main
         return {"name": tree["m_Name"],
-                "shader": shader[1].read_typetree()["m_ParsedForm"]["m_Name"] if shader else "",
+                "shader": shader[1].read_typetree()["m_ParsedForm"]["m_Name"],
                 "queue": tree["m_CustomRenderQueue"], "floats": dict(props["m_Floats"]),
                 "colors": {n: [c["r"], c["g"], c["b"], c["a"]] for n, c in props["m_Colors"]},
                 "textures": textures}, main
