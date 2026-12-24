@@ -19,11 +19,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / "assets" / ".build" / "index.json"
-CACHE_VERSION = 1
+CACHE_VERSION = 2
 
 # CAB 이름(과 필요하면 컨테이너 경로)을 읽을 번들
 CAB_MEMBERS = re.compile(
-    "spinelobbies|uilobbyelement|effectsfreezed|shaders|audio|uis|prologgroup|etceffects|npcs|characters")
+    "spinelobbies|uilobbyelement|effectsfreezed|shaders|audio|uis|prologgroup|etceffects|npcs|characters|"
+    "scenes-raid")
 SPINE_MEMBER = re.compile(
     r"spinelobbies-(?P<group>.+?)-_mx(?:dependency|prolog)-(?:(?P<kind>[a-z]+)-)?\d{4}-\d\d-\d\d")
 SPINE_ROOT = "assets/_mx/spinelobbies/"

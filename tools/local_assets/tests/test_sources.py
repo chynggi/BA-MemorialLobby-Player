@@ -97,6 +97,12 @@ class IndexTest(TempRawTest):
         sf = SimpleNamespace(externals=[SimpleNamespace(path=path)])
         return src.resolve(here, sf, {"m_FileID": file_id, "m_PathID": 7})
 
+    def test_textures_shared_from_raid_scenes_resolve(self):  # CH0355 의 노이즈 텍스처
+        name = member("assets-_mx-scenes-raid-en0009-_mxdependency-textures", "2025-07-02", "c")
+        self.write_zip("FullPatch_002.zip", {name: unityfs("CAB-raid")})
+        ref, path_id = self.resolve(Sources(self.config), 1, "archive:/CAB-raid/CAB-raid")
+        self.assertEqual((ref.member, path_id), (name, 7))
+
     def test_resolve_prefers_newest_patch_and_handles_local_and_builtin(self):
         src = Sources(self.config)
         self.assertEqual(self.resolve(src, 1), (BundleRef("UpdatePatch_v0_000.zip", SHADER_NEW), 7))
