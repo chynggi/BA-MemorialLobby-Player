@@ -87,7 +87,7 @@ app.once('web-contents-created', (_e, wc) => wc.once('did-finish-load', async ()
   if (state.localMode !== true) failures.push(`window.ba.localMode 가 ${state.localMode}`);
   if (author.length) failures.push(`원작자 서버 요청 ${author.length}회: ${[...new Set(author)].join(', ')}`);
   if (state.lastLobby !== LOBBY) failures.push(`${LOBBY} 를 불러오지 못함 (마지막 로비 ${state.lastLobby})`);
-  const errors = seen.filter((l) => /Uncaught|TypeError|ReferenceError/.test(l));
+  const errors = seen.filter((l) => /Uncaught|TypeError|ReferenceError|Executing inline script violates/.test(l));
   for (const e of new Set(errors)) failures.push('콘솔 오류: ' + e.slice(0, 200));
   finish(failures);
 }));

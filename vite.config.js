@@ -101,7 +101,9 @@ export default defineConfig({
         const hashes = [];
         for (const m of html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)) {
           if (!m[1].trim()) continue;
-          hashes.push(`'sha256-${createHash('sha256').update(m[1], 'utf8').digest('base64')}'`);
+          // HTML 파서는 CRLF 를 LF 로 바꾼 뒤 해시를 낸다(Windows 체크아웃의 index.html 은 CRLF)
+          const text = m[1].replace(/\r\n?/g, '\n');
+          hashes.push(`'sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}'`);
         }
         return html.split('__CSP_SCRIPT_SRC__').join(hashes.join(' '));
       },
