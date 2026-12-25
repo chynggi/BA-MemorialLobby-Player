@@ -3,6 +3,7 @@
 import 'pixi.js/unsafe-eval';
 import { Application, Assets, Texture, Sprite, MeshSimple, Container, BlurFilter, ColorMatrixFilter, Cache, UniformGroup, GlProgram, Filter, BufferImageSource, RenderTexture, Mesh, MeshGeometry, Shader, UPDATE_PRIORITY, Rectangle, Matrix, TexturePool } from 'pixi.js';
 import { Spine, ScaleTimeline, SpineTexture, DrawOrderTimeline } from '@esotericsoftware/spine-pixi-v8';
+import { initInspector } from './inspector.js';
 import { BatchableSpineSlot } from '@esotericsoftware/spine-pixi-v8/dist/BatchableSpineSlot.js';
 import { initSpineNoise, spineNoiseRoute, tickSpineNoise } from './spine_noise.js';   // 工單18 T9
 import { Vector2, Skeleton, Physics } from '@esotericsoftware/spine-core';
@@ -65,6 +66,7 @@ const btnCtlExport = document.getElementById('btnCtlExport');
 const btnCtlSettings = document.getElementById('btnCtlSettings');
 const btnCtlRank = document.getElementById('btnCtlRank');
 const btnCtlPost = document.getElementById('btnCtlPost');
+const btnCtlInspector = document.getElementById('btnCtlInspector');
 const ctlVoiceSegs = document.getElementById('ctlVoiceSegs');
 const exportPanel = document.getElementById('exportPanel');
 const expChar = document.getElementById('expChar');
@@ -719,6 +721,7 @@ const CTL_I18N = {
   voiceLang: { 'zh-TW': '語音',          'zh-CN': '语音',      'ja': 'ボイス',              'en': 'Voice',                'ko': '보이스' },
   voiceJp:   { 'zh-TW': '日語',          'zh-CN': '日语',      'ja': '日本語',              'en': 'JP',                   'ko': '일본어' },
   voiceKr:   { 'zh-TW': '韓語',          'zh-CN': '韩语',      'ja': '韓国語',              'en': 'KR',                   'ko': '한국어' },
+  inspector: { 'zh-TW': '檢查器',        'zh-CN': '检查器',    'ja': 'インスペクター',      'en': 'Inspector',            'ko': '인스펙터' },
 };
 
 function ctlText(key) {
@@ -739,6 +742,7 @@ function applyCtlI18n() {
   setLabel('rank', btnCtlRank);
   setLabel('focus', btnCtlFocus);
   setLabel('post', btnCtlPost);
+  setLabel('inspector', btnCtlInspector);
   // UI 2.6（S05-F1）：全螢幕鈕也要跟介面語言（原本 applyCtlI18n 漏了它，切 EN 仍是「全螢幕」）
   setLabel(!!document.fullscreenElement ? 'fullExit' : 'full', btnCtlFull);
   const vl = document.getElementById('ctlVoiceLbl');
@@ -836,6 +840,8 @@ const log = (s) => console.log('[lobby]', s);
    let sceneCenterX = 0, sceneCenterY = 0; // scene 內容的世界座標中心
   let sceneStabTimer = null; // (unused)
   let currentLobby = null;
+  let inspectorOpen = false;
+  let inspectorApi = null;
   let LOBBY_INDEX = {};
   // 由 Unity dump 抽出的每 lobby Transform（scripts/extract_lobby_transforms.py）：
   // bg.mode "char"=與本體同變換（如 CH0060BG_home），"fill"=獨立座標系（如 Akari/Yuzu_BG）
@@ -10102,6 +10108,7 @@ async function loadLobby(name) {
   try { await loadPostConfig(); } catch (e) {}
   if (!alive()) return;
   applyPostGrade(name);
+  inspectorApi?.onLobbyLoaded();
   log(`${name} 載入完成 — ${prettyName(name)}`);
   // UI 2.6（S01-F3）：首次匿名統計同意框改在淡出黑場、大廳真正顯示之後才問（原本 await 在 Now Loading 黑場上）。
   // 提示 toast（S01-F2 首次切廳入口、S08-F3 分享連結蓋過記住的大廳）排在同意框之後，避免疊在模態底下或互相搶位。
@@ -10609,7 +10616,7 @@ function ikSetupLookFallback() {
 
 // ---- input (legacy path: lobbies without prefab zone data only) ----
 function onPointerDown(e) {
-  if (exporting) return;
+  if (exporting || inspectorOpen) return;
   ensureAudio();
   markUserActive();
   if (bgmOn && !bgmAudio) setBgm(bgmForLobby(currentLobby));
@@ -10657,6 +10664,7 @@ function onPointerDown(e) {
 }
 
 function onPointerMove(e) {
+  if (inspectorOpen) return;
   mouse.x = e.clientX;
   mouse.y = e.clientY;
   mouse.active = true;
@@ -12641,6 +12649,41 @@ async function onSpaceVerify() {
   applyCtlI18n();
   syncVoiceLangSegs();
 
+  if (!WALLPAPER_MODE) {
+    inspectorApi = initInspector({
+      app,
+      getSpines: () => ({ char: spine, scene, bg }),
+      getLayers: () => ({
+        particleFg: particleLayer,
+        particleBg: particleBehind,
+        extraMesh: extraMeshLayer,
+        water: waterLayer,
+      }),
+      getPostEnabled: () => !!baPostOn,
+      setPostEnabled: (on) => {
+        baPostOn = !!on;
+        if (baPostOn) applyPostGrade(currentLobby);
+        else syncFlashFilters();
+      },
+      getLobbyInfo: () => {
+        const formatLabel = (k) => {
+          const rec = studentForLobby(k);
+          return (rec && rec[langField(langMode)]) || lobbyDisplayName(k, true) || prettyName(k);
+        };
+        const keys = (ORDER || []).filter((k) => !lobbyGroupInfo(k).isDup);
+        return {
+          key: currentLobby,
+          displayName: currentLobby ? formatLabel(currentLobby) : '',
+          list: keys.map((k) => ({ key: k, label: `${formatLabel(k)} (${k})` })),
+        };
+      },
+      loadLobby: (key) => loadLobby(key),
+      refitScene: () => { if (spine && fitted) fitScene(); },
+      setOpenFlag: (on) => { inspectorOpen = !!on; },
+    });
+    btnCtlInspector?.addEventListener('click', () => inspectorApi?.toggle());
+  }
+
   if (ORDER.length) {
     const m = location.hash.match(/(?:[&?#])lobby=([^&]+)/);
     // 開機 lobby：deep-link > 上次看的（localStorage）> index 首位。
@@ -12672,6 +12715,9 @@ async function onSpaceVerify() {
     } else {
       await loadLobby(first);
       bootOk = currentLobby === first;
+      if (bootOk && /(?:[&?#])inspector=1\b/.test(location.search + location.hash)) {
+        inspectorApi?.open();
+      }
     }
     // 桌布 worker：資產「真的」就緒才 show（免開機閃屏／黑桌面）。
     // 失敗時不回報 ready：worker 保持隱藏，watchdog 10 分鐘後重試，而不是把
